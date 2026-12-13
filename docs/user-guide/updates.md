@@ -143,7 +143,7 @@ When the system boots into the new slot:
 
 1. **Removes duplicates** - Uninstalls your copies of packages the new image provides, so the image's versions show through
 2. **Reinstalls packages** - From the packages downloaded before the reboot, without needing the network
-3. **Waits for anything else** - Packages that could not be downloaded stay queued; the login message and `cup status` list them, and `cup reconcile` installs them once you are online (it is also retried every 15 minutes)
+3. **Waits for anything else** - Packages that could not be downloaded stay queued; the login message and `cup status` list them, and `cup reconcile` installs them once you are online.
 
 ```shell
 cup status
