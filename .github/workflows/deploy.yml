@@ -4,10 +4,18 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
   pull_request:
 
 permissions:
   contents: write
+
+# Serialize all writes to gh-pages (version deploys and PR previews), so a
+# preview push cannot drop a version directory or versions.json.
+concurrency:
+  group: docs-gh-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -16,24 +24,51 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      
-      - uses: actions/setup-python@v4
+
+      - uses: actions/setup-python@v5
         with:
-          python-version: 3.x
-      
+          python-version: '3.x'
+
       - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV
-      
-      - uses: actions/cache@v3
+
+      - uses: actions/cache@v4
         with:
           key: mkdocs-material-${{ env.cache_id }}
           path: .cache
           restore-keys: |
             mkdocs-material-
-      
+
       - run: pip install -r requirements.txt
-      
-      - run: mkdocs build
-      
-      - name: Deploy to GitHub Pages
+
+      - name: Build (strict)
+        run: mkdocs build --strict
+
+      - name: Configure git
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Deploy main as dev
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: mkdocs gh-deploy --force
+        run: |
+          mike deploy --push dev
+          # Until the first stable release exists, make dev the site default.
+          if ! mike list | grep -qE '(^|[[:space:]])latest([[:space:]]|$)'; then
+            mike set-default --push dev
+          fi
+
+      - name: Deploy release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          case "$version" in
+            *-*)
+              # alpha/beta/rc: keep it selectable, but do not move latest.
+              mike deploy --push "$version"
+              ;;
+            *)
+              mike deploy --push --update-aliases "$version" latest
+              mike set-default --push latest
+              ;;
+          esac

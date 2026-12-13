@@ -12,6 +12,11 @@ permissions:
   contents: write
   pull-requests: write
 
+# Same group as deploy.yml: version deploys and previews both write gh-pages.
+concurrency:
+  group: docs-gh-pages
+  cancel-in-progress: false
+
 jobs:
   deploy-preview:
     runs-on: ubuntu-latest
@@ -91,7 +96,7 @@ jobs:
         with:
           script: |
             const prNumber = process.env.PR_NUMBER;
-            const previewUrl = `https://calculinux.github.io/docs/pr-previews/pr-${prNumber}/`;
+            const previewUrl = `https://docs.calculinux.org/pr-previews/pr-${prNumber}/`;
             
             const comment = `## 📚 Documentation Preview
             
