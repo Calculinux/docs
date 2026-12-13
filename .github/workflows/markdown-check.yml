@@ -10,6 +10,12 @@ permissions:
   contents: write
   pull-requests: write
 
+# A push to the PR supersedes its previous check (and the autofix commit it
+# may have made); cancel the old run instead of queueing another one.
+concurrency:
+  group: markdown-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   markdown-check:
     runs-on: ubuntu-latest
