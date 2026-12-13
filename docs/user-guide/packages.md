@@ -94,7 +94,7 @@ first): `spi-tools` (spidev userspace), `probe-rs`, `python3-esptool`,
 | `mosh` | feed | Session mobility over flapping handheld Wi-Fi; pairs with `openssh` |
 | `openvpn` | feed | Lab VPN access (client use; runs only while connected) |
 | `wireguard-tools` | feed | WireGuard CLI — requires the kernel `wireguard` module |
-| `dnsmasq` | feed | Tiny DNS/DHCP for hotspot/router experiments (small resident daemon) |
+| `dnsmasq` | feed | Small DNS/DHCP for hotspot/router experiments (small resident daemon) |
 | `irssi` | feed | IRC in the terminal |
 | `inetutils-tftp` | feed | Standard TFTP client (`iputils-ping` is in the image) |
 | `sshfs-fuse` | feed | Mount a lab PC's filesystem over SSH (pulls fuse) |
@@ -152,7 +152,7 @@ you'll experience, not what you're allowed.
   board whose tested configuration carries 128 MB of RAM. A small Wayland
   compositor with a few apps is the well-trodden middle path here.
 - **Video playback** — with no display server there's nothing to composite a
-  player into, and rendering full-frame video to a tiny framebuffer is a poor
+  player into, and rendering full-frame video to a small framebuffer is a poor
   trade for the RAM. An SDL-based player is conceivable the way RetroArch is;
   no one has asked for one yet, and that stands to change.
 - **Heavy resident daemons** (sync engines, indexing daemons) — run jobs on
@@ -177,7 +177,7 @@ feed until a recipe lands in `meta-calculinux-apps`:
 | `radare2` / `rizin` | Static RE framework | medium (autotools, sizable) |
 | `spi-tools` | spidev userspace (`spidev_test`, `spidev_dump`) | small (autotools) |
 | `tor` + `proxychains` | Anonymous outbound; route CLI tools through SOCKS | small (autotools); Tor is a resident process |
-| `tetrinet`, `bsdgames`, `fortunes`/`cowsay`/`neofetch`, `tss`, `lolcat` | Terminal games & character | small (tiny C / shell scripts) |
+| `tetrinet`, `bsdgames`, `fortunes`/`cowsay`/`neofetch`, `tss`, `lolcat` | Terminal games & character | small (C / shell scripts) |
 | `john`, `mascan`, `restic`, `mfr` | Optional: offline cracking, parallel scanning, deduped backups, Pi imaging | varies |
 
 Conventions when adding these: recipe in the matching `recipes-*` subdirectory
