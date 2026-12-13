@@ -50,17 +50,35 @@ is a compatibility file for the tools that still use it.
 
 The image ships the full `tzdata` set and `systemd-timesyncd`. Once the
 network is up, time syncs automatically; `timedatectl` reports
-`NTP service: active` and `System clock synchronized: yes`.
-
-The stock board has no battery-backed RTC, so without a network the clock
-starts from the image default on every boot. Set it manually if needed:
+`NTP service: active` and `System clock synchronized: yes`. If there is no
+network, set the clock manually:
 
 ```shell
 sudo date -s "2026-12-13 14:30:00"
 ```
 
-The optional DS3231 RTC overlay preserves the time across power cycles; see
-[Hardware Modifications](../hardware/modifications.md).
+### Hardware clock (RTC)
+
+The PicoCalc has a DS3231 real-time clock on the Lyra I2C bus, enabled with
+the `ds3231-rtc` device-tree overlay. When it is active, the kernel binds it
+as `rtc0` and restores the clock from it during boot — before the network is
+up — so `dmesg` shows something like:
+
+```text
+rtc-ds1307 2-0068: registered as rtc0
+rtc-ds1307 2-0068: setting system clock to 2026-12-13T23:15:08 UTC
+```
+
+`timedatectl` reports the hardware clock as `RTC time` and keeps it in UTC
+(`RTC in local TZ: no`), so changing the time zone does not touch it.
+
+Note that the image masks `hwclock.service`, so the system time is **not**
+written back to the RTC. A running system with NTP stays accurate, but the
+RTC itself drifts; after a long powered-off period expect the boot clock to
+be off until NTP corrects it.
+
+To enable the overlay, add it to `/etc/device-tree-overlays.conf` (or use
+**Hardware → Overlays** in `calculinux-config`) and reboot.
 
 ## Other settings
 
