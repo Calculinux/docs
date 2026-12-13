@@ -96,7 +96,7 @@ jobs:
         with:
           script: |
             const prNumber = process.env.PR_NUMBER;
-            const previewUrl = `https://docs.calculinux.org/pr-previews/pr-${prNumber}/`;
+            const previewUrl = `https://calculinux.org/pr-previews/pr-${prNumber}/`;
             
             const comment = `## 📚 Documentation Preview
             
