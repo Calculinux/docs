@@ -23,8 +23,8 @@ document tells you where the device will struggle, not what it may be used
 for. If a package works on this box and landing it in the tree doesn't
 regress someone else's setup, it's welcome.
 
-Everything a user can `opkg install` must be built into
-`calculinux-image` (baked in, RAUC-managed) **or** listed in
+Everything a user can [`opkg install`](package-management.md) must be built
+into `calculinux-image` (baked in, RAUC-managed) **or** listed in
 `packagegroup-meta-calculinux-apps` (built and published to the opkg feed).
 Only one of those two places actually produces installable IPKs.
 
@@ -70,15 +70,16 @@ image's own entries:
 | `picocom` | image | Primary serial terminal: SBC UARTs, MCU consoles, flashing helpers |
 | `minicom` | feed | Scripting/logging-oriented alternative serial client |
 | `ser2net` | feed | Expose a UART over TCP so `telnet host 2323` reaches the wire |
-| `atftp` | feed | TFTP server: pull firmware dumps off the box over Wi-Fi |
+| `atftp` | feed | TFTP client: pull firmware dumps off the box over Wi-Fi (`atftpd` is the server package) |
 | `libgpiod-cli` | feed | Userspace GPIO: `gpioset`, `gpioget`, `gpiofind` |
 | `flashrom` | feed | EEPROM/BIOS-class flash reading & programming |
 | `dfu-util` | feed | DFU (USB) device flashing |
 | `openocd` | feed | JTAG/SWD debug & flashing (on demand; not a resident service) |
-| `gdbserver` | feed | Pair with host `gdb` for remote MCU/Linux debugging over serial |
+| `gdbserver` | feed | Debug Linux programs on the device from host `gdb`; bare-metal MCUs need `openocd`/`probe-rs` |
 | `parted`, `cryptsetup` | feed | Partitioning; LUKS for an encrypted `/data` volume |
 | `smartmontools`, `nvme-cli` | feed | Health probing of USB HDD/NVMe drives |
 | `ltrace`, `ethtool` | feed | Trace userspace syscalls; debug USB-Ethernet links |
+| `spitools`, `spidev-test` | feed | spidev userspace: `spi-config`/`spi-pipe`; `spidev_test` |
 
 `lmsensors-sensors` (the `sensors` command for hwmon temperature/battery
 readings) is in the feed. Planned recipes (want the package, need the `.bb`
@@ -91,6 +92,7 @@ first): `spi-tools` (spidev userspace), `probe-rs`, `python3-esptool`,
 |---------|-------|-------|
 | `nmap`, `tcpdump`, `socat`, `fping` | feed | Scanning, capture, raw sockets, probing (`netcat-openbsd` is in the image) |
 | `bmon`, `iftop`, `iperf3` | feed | Bandwidth visibility & benchmarking |
+| `wavemon` | feed | Wi-Fi signal levels, packet statistics and interface settings |
 | `mosh` | feed | Session mobility over flapping handheld Wi-Fi; pairs with `openssh` |
 | `openvpn` | feed | Lab VPN access (client use; runs while connected) |
 | `wireguard-tools` | feed | WireGuard CLI — requires the kernel `wireguard` module |
@@ -114,10 +116,12 @@ extracted trees belong in `/data`.
 ## Media (audio only)
 
 With no display server there is no sensible video sink, so the media set is
-audio-only: `mpg123` (fast MP3 playback), `sox` (record/convert/filter),
-`wavemon` (terminal oscilloscope — handy for radio hobbyists). `ffmpeg` is
-already in the image for decode/transcode pipelines. `mpv` was evaluated and
-rejected: every practical video backend assumes a graphical stack.
+audio-only: `mpg123` (fast MP3 playback) and `sox` (record/convert/filter).
+`ffmpeg` is already in the image for decode/transcode pipelines. `mpv` was
+evaluated and rejected: `--vo=drm` can render without a display server, but
+full-frame video on the 320x320 framebuffer and 128 MB RAM is a poor trade;
+the media set therefore stays audio-only. `wavemon` is a Wi-Fi monitor, not an
+audio tool — it lives in the networking set.
 
 ## Games & entertainment
 
@@ -151,10 +155,10 @@ you'll experience, not what you're allowed.
   running; we just won't carry a desktop-sized stack in the curated set on a
   board whose tested configuration carries 128 MB of RAM. A small Wayland
   compositor with a few apps is the well-trodden middle path here.
-- **Video playback** — with no display server there's nothing to composite a
-  player into, and rendering full-frame video to a small framebuffer is a poor
-  trade for the RAM. An SDL-based player is conceivable the way RetroArch is;
-  no one has asked for one yet, and that stands to change.
+- **Video playback** — `mpv --vo=drm` and SDL players can render straight to
+  the framebuffer without a display server, but full-frame video on this panel
+  and RAM budget is a poor trade. An SDL-based player is conceivable the way
+  RetroArch is; no one has asked for one yet, and that stands to change.
 - **Heavy resident daemons** (sync engines, indexing daemons) — run jobs on
   demand instead; idle RAM is the tax.
 - **Swap on the SD card** — write amplification; if OOM pressure ever demands
@@ -171,18 +175,18 @@ feed until a recipe lands in `meta-calculinux-apps`:
 | `bat` | Syntax-highlighted `cat` | small (cargo) |
 | `python3-esptool` | Flash ESP8266/ESP32 boards | small (pip recipe via meta-python) |
 | `probe-rs` | Flash/debug Cortex-M, RP2040, nRF via probe | medium (cargo, long build) |
-| `bossac` | Flash RP2040 in BOOTSEL | small (plain tarball) |
+| `picotool` | Flash RP2040 in BOOTSEL | small (plain tarball) |
+| `bossac` | Program SAM (Atmel/Microchip) boards | small (plain tarball) |
 | `tcc` | TinyCC — instant C iteration loops | small (autotools) |
 | `hydra` | Online password/credential auditing | small (autotools) |
 | `radare2` / `rizin` | Static RE framework | medium (autotools, sizable) |
-| `spi-tools` | spidev userspace (`spidev_test`, `spidev_dump`) | small (autotools) |
 | `tor` + `proxychains` | Anonymous outbound; route CLI tools through SOCKS | small (autotools); Tor is a resident process |
 | `tetrinet`, `bsdgames`, `fortunes`/`cowsay`/`neofetch`, `tss`, `lolcat` | Terminal games & character | small (C / shell scripts) |
-| `john`, `mascan`, `restic`, `mfr` | Optional: offline cracking, parallel scanning, deduped backups, Pi imaging | varies |
+| `john`, `masscan`, `restic`, `mfr` | Optional: offline cracking, parallel scanning, deduped backups, Pi imaging | varies |
 
 Conventions when adding these: recipe in the matching `recipes-*` subdirectory
 of `meta-calculinux-apps` (following the existing naming like
-`fzf_git.bb`), then one line in `packagegroup-meta-calculinux-apps` so CI
+`amfora_git.bb`), then one line in `packagegroup-meta-calculinux-apps` so CI
 publishes the IPK to the feed.
 
 That list doubles as the acceptance bar for any community-contributed
