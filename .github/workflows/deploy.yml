@@ -11,11 +11,12 @@ on:
 permissions:
   contents: write
 
-# Serialize all writes to gh-pages (version deploys and PR previews), so a
-# preview push cannot drop a version directory or versions.json.
+# gh-pages writes (version deploys and PR previews) must serialize, but a
+# read-only PR build must not queue behind them: give each PR its own group
+# and cancel a superseded build when the PR is pushed again.
 concurrency:
-  group: docs-gh-pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.event.pull_request.number) || 'docs-gh-pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
