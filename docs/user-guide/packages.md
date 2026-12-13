@@ -124,7 +124,7 @@ rejected: every practical video backend assumes a graphical stack.
 Ships or is already in the feed: `notcurses` + demos, `tic-80`, RetroArch
 (`picoarch`) with the libretro core set, `dosbox-x`, `basilisk-ii`,
 `bombadillo`, `circumflex`, `glkterm`/`glkcli` (interactive fiction),
-`mmb4l`, `x48ng`. New from the feed: `gnuchess`, and `cmatrix`
+`mmb4l`, `x48ng`. New from the feed: `cmatrix`
 (decorative; burns CPU — a demo, not a companion).
 
 Classic terminal games worth a small recipe each: `tetrinet` (LAN
