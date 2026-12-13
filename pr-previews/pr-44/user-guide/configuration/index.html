@@ -1338,6 +1338,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Clock and NTP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hardware-clock-rtc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware clock (RTC)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2251,6 +2268,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Clock and NTP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hardware-clock-rtc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware clock (RTC)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2405,13 +2439,26 @@ is a compatibility file for the tools that still use it.</p>
 <h2 id="clock-and-ntp">Clock and NTP<a class="headerlink" href="#clock-and-ntp" title="Permanent link">&para;</a></h2>
 <p>The image ships the full <code>tzdata</code> set and <code>systemd-timesyncd</code>. Once the
 network is up, time syncs automatically; <code>timedatectl</code> reports
-<code>NTP service: active</code> and <code>System clock synchronized: yes</code>.</p>
-<p>The stock board has no battery-backed RTC, so without a network the clock
-starts from the image default on every boot. Set it manually if needed:</p>
+<code>NTP service: active</code> and <code>System clock synchronized: yes</code>. If there is no
+network, set the clock manually:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>date<span class="w"> </span>-s<span class="w"> </span><span class="s2">"2026-12-13 14:30:00"</span>
 </code></pre></div>
-<p>The optional DS3231 RTC overlay preserves the time across power cycles; see
-<a href="../../hardware/modifications/">Hardware Modifications</a>.</p>
+<h3 id="hardware-clock-rtc">Hardware clock (RTC)<a class="headerlink" href="#hardware-clock-rtc" title="Permanent link">&para;</a></h3>
+<p>The PicoCalc has a DS3231 real-time clock on the Lyra I2C bus, enabled with
+the <code>ds3231-rtc</code> device-tree overlay. When it is active, the kernel binds it
+as <code>rtc0</code> and restores the clock from it during boot — before the network is
+up — so <code>dmesg</code> shows something like:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>rtc-ds1307 2-0068: registered as rtc0
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>rtc-ds1307 2-0068: setting system clock to 2026-12-13T23:15:08 UTC
+</code></pre></div>
+<p><code>timedatectl</code> reports the hardware clock as <code>RTC time</code> and keeps it in UTC
+(<code>RTC in local TZ: no</code>), so changing the time zone does not touch it.</p>
+<p>Note that the image masks <code>hwclock.service</code>, so the system time is <strong>not</strong>
+written back to the RTC. A running system with NTP stays accurate, but the
+RTC itself drifts; after a long powered-off period expect the boot clock to
+be off until NTP corrects it.</p>
+<p>To enable the overlay, add it to <code>/etc/device-tree-overlays.conf</code> (or use
+<strong>Hardware → Overlays</strong> in <code>calculinux-config</code>) and reboot.</p>
 <h2 id="other-settings">Other settings<a class="headerlink" href="#other-settings" title="Permanent link">&para;</a></h2>
 <p>The remaining menus cover the settings that live in <code>/etc/default</code> and the
 systemd configuration: console font/backend, device-tree overlays, LEDs and
@@ -2440,7 +2487,7 @@ menu states.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 13, 2026 23:53:45 UTC">December 13, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 13, 2026 23:56:38 UTC">December 13, 2026</span>
   </span>
 
     
