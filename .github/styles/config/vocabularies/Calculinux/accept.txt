@@ -374,3 +374,25 @@ UUIDs
 soname
 ioctl
 ioctls
+
+# Terms surfaced by the documentation review
+libretro
+IPKs
+coreutils
+udev
+UARTs
+hwmon
+spidev
+else's
+UIs
+syscalls
+automake
+libtool
+binutils
+Xorg
+deduped
+atftpd
+picotool
+masscan
+spitools
+spidev-test
