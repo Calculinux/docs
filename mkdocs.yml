@@ -108,6 +108,7 @@ nav:
     - Package Management: user-guide/package-management.md
     - System Updates: user-guide/updates.md
     - Applications: user-guide/applications.md
+    - Recommended Packages: user-guide/packages.md
     - Advanced Storage Configuration: user-guide/advanced-storage.md
   
   - Developer Guide:
