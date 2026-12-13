@@ -32,8 +32,13 @@ For those reinstalls `cup install` downloads the packages and their
 dependencies *before* the reboot, while the device is still online. After the
 reboot they are installed from that cache, so the update does not need the
 network. Anything that could not be downloaded waits: the login message and
-`cup status` list it, and `cup reconcile` installs it once the device is online
-(`cup-reconcile.timer` also retries every 15 minutes).
+`cup status` list it, and `cup reconcile` installs it once the device is
+online. (0.9.3 retired the old `cup-reconcile.timer` retry loop in favour of
+the login notice.)
+
+If the new image changes nothing that affects them, overlay packages are
+left alone and are *not* upgraded from the feed — `opkg upgrade` only
+replaces a package when the feed has a higher version (see below).
 
 ```shell
 cup status          # packages waiting, and packages that could not be reinstalled
@@ -77,10 +82,13 @@ overlay package when they move to it.
 ## Kernel modules
 
 Out-of-tree kernel module packages are named after the kernel they were built
-for (`kernel-module-rtw89-core-6.1.99-rockchip-standard`). When the image's
-kernel changes, `cup` reinstalls the overlay's kernel-module packages from the
-new feed, which must therefore carry builds for the new kernel under the new
-names. A kernel change needs no manual version bump.
+for, including the kernel generation (`kernel-module-rtw89-core-6.1.99-
+rockchip-standard-r5`; the `-r5` comes from the kernel recipe's `PR`). When
+the image's kernel changes, `cup` reinstalls the overlay's kernel-module
+packages from the new feed, which must therefore carry builds for the new
+kernel under the new names. A kernel change needs no manual version bump, but
+the module packages themselves must be rebuilt for the new generation — see
+the driver recipe's `PKGV` in meta-calculinux.
 
 ## Moving to a new release
 
