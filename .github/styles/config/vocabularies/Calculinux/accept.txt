@@ -371,3 +371,6 @@ musl
 unbootable
 preinit
 UUIDs
+soname
+ioctl
+ioctls
