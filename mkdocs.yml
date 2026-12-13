@@ -1,7 +1,7 @@
 site_name: Calculinux
 site_description: Calculinux - A Linux distribution for PicoCalc with Luckfox Lyra and similar SBCs
 site_author: Calculinux Project
-site_url: https://calculinux.org/
+site_url: https://docs.calculinux.org/
 
 repo_name: Calculinux/meta-calculinux
 repo_url: https://github.com/Calculinux/meta-calculinux
@@ -9,7 +9,7 @@ edit_uri: https://github.com/Calculinux/docs/edit/main/docs/
 
 theme:
   name: material
-  #custom_dir: overrides
+  custom_dir: overrides
   logo: assets/calculinux.svg
   favicon: assets/calculinux.png
   palette:
@@ -129,3 +129,7 @@ nav:
   - Resources:
     - Community Links: resources/community.md
     - External Documentation: resources/external-docs.md
+
+extra:
+  version:
+    provider: mike

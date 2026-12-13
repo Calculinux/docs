@@ -1,0 +1,43 @@
+{#-
+  Deep-link fallback for the versioned site: old unversioned paths such as
+  /getting-started/installation/ redirect to the latest published version.
+  Versioned pages, PR previews and static assets are left alone.
+-#}
+{% extends "main.html" %}
+{% block content %}
+  <h1>Page moved</h1>
+  <p>Calculinux documentation is now versioned. Taking you to the latest version&hellip;</p>
+  <p><a href="/latest/">Open the latest documentation</a></p>
+  <script>
+  (function () {
+    var path = window.location.pathname;
+    if (/^\/(pr-previews|assets|stylesheets|search)\//.test(path)) return;
+    if (/\.[a-z0-9]+$/i.test(path)) return;
+    fetch("/versions.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (versions) {
+        if (!versions || !versions.length) return;
+        var first = path.split("/")[1] || "";
+        var i, pick = null;
+        for (i = 0; i < versions.length; i++) {
+          var names = [versions[i].version].concat(versions[i].aliases || []);
+          if (names.indexOf(first) >= 0) return; /* already versioned */
+        }
+        for (i = 0; i < versions.length; i++) {
+          if ((versions[i].aliases || []).indexOf("latest") >= 0) { pick = versions[i]; break; }
+        }
+        if (!pick) {
+          for (i = 0; i < versions.length; i++) {
+            if ((versions[i].aliases || []).indexOf("dev") >= 0) { pick = versions[i]; break; }
+          }
+        }
+        if (!pick) pick = versions[0];
+        var target = (pick.aliases || []).indexOf("latest") >= 0
+          ? "latest" : (pick.version || (pick.aliases || [])[0]);
+        if (!target) return;
+        window.location.replace("/" + target + path + window.location.search + window.location.hash);
+      })
+      .catch(function () {});
+  })();
+  </script>
+{% endblock %}
