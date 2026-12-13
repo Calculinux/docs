@@ -92,7 +92,7 @@ first): `spi-tools` (spidev userspace), `probe-rs`, `python3-esptool`,
 | `nmap`, `tcpdump`, `socat`, `fping` | feed | Scanning, capture, raw sockets, probing (`netcat-openbsd` is in the image) |
 | `bmon`, `iftop`, `iperf3` | feed | Bandwidth visibility & benchmarking |
 | `mosh` | feed | Session mobility over flapping handheld Wi-Fi; pairs with `openssh` |
-| `openvpn` | feed | Lab VPN access (client use; runs only while connected) |
+| `openvpn` | feed | Lab VPN access (client use; runs while connected) |
 | `wireguard-tools` | feed | WireGuard CLI — requires the kernel `wireguard` module |
 | `dnsmasq` | feed | Small DNS/DHCP for hotspot/router experiments (small resident daemon) |
 | `irssi` | feed | IRC in the terminal |
