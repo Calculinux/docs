@@ -32,7 +32,7 @@ This page provides comprehensive technical specifications for all hardware compo
 | Specification | Details |
 |--------------|---------|
 | **Type** | Physical matrix keyboard |
-| **MCU** | STM32F103R8T6 (keyboard controller/southbridge) |
+| **MCU** | STM32F103R8T6 (keyboard controller/southbridge, per the [upstream keyboard firmware](https://github.com/clockworkpi/PicoCalc/tree/master/Code/picocalc_keyboard)) |
 | **Interface** | I2C to main SBC |
 | **I2C Address** | 0x1F |
 | **I2C Bus** | i2c2 at 400kHz |
@@ -59,10 +59,17 @@ The PicoCalc has **TWO USB-C ports** with different functions:
 | **Battery** | Internal rechargeable lithium-ion |
 | **Charging** | Via PicoCalc USB-C port |
 | **Input Voltage** | 5V |
-| **Power Consumption (Idle)** | ~0.5-0.52W |
-| **Power Consumption (Active)** | ~0.59-0.60W |
-| **Power Consumption (WiFi)** | ~0.63-1.1W |
+| **Power Consumption (Idle)** | ≈0.5 W |
+| **Power Consumption (Active)** | ≈0.6 W |
+| **Power Consumption (WiFi)** | ≈0.6-1.1 W |
 | **Battery Life** | 2-4 hours typical (varies by usage) |
+
+!!! note "Power figures are rough"
+    These are ballpark figures for the stock battery and a typical image, not
+    datasheet values: they move with the display brightness, the USB WiFi
+    adapter and what is running. The driver exposes charge state only
+    (`/sys/class/power_supply/picocalc/capacity` and `status`), not voltage or
+    current, so measuring draw needs external hardware.
 
 ### Storage
 
