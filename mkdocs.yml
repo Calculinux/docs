@@ -112,6 +112,7 @@ nav:
     - Applications: user-guide/applications.md
     - Recommended Packages: user-guide/packages.md
     - Advanced Storage Configuration: user-guide/advanced-storage.md
+    - Screen Capture: user-guide/screen-capture.md
   
   - Developer Guide:
     - Development Overview: developer/overview.md

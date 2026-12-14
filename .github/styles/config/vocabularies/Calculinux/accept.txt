@@ -403,3 +403,7 @@ libcurl
 gettext
 Asciidoctor
 packagegroup
+scanout
+dmabuf
+kmsgrab
+(?i)ffmpeg
