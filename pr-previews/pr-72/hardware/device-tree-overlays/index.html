@@ -2815,8 +2815,8 @@
 
 <h1 id="device-tree-overlays">Device Tree Overlays<a class="headerlink" href="#device-tree-overlays" title="Permanent link">&para;</a></h1>
 <p>Overlays add hardware to the running system without rebuilding the image: an
-RTC, a DAC, a GPS receiver, a LoRa radio. They are small device-tree fragments
-that change what the kernel knows about the board at boot.</p>
+RTC, a DAC, a GPS receiver, a LoRa radio. Each one is a small device-tree
+fragment that changes what the kernel knows about the board at boot.</p>
 <p>Calculinux does not apply overlays from user space at boot. It merges the
 selected overlays into the boot image (the FIT that U-Boot loads), one merged
 image per A/B slot, so the overlays are part of the kernel handoff and cannot
@@ -2834,7 +2834,7 @@ on the device); list them with <code>ls</code>:</p>
 <tbody>
 <tr>
 <td><code>ds3231-rtc</code></td>
-<td>DS3231 real-time clock on I²C bus 2 — <a href="../ds3231-rtc/">guide</a></td>
+<td>DS3231 RTC on I²C bus 2 — <a href="../ds3231-rtc/">guide</a></td>
 </tr>
 <tr>
 <td><code>pcm5102a-i2s</code></td>
@@ -2886,9 +2886,9 @@ be used instead of a name:</p>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="s1">    echo ds3231-rtc &gt;&gt; /etc/device-tree-overlays.conf'</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>reboot
 </code></pre></div>
-<p><code>merge-dt-overlays-boot.path</code> watches that file (and <code>/etc/devicetree/</code>), so
-the merged image is rebuilt within a second or two of the change — but it is
-what U-Boot loads, so it takes effect on <strong>the next boot</strong>. <code>pico-config</code>'s
+<p><code>merge-dt-overlays-boot.path</code> watches that file (and <code>/etc/devicetree/</code>): the
+merged image is rebuilt within a second or two of the change, and U-Boot loads
+it on <strong>the next boot</strong>. <code>pico-config</code>'s
 <strong>Hardware → Overlays</strong> menu edits the same file.</p>
 <p>Older notes mention <code>load-dt-overlays.service</code> and loading <code>.dtbo</code> files from
 <code>/boot/devicetree/</code> at boot through ConfigFS. Neither is how this works now;
@@ -2954,7 +2954,7 @@ the overlay config:</p>
 </tbody>
 </table>
 <h2 id="i2c-buses">I²C buses<a class="headerlink" href="#i2c-buses" title="Permanent link">&para;</a></h2>
-<p>The RK3506 exposes several I²C controllers; the one available on the expansion
+<p>The RK3506 exposes more than one I²C controller; the one on the expansion
 header is <strong>bus 2</strong> (<code>/dev/i2c-2</code>), shared with the keyboard MCU at address
 <code>0x1f</code>:</p>
 <table>
@@ -3007,7 +3007,7 @@ hex value.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 19:03:56 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 19:07:08 UTC">December 14, 2026</span>
   </span>
 
     
