@@ -2437,15 +2437,15 @@
 <p><a href="https://newsboat.org/">Newsboat</a> is a terminal RSS/Atom reader. It is a
 useful second example because it is <strong>not</strong> a pure Rust program: the
 front-end is C++17 and the core is Rust, built by GNU Make. A recipe that
-only inherits <code>cargo</code> will not produce the <code>newsboat</code> binary.</p>
-<p>For a Rust-only utility, work through
+inherits <code>cargo</code> alone will not produce the <code>newsboat</code> binary.</p>
+<p>For a plain Rust utility, work through
 <a href="../rust-example/">Example: Packaging a simple Rust Utility</a> first. This page
 covers what changes when the upstream build system is the real driver.</p>
 <h2 id="what-upstream-requires">What upstream requires<a class="headerlink" href="#what-upstream-requires" title="Permanent link">&para;</a></h2>
 <p>From the upstream <code>README.md</code> (checked against <code>master</code>, 2026-12):</p>
 <ul>
 <li>GNU Make 4.0 or newer, and a C++17 compiler</li>
-<li>Stable Rust and Cargo (upstream currently asks for 1.97 or newer)</li>
+<li>Stable Rust and Cargo (upstream asks for 1.97 or newer)</li>
 <li><strong>STFL 0.21 or newer</strong> - upstream points at the project's own fork,
   because the original STFL is unmaintained</li>
 <li>SQLite3, libcurl (with the SSL headers for the libcurl flavour), libxml2,
@@ -2454,14 +2454,14 @@ covers what changes when the upstream build system is the real driver.</p>
 <li>License: MIT, in the <code>LICENSE</code> file</li>
 </ul>
 <div class="admonition warning">
-<p class="admonition-title">Two things bite first</p>
+<p class="admonition-title">Warning</p>
 <ul>
 <li><strong>STFL has no recipe in the pinned layers</strong> here, and its upstream is
   dead. You have to package the fork (or find a maintained recipe)
   before <code>newsboat</code> can build.</li>
 <li>The tree pins <code>PREFERRED_VERSION_rust = "1.92%"</code> in <code>kas-base.yaml</code>,
   while upstream <code>master</code> asks for 1.97 or newer. Pin an older
-  Newsboat release, or raise the Rust version deliberately.</li>
+  Newsboat release, or raise the Rust version on purpose.</li>
 </ul>
 </div>
 <h2 id="recipe-shape">Recipe shape<a class="headerlink" href="#recipe-shape" title="Permanent link">&para;</a></h2>
@@ -2519,7 +2519,7 @@ covers what changes when the upstream build system is the real driver.</p>
 <li>Build the package alone first (<code>bitbake newsboat</code>), then add it to the
   image (<code>calculinux-image.bb</code>) or to the feed
   (<code>packagegroup-meta-calculinux-apps.bb</code>) as described in the Rust
-  example. <code>calculinux-bundle.bb</code> is only the RAUC wrapper and installs
+  example. <code>calculinux-bundle.bb</code> is the RAUC wrapper and installs
   nothing.</li>
 <li>Terminal applications like this one are good candidates for the feed:
   users install them with <code>opkg install newsboat</code> instead of carrying them
@@ -2547,7 +2547,7 @@ covers what changes when the upstream build system is the real driver.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:16:50 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:21:55 UTC">December 14, 2026</span>
   </span>
 
     
