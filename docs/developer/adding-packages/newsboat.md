@@ -3,9 +3,9 @@
 [Newsboat](https://newsboat.org/) is a terminal RSS/Atom reader. It is a
 useful second example because it is **not** a pure Rust program: the
 front-end is C++17 and the core is Rust, built by GNU Make. A recipe that
-only inherits `cargo` will not produce the `newsboat` binary.
+inherits `cargo` alone will not produce the `newsboat` binary.
 
-For a Rust-only utility, work through
+For a plain Rust utility, work through
 [Example: Packaging a simple Rust Utility](rust-example.md) first. This page
 covers what changes when the upstream build system is the real driver.
 
@@ -14,7 +14,7 @@ covers what changes when the upstream build system is the real driver.
 From the upstream `README.md` (checked against `master`, 2026-12):
 
 - GNU Make 4.0 or newer, and a C++17 compiler
-- Stable Rust and Cargo (upstream currently asks for 1.97 or newer)
+- Stable Rust and Cargo (upstream asks for 1.97 or newer)
 - **STFL 0.21 or newer** - upstream points at the project's own fork,
   because the original STFL is unmaintained
 - SQLite3, libcurl (with the SSL headers for the libcurl flavour), libxml2,
@@ -22,13 +22,13 @@ From the upstream `README.md` (checked against `master`, 2026-12):
 - Asciidoctor, at build time
 - License: MIT, in the `LICENSE` file
 
-!!! warning "Two things bite first"
+!!! warning
     - **STFL has no recipe in the pinned layers** here, and its upstream is
       dead. You have to package the fork (or find a maintained recipe)
       before `newsboat` can build.
     - The tree pins `PREFERRED_VERSION_rust = "1.92%"` in `kas-base.yaml`,
       while upstream `master` asks for 1.97 or newer. Pin an older
-      Newsboat release, or raise the Rust version deliberately.
+      Newsboat release, or raise the Rust version on purpose.
 
 ## Recipe shape
 
@@ -94,7 +94,7 @@ Notes:
 - Build the package alone first (`bitbake newsboat`), then add it to the
   image (`calculinux-image.bb`) or to the feed
   (`packagegroup-meta-calculinux-apps.bb`) as described in the Rust
-  example. `calculinux-bundle.bb` is only the RAUC wrapper and installs
+  example. `calculinux-bundle.bb` is the RAUC wrapper and installs
   nothing.
 - Terminal applications like this one are good candidates for the feed:
   users install them with `opkg install newsboat` instead of carrying them

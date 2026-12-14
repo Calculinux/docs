@@ -160,9 +160,10 @@ Two delivery paths exist, and they are different recipes:
   That packagegroup is a kas build target, so the packages it pulls in get
   published to `opkg.calculinux.org`.
 
-Do **not** add it to `calculinux-bundle.bb`: that recipe only wraps the
-finished image into a RAUC update bundle (`RAUC_SLOT_rootfs = "calculinux-image"`),
-so an `IMAGE_INSTALL` there installs nothing.
+Do **not** add it to `calculinux-bundle.bb`: that recipe does nothing but
+wrap the finished image into a RAUC update bundle
+(`RAUC_SLOT_rootfs = "calculinux-image"`), so an `IMAGE_INSTALL` there
+installs nothing.
 
 ## 5) Build and test
 

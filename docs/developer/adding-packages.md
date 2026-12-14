@@ -13,7 +13,7 @@ Calculinux: a new application, a library, or something you built yourself.
 
 ## Where a package goes
 
-Two recipes decide delivery, and they are different things:
+Two recipes decide delivery, and they are not interchangeable:
 
 | Goal | Recipe |
 |------|--------|
