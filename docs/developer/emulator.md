@@ -210,12 +210,14 @@ own subdirectory under `images/<id>/`:
 
 ```text
 images/<id>/
-  base.qcow2          downloaded, read-only base image
-  base.qcow2.sha256   checksum for the base image
-  meta.json           image metadata
-  disk.qcow2          overlay with the changes you make in the guest
-  uboot-env.img       saved U-Boot environment (RAUC slot state)
-  image-id            written when the image was started
+  base.qcow2              downloaded, read-only base image
+  base.qcow2.sha256       checksum for the base image
+  base.qcow2.part         download in progress
+  base.qcow2.part.meta    metadata for the partial download
+  meta.json               image metadata
+  disk.qcow2              overlay with the changes you make in the guest
+  uboot-env.img           saved U-Boot environment (RAUC slot state)
+  image-id                written when the image was started
 ```
 
 Because each image has its own overlay and U-Boot environment, switching
