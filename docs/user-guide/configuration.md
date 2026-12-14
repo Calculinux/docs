@@ -1,9 +1,9 @@
 # System Configuration
 
 `calculinux-config` (`ccfg`) is a small-screen ncurses setup tool for the
-settings stored in `/etc` and `/etc/default`. It is designed for the
-PicoCalc display (about 40x20 with the unifont, 53x26 with the default
-cruft font) and runs on the LCD console or over SSH.
+settings stored in `/etc` and `/etc/default`. It fits the PicoCalc display
+(about 40×20 with the unifont, 53×26 with the default cruft font); run it on
+the LCD console or over SSH.
 
 ```shell
 sudo calculinux-config
@@ -30,14 +30,17 @@ the zones from `/usr/share/zoneinfo` and calls `timedatectl set-timezone`,
 which updates `/etc/localtime`; it also writes `/etc/timezone` so tools that
 read that compatibility file agree with systemd.
 
-From a shell the equivalent is:
+From a shell you can do the same by hand:
 
 ```shell
 # List the available zones
 timedatectl list-timezones
 
-# Pick one and apply it
+# Pick one and apply it (this updates /etc/localtime only)
 sudo timedatectl set-timezone Europe/Berlin
+
+# Keep the compatibility file in sync, as the picker does
+echo Europe/Berlin | sudo tee /etc/timezone
 
 # Verify the zone, the NTP service and clock synchronisation
 timedatectl
@@ -59,7 +62,7 @@ sudo date -s "2026-12-13 14:30:00"
 
 ### Hardware clock (RTC)
 
-The PicoCalc has a DS3231 real-time clock on the Lyra I2C bus, enabled with
+The PicoCalc carries a DS3231 RTC chip on the Lyra I2C bus, enabled with
 the `ds3231-rtc` device-tree overlay. When it is active, the kernel binds it
 as `rtc0` and restores the clock from it during boot — before the network is
 up — so `dmesg` shows something like:
@@ -84,6 +87,6 @@ To enable the overlay, add it to `/etc/device-tree-overlays.conf` (or use
 
 The remaining menus cover the settings that live in `/etc/default` and the
 systemd configuration: console font/backend, device-tree overlays, LEDs and
-backlight, the USB gadget network, hostname and passwords. Each action is
-applied immediately or, for device-tree overlays, at the next reboot, as the
-menu states.
+backlight, the USB gadget network, hostname and passwords. The tool applies
+each action as soon as you choose it, except device-tree overlays, which it
+merges into the next boot, as the menu states.

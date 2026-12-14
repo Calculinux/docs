@@ -81,8 +81,8 @@ See [System Configuration](../user-guide/configuration.md) for the
     The image uses `systemd-timesyncd`. With a network connection (USB
     networking or WiFi), the clock syncs automatically and `timedatectl`
     reports `NTP service: active` and `System clock synchronized: yes`. Without
-    a network, the clock is restored from the onboard DS3231 RTC if the
-    `ds3231-rtc` overlay is enabled; otherwise set it manually with
+    a network, the kernel reads the onboard DS3231 RTC at boot when the
+    `ds3231-rtc` overlay is enabled; otherwise set the clock with
     `date -s "YYYY-MM-DD HH:MM:SS"`.
 
 ### 3. Check System Status

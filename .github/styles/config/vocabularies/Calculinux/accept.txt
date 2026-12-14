@@ -404,3 +404,7 @@ timedatectl
 systemd-timesyncd
 tzdata
 zoneinfo
+ncurses
+unifont
+hostname
+Hostname
