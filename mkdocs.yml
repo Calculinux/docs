@@ -132,6 +132,15 @@ nav:
     - Adding Packages: developer/adding-packages.md
     - Packaging a Rust Utility: developer/adding-packages/rust-example.md
     - Packaging a Mixed C++/Rust Program: developer/adding-packages/newsboat.md
+    - Packaging a Python App: developer/adding-packages/python-example.md
+    - Packaging a CMake Project: developer/adding-packages/cmake-example.md
+    - Packaging a Meson Project: developer/adding-packages/meson-example.md
+    - Packaging a Go Program: developer/adding-packages/go-example.md
+    - Kernel Development: developer/kernel.md
+    - Driver Config Fragments: developer/kernel-driver-config-fragments.md
+    - Authoring DT Overlays: developer/device-tree-overlays.md
+    - "M0 Blink Test": developer/m0-blink-test.md
+    - "M0 Core Tutorial": developer/m0-core-tutorial.md
     - Contributing: developer/contributing.md
     - Project Ideas: developer/project-ideas.md
   

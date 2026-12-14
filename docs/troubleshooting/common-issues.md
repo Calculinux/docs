@@ -357,7 +357,7 @@ If you're experiencing overlayfs failures, this advanced configuration is **not*
 
 See also:
 
-- [Installation Guide - External SD Card Warning](../getting-started/installation.md#hardware-installation)
+- [Installation Guide - External SD Card Warning](../getting-started/installation.md#step-3-hardware-installation)
 
 ## More Troubleshooting Guides
 
