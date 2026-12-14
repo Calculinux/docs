@@ -2696,7 +2696,7 @@ documents the 0.9.x design, which is what ships in 1.0.0.</p>
 </tr>
 <tr>
 <td><code>/usr/lib/systemd/system/cup-postreboot.service</code></td>
-<td>Oneshot unit that runs <code>cup-postreboot</code></td>
+<td><code>Type=oneshot</code> unit that runs <code>cup-postreboot</code></td>
 </tr>
 <tr>
 <td><code>/usr/lib/rauc/post-install-handler.sh</code></td>
@@ -2773,7 +2773,7 @@ handler exits 1.</p>
 <code>opkg update</code> and never touches the feed.</p>
 <h3 id="4-after-the-network-is-up-cup-reconcile">4. After the network is up (<code>cup reconcile</code>)<a class="headerlink" href="#4-after-the-network-is-up-cup-reconcile" title="Permanent link">&para;</a></h3>
 <p>The login notice tells the user to run <code>cup reconcile</code>, which finishes the
-queued reinstalls from the feed. There is no retry timer: older releases had
+queued reinstalls from the feed. No retry timer exists: older releases had
 <code>cup-reconcile.timer</code>, and <code>cup-postreboot</code> deletes leftover enablement for
 it. <code>cup status</code> shows what is still waiting, and what failed with a reason.</p>
 <h2 id="reconciliation-model">Reconciliation model<a class="headerlink" href="#reconciliation-model" title="Permanent link">&para;</a></h2>
@@ -2899,8 +2899,8 @@ upgrade). <code>cup-postreboot</code> deletes it.</p>
 </tbody>
 </table>
 <p><code>cup-postreboot</code> is guarded by <code>ConditionPathExists=|...updated-slot</code> and the
-<code>pending-*</code> files (OR'ed), so a no-package update still gets its conffile
-pass and a normally-booted system does nothing.</p>
+<code>pending-*</code> files, OR-combined, so an update that ships no changed packages
+still gets its conffile pass and a system that boots normally does nothing.</p>
 <p>Prefetch state lives outside that directory:
 <code>/var/lib/calculinux-update/prefetch.json</code>, the cached IPKs under
 <code>/var/cache/calculinux-update/prefetch/</code>, and the feed lists in
@@ -2978,7 +2978,7 @@ the source tree. The image installs the <code>/etc</code> one.</p>
 </code></pre></div>
 <p>Each channel is a directory on the mirror with an <code>index.json</code> that lists the
 bundles, sizes, timestamps, SHA-256 sums and the version metadata. Channels
-without <code>index.json</code> are skipped with a warning; there is no <code>bundles.txt</code>.</p>
+without <code>index.json</code> are skipped with a warning; no <code>bundles.txt</code> exists.</p>
 <h2 id="cli">CLI<a class="headerlink" href="#cli" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>cup<span class="w"> </span>list<span class="w"> </span><span class="o">[</span>--channel<span class="w"> </span>NAME<span class="o">]</span><span class="w">          </span><span class="c1"># browse bundles (interactive paging)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cup<span class="w"> </span>download<span class="w"> </span><span class="o">[</span>--channel<span class="w"> </span>NAME<span class="o">]</span><span class="w"> </span><span class="o">[</span>-b<span class="w"> </span>SUBSTRING<span class="o">]</span>
@@ -3112,7 +3112,7 @@ and rebuild the recipe when you need more detail.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:33:39 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:45:58 UTC">December 14, 2026</span>
   </span>
 
     
