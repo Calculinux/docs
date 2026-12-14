@@ -3182,11 +3182,11 @@ host binary.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
 </code></pre></div>
-<p>SSH uses the <code>pico</code> account (<code>pico</code>/<code>calc</code> by default); the serial console
-also accepts <code>root</code>/<code>root</code>. The <code>pico</code> user can use <code>sudo</code>. Change the
-passwords after the first login; see the
-<a href="../../getting-started/first-boot/#initial-login">First Boot guide</a> for the
-details.</p>
+<p>SSH uses the <code>pico</code> account (<code>pico</code>/<code>calc</code> by default; see the
+<a href="../../getting-started/first-boot/#usb-networking">USB Networking example</a>).
+The serial console accepts <code>root</code>/<code>root</code> (see
+<a href="../../getting-started/first-boot/#initial-login">Initial Login</a>). The <code>pico</code>
+user can use <code>sudo</code>. Change the passwords after the first login.</p>
 <p>Or deploy it to a running emulator AppImage:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>pico@localhost:/tmp/
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>pico@localhost<span class="w"> </span>/tmp/hello
@@ -3275,7 +3275,7 @@ emulator:</p>
 <a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>gdb<span class="w"> </span>/tmp/hello
 </code></pre></div>
 <p>For remote debugging, install <code>gdbserver</code> on the target if it is not already
-present:</p>
+present. Run these in the target SSH session:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>update
 <a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>gdbserver
 </code></pre></div>
@@ -3402,7 +3402,7 @@ host <code>make</code> and the SDK's cross compiler.</p>
 <li>
 <p>Copy the resulting <code>hello.ko</code> to the target and load it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>scp<span class="w"> </span>hello.ko<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span><span class="s2">"sudo insmod /tmp/hello.ko &amp;&amp; sudo dmesg | tail"</span>
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>ssh<span class="w"> </span>-t<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span><span class="s2">"sudo insmod /tmp/hello.ko &amp;&amp; sudo dmesg | tail"</span>
 </code></pre></div>
 </li>
 </ol>
@@ -3535,7 +3535,7 @@ aarch64 host. Both target the Lyra.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:59:17 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:15:50 UTC">December 14, 2026</span>
   </span>
 
     
