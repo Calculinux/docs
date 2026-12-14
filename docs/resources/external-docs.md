@@ -59,7 +59,7 @@ This page provides links to external documentation, resources, and references th
 
 ## Hardware Documentation
 
-### Rockchip RV1106
+### Rockchip RK3506
 
 | Resource | URL | Description |
 |----------|-----|-------------|
@@ -226,7 +226,7 @@ This page provides links to external documentation, resources, and references th
 
 Many datasheets require registration or NDA:
 
-- **Rockchip**: Contact for RV1106 documentation
+- **Rockchip**: Contact for RK3506 documentation
 - **LCD Controllers**: Search by part number
 - **Component Vendors**: Check manufacturer websites
 

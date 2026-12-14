@@ -256,10 +256,11 @@ If SSH to your PicoCalc times out:
    systemctl status sshd
    ```
 
-3. **Check firewall** (if enabled):
+3. **Check firewall** (none is installed or enabled by the image - `iptables` is not
+   part of it, so if you have not installed one this step is a no-op):
 
    ```shell
-   # On PicoCalc
+   # On PicoCalc, after `opkg install iptables`
    sudo iptables -L -v
    ```
 
@@ -307,12 +308,14 @@ This helps identify if the issue is:
 
 ### Network Interface Details
 
-```shell
-# Detailed interface info
-ethtool usb0  # or wlan0
+`ethtool` is not in the image or in the feed, so use the kernel interfaces instead:
 
-# Interface statistics
-ip -s link show usb0
+```shell
+# Link state, MTU, errors and throughput
+ip -s -s link show usb0    # or wlan0
+
+# Everything the driver exposes, as files
+ls /sys/class/net/usb0/statistics
 
 # Routing table
 ip route show table all
@@ -320,15 +323,18 @@ ip route show table all
 
 ### Network Traffic Analysis
 
+`tcpdump` is published in the feed but not installed in the image, so install it
+first:
+
 ```shell
+sudo opkg install tcpdump
+
 # Monitor traffic on interface
 sudo tcpdump -i usb0
 
-# Show active connections
-ss -tunap
-
-# Network statistics
-netstat -s
+# Socket summary (this build of iproute2 ships `ip` only, no `ss`)
+cat /proc/net/tcp
+cat /proc/net/udp
 ```
 
 ### Service Status
