@@ -179,8 +179,10 @@ If you're ready to start developing:
 
 1. [**Yocto Setup**](yocto-setup.md) - Install dependencies and configure environment
 2. [**Building Calculinux**](building.md) - Compile your first image
-3. [**Customization**](customization.md) - Tailor Calculinux to your needs
-4. [**Adding Packages**](adding-packages.md) - Include new software
+3. [**Adding Packages**](adding-packages.md) - Include new software, in the
+   image or in the feed
+4. [**System Configuration**](../user-guide/configuration.md) - What the image
+   exposes to change on a running device
 
 ### Learning Path
 
@@ -480,7 +482,7 @@ Choose your path:
 
   Make Calculinux your own
 
-  [:octicons-arrow-right-24: Customization](customization.md)
+  [:octicons-arrow-right-24: Add Packages](adding-packages.md)
 
 - :material-share:{ .lg .middle } **Contribute**
 

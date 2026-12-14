@@ -559,6 +559,7 @@ Improvements to the display and keyboard drivers are welcome! See [Contributing]
 
 ## Next Steps
 
-- Learn about [Power Management](power.md)
+- Learn about [power compatibility](compatibility/power.md)
 - Review [Hardware Modifications](modifications.md)
-- Explore [Kernel Development](../developer/kernel.md)
+- See the [kernel configuration](https://github.com/Calculinux/meta-calculinux/tree/main/meta-picocalc-bsp-rockchip/recipes-kernel/linux)
+  that enables these drivers
