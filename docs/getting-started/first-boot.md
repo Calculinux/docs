@@ -8,7 +8,7 @@ After flashing your SD card and installing hardware:
 
 1. **Insert SD card** into Luckfox Lyra
 2. **Connect USB-C power** (5V/2A minimum)
-3. **Wait for boot** (30-60 seconds first time)
+3. **Wait for boot** (2-3 minutes the first time)
 
 !!! warning "Remove external SD card on first boot"
     Leave the PicoCalc external SD card slot **empty** during the first boot. External cards with duplicate partition labels (such as `OVERLAY_DATA`, `ROOT_A`, or `ROOT_B`) can cause overlayfs to fail and leave the system read-only.
@@ -16,7 +16,7 @@ After flashing your SD card and installing hardware:
     Once the first boot completes successfully, you’ll have a clean baseline so any read-only behavior after inserting an external card is easier to attribute to partition label conflicts.
 
     See:
-    - [Common Issues - System Read-Only / Overlayfs Failure](../troubleshooting/common-issues.md#system-read-only--overlayfs-failure)
+    - [Common Issues - System Read-Only / Overlayfs Failure](../troubleshooting/common-issues.md#system-read-only-overlayfs-failure)
     - [Basic Troubleshooting](../troubleshooting/basic-troubleshooting.md)
     - [Advanced Storage Configuration](../user-guide/advanced-storage.md)
 
@@ -31,7 +31,7 @@ After flashing your SD card and installing hardware:
 
 **First Boot Timing**:
 
-- First boot: 30-60 seconds
+- First boot: 2-3 minutes (the overlay partition is grown on first boot)
 - Subsequent boots: 15-30 seconds
 
 ## Initial Login
@@ -196,6 +196,17 @@ USB networking is the easiest way to get started with Calculinux. Simply connect
 !!! warning "macOS Users"
     The default USB gadget protocol is **RNDIS**, which works on Windows and Linux. macOS needs **ECM** instead — see [USB Networking](../user-guide/usb-networking.md#switching-protocols).
 
+    Switching protocol is a command **on the PicoCalc**, so you need a shell
+    first. On a fresh device that means WiFi, or the
+    [hardware serial console](../hardware/serial/console-access.md): the onboard
+    CH340 appears as `/dev/ttyUSB0` on Linux and
+    `/dev/tty.usbserial-*` on macOS (`screen /dev/tty.usbserial-XXXX 1500000`).
+
+    Then run `sudo usb-modeswitch --protocol ecm` and reconnect the USB-C data
+    port to the Mac. That switch is **temporary** (it lives in
+    `/run/usb-gadget-network.env`); to keep it, set `USB_PROTOCOL=ecm` in
+    `/etc/default/usb-gadget-network` and restart `usb-gadget-network`.
+
 **What you get with USB networking:**
 
 - ✅ Fast, reliable connection
@@ -204,7 +215,9 @@ USB networking is the easiest way to get started with Calculinux. Simply connect
 - ✅ macOS via ECM (`usb-modeswitch --protocol ecm`)
 - ✅ Static IP (`192.168.7.2`) always available
 - ✅ DHCP support for internet sharing
-- ✅ USB serial console at 1500000 baud
+- ⚙️ USB serial console at 1500000 baud — **opt-in**: `sudo usb-modeswitch --serial on`
+  for this boot, or set `ENABLE_SERIAL_CONSOLE=1` in
+  `/etc/default/usb-gadget-network` to keep it
 - ✅ SSH over USB (no ADB required)
 
 ### WiFi Setup (USB Adapter Required)

@@ -118,8 +118,10 @@ Once you have your hardware:
     - Use a 3.3V-compatible USB WiFi adapter
     - Use an **externally powered** USB hub for 5V devices
 
-**Tested**: RTL8851BU (802.11ax/Wi-Fi 6, dual-band, driven by the out-of-tree
-`rtw89` package), plus RTL8192CU, R8712U and R8188EU adapters, all at 3.3V
+**Tested**: the adapters in the [Networking & WiFi tested-adapter
+table](../hardware/compatibility/networking-wifi.md) — RTL8851BU (802.11ax, the
+recommended one), RTL8188FTV/FU, RTL8188EU and AIC8800DC, all running from the
+Lyra's 3.3V USB port
 
 **Untested but supported**: the chipsets listed in
 [Networking & WiFi](../hardware/compatibility/networking-wifi.md) and
