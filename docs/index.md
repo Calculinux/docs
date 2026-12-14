@@ -107,7 +107,7 @@ Calculinux builds upon the incredible work of:
 - **0xd61** - Yocto-based image development
 - **johnlaur** - Kernel driver and image development
 - **nekocharm** - display driver contributions
-- **benklop** - Calculinux organization and setup
+- **benklop** - Calculinux organization and setup, audio driver work
 - **Luckfox** - SDK and hardware support
 - **ClockworkPi** - PicoCalc hardware
 - **Yocto Project** - Build system foundation
