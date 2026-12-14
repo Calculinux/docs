@@ -37,9 +37,17 @@ Information about built-in networking options, USB gadget networking, and WiFi c
 
     | Model | Type | Notes | Link |
     |-------|------|-------|------|
+    | **RTL8851BU** | USB adapter | **Recommended.** 802.11ax (Wi-Fi 6), dual-band, 5 GHz; runs from the Lyra's 3.3V USB port | - |
     | **RTL8188FTV/FU** | USB module | Requires soldering; 3.3V native | [AliExpress](https://www.aliexpress.us/item/3256807590709883.html) |
     | **AIC8800DC** | USB adapter | Requires cable; 3.3V tolerant | [AliExpress](https://www.aliexpress.us/item/3256805850412278.html) |
     | **RTL8188EU** | USB adapter | Requires cable; 3.3V tolerant | [Amazon](https://a.co/d/gRErxAn) |
+
+    The RTL8851BU (`0bda:b851`) is the adapter used for the project's own
+    hardware testing, and gives the fastest link on the Lyra: 5 GHz with
+    80 MHz channels over `rtw89`, measured at 540 Mbit/s receive and
+    360 Mbit/s transmit (`iw dev wlan0 link`) at -60 dBm. It links at Wi-Fi 6
+    (HE) rates but is a USB 2.0 device, so the ceiling is well below the
+    chipset's theoretical maximum.
 
     !!! note "USB Adapter Connection"
         USB WiFi adapters require a USB-C cable (similar to [this Waveshare cable](https://a.co/d/hQKiBRK)) to connect to the Lyra's USB-C port. The cable is a very tight fit inside the PicoCalc enclosure and may require rear casing modifications or a 3D-printed case.
@@ -55,12 +63,23 @@ Information about built-in networking options, USB gadget networking, and WiFi c
 
     The following WiFi chipsets have drivers enabled in the Calculinux kernel:
 
-    **Realtek:**
+    **Realtek (in-tree):**
 
     - **RTL8192CU** - Single-band USB adapter
     - **R8712U** - Single-band USB adapter
     - **R8188EU** - Single-band USB adapter
     - **RTL8723BS** - Dual-band (SDIO/USB)
+
+    **Realtek (out-of-tree `rtw89`):**
+
+    - **RTL8851BU** - Dual-band 802.11ax (Wi-Fi 6), USB
+    - **RTL8852AU**, **RTL8852BU**, **RTL8852CU**, **RTL8922AU** - Dual-band
+      802.11ax USB
+
+    The `rtw89` driver is shipped as `rtw89` in the image because kernel 6.1
+    only carries the PCIe half of rtw89. Combo dongles that enumerate as a
+    fake CD-ROM first are switched by `realtek-usb-modeswitch`, which the
+    package pulls in.
 
     **Ralink/MediaTek:**
 

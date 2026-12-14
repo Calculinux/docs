@@ -118,9 +118,12 @@ Once you have your hardware:
     - Use a 3.3V-compatible USB WiFi adapter
     - Use an **externally powered** USB hub for 5V devices
 
-**Tested**: USB WiFi adapters with RTL8192CU, R8712U, R8188EU chipsets at 3.3V
+**Tested**: RTL8851BU (802.11ax/Wi-Fi 6, dual-band, driven by the out-of-tree
+`rtw89` package), plus RTL8192CU, R8712U and R8188EU adapters, all at 3.3V
 
-**Untested but supported**: Additional chipsets listed in [Hardware Specifications - WiFi](../hardware/specifications.md#supported-wifi-chipsets)
+**Untested but supported**: the chipsets listed in
+[Networking & WiFi](../hardware/compatibility/networking-wifi.md) and
+[Hardware Specifications - WiFi](../hardware/specifications.md#wifi-support)
 
 ### Storage Expansion
 

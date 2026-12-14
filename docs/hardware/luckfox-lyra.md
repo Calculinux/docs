@@ -45,7 +45,7 @@ Calculinux includes custom kernel drivers developed specifically for the Luckfox
 
 - **LCD Driver**: ILI9488 framebuffer driver for 320×320 display
 - **Keyboard Driver**: I2C-based keyboard with STM32 MCU integration  
-- **WiFi Drivers**: Support for multiple Realtek and other chipsets (see [WiFi Chipsets](specifications.md#supported-wifi-chipsets))
+- **WiFi Drivers**: Support for multiple Realtek and other chipsets (see [WiFi chipsets and tested adapters](compatibility/networking-wifi.md))
 - **Device Tree**: Custom configuration for PicoCalc hardware connections
 
 ## Luckfox SDK vs Calculinux
