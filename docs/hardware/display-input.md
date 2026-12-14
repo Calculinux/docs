@@ -22,8 +22,8 @@ This page provides technical implementation details about the PicoCalc display a
     The PicoCalc uses a 320×320 pixel display with an ILI9488 controller. The
 console uses the Terminus 6×12 font (`CONFIG_FONT_TER6x12`), so the text area is
 53×26 characters — the kernel reports exactly that at boot
-(`Console: switching to colour frame buffer device 53x26`). Many applications
-assume 80 columns, so text wraps; that is manageable with the right terminal
+(`Console: switching to colour frame buffer device 53x26`). Applications that
+assume 80 columns will wrap; that is manageable with the right terminal
 configuration.
 
 ### SPI Configuration
@@ -55,7 +55,7 @@ The 320×320 pixel display with the 6×12 console font provides a text area of
 **53 columns × 26 rows**. This is smaller than most software expects:
 
 - Standard terminal: 80×24 or larger
-- Many applications assume at least 80 columns
+- Software written for 80 columns wraps
 - Text lines will often wrap, requiring horizontal scrolling
 - Some TUI applications may have layout issues
 
@@ -275,9 +275,10 @@ lsmod | grep picocalc
 
 **Driver Location**: `drivers/picocalc_mfd/` in
 [picocalc-drivers](https://github.com/Calculinux/picocalc-drivers) (the tree is
-derived from the community driver by *hisptoot*, credited in the Kconfig).
+derived from the community driver by *hisptoot*, credited in the kernel
+configuration).
 
-!!! info "There is no separate `picocalc_kbd` module in the image"
+!!! info "No separate `picocalc_kbd` module in the image"
     The plain keyboard-only driver is not built for the shipped kernel, so
     `modprobe picocalc_kbd` fails with "Module not found". Everything the
     keyboard does goes through the MFD stack.

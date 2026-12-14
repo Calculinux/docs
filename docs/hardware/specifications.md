@@ -204,7 +204,8 @@ The RK3506G2 boot ROM follows this priority:
 | **Frame Rate** | 30 FPS target |
 
 !!! note "Small Text Console"
-    The 53×26 text area is smaller than standard terminals (typically 80×24 or larger). Many applications may require:
+    The 53×26 text area is smaller than standard terminals (typically 80×24 or
+    larger). Software written for 80 columns may need:
 
     - Horizontal scrolling for wide output
     - Setting `COLUMNS=53 LINES=26` environment variables
