@@ -31,7 +31,7 @@ Here's the high-level process to get Calculinux running:
 
 1. **[Check Hardware Requirements](hardware-requirements.md)** - Verify you have everything needed
 2. **[Erase SPI NAND](../troubleshooting/erase-nand.md)** (if equipped) - Required for Lyra models with onboard NAND
-3. **[Install Lyra in PicoCalc](installation.md#hardware-installation)** (if needed) - Physical installation
+3. **[Install Lyra in PicoCalc](installation.md#step-3-hardware-installation)** (if needed) - Physical installation
 4. **[Flash SD Card](installation.md)** - Write Calculinux image to SD card
 5. **[First Boot](first-boot.md)** - Power on and complete initial setup
 6. **[Quick Start Guide](quick-start.md)** - Learn basic operations

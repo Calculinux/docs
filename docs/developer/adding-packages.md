@@ -10,6 +10,19 @@ Calculinux: a new application, a library, or something you built yourself.
 - [Packaging a mixed C++/Rust program](adding-packages/newsboat.md) -
   what changes when the upstream Makefile, not the cargo class, drives the
   build (Newsboat as the worked example).
+- [Packaging a Python application](adding-packages/python-example.md) -
+  `pyproject.toml` with the flit backend, and runtime dependencies that are
+  packaged separately.
+- [Packaging a CMake project](adding-packages/cmake-example.md) -
+  `inherit cmake`, plus how a tag-pinned `SRC_URI` replaces `SRCREV`.
+- [Packaging a Meson project](adding-packages/meson-example.md) -
+  `inherit meson pkgconfig`, with a real upstream that needs both.
+- [Packaging a Go program](adding-packages/go-example.md) -
+  `inherit go-mod` and the `destsuffix`/`GO_IMPORT` layout the class expects.
+
+Every example points at a recipe in the layer that builds today; the snippets
+are the recipes themselves, so they cannot drift from what ships without the
+build failing.
 
 ## Where a package goes
 
