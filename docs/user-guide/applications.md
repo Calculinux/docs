@@ -8,17 +8,14 @@ blocks of a functional system:
 
 | Package                          | Basic description                                                       |
 | -------------------------------- | ----------------------------------------------------------------------- |
-| acpid                            | Handles ACPI events such as power button presses and lid switches.      |
-| alsa-lib                         | Core user-space library for ALSA (Advanced Linux Sound Architecture)    |
+| libasound2                       | ALSA user-space library (the `libasound` shared library and modules).   |
 | alsa-plugins                     | Additional ALSA audio plugins (mixing, routing, etc).                   |
 | alsa-tools                       | Low-level tools for configuring and debugging ALSA audio hardware.      |
 | alsa-utils                       | Common ALSA utilities like `alsamixer` and `aplay`.                     |
-| android-tools                    | Utilities for interacting with Android devices (adb, fastboot).         |
 | autoconf                         | Tool for generating portable `configure` scripts for building software. |
 | bash                             | Primary interactive shell for command-line use and scripting.           |
-| bash-completion                  | Tab-completion support for many shell commands.                         |
+| bash-completion                  | Tab-completion for common shell commands and their options.             |
 | btrfs-tools                      | Utilities for managing and maintaining Btrfs filesystems.               |
-| busybox                          | Lightweight collection of essential UNIX command-line utilities.        |
 | calculinux-update                | Calculinux-specific system update tooling.                              |
 | cloud-utils-growpart             | Tool to automatically expand disk partitions in cloud images.           |
 | curl                             | Command-line tool for transferring data over network protocols.         |
@@ -30,7 +27,6 @@ blocks of a functional system:
 | git                              | Distributed version control system for managing source code and files.  |
 | grep                             | Tool for searching text using regular expressions.                      |
 | groff                            | Document formatting system used for man pages and text output.          |
-| hoard-of-bitfonts-commodore      | Retro-style bitmap console fonts inspired by Commodore systems.         |
 | htop                             | Interactive process viewer and system monitor.                          |
 | i2c-tools                        | Utilities for interacting with I²C devices and buses.                   |
 | iw                               | Command-line tool for configuring wireless network devices.             |
@@ -39,17 +35,15 @@ blocks of a functional system:
 | kbd-keymaps                      | Keyboard layout definitions for console input.                          |
 | kernel-modules                   | Hardware drivers and Kernel extensions needed for device support.       |
 | libdrm-tests                     | Test programs for Direct Rendering Manager graphics support.            |
-| libsdl                           | SDL 1.x library for multimedia and graphics applications.               |
-| libsdl2                          | SDL 2.x library for multimedia, input, and graphics applications.       |
-| freetype                         | Font rendering library used by many graphical applications.             |
+| libsdl-1.2-0                     | SDL 1.2 runtime library for older multimedia and game software.         |
+| libsdl2-2.0-0                    | SDL 2 runtime library for multimedia, input and graphics applications.  |
+| libfreetype6                     | Font rendering library used by graphical applications.                  |
 | links                            | Text-based web browser for terminal use.                                |
 | man-db                           | System for viewing and managing manual (man) pages.                     |
 | mtd-utils                        | Tools for managing raw flash memory devices (MTD).                      |
 | musl-locales                     | Locale data for systems using the musl C library.                       |
 | notcurses                        | Library for building rich text-based user interfaces in terminals.      |
 | notcurses-tools                  | Demo and utility programs for notcurses.                                |
-| ntp                              | Synchronizes system time with network time servers.                     |
-| oldschool-console-fonts          | Collection of classic-style console fonts.                              |
 | openssh                          | Secure remote login, command execution, and file transfer tools.        |
 | opkg                             | Lightweight package manager for installing and updating software.       |
 | overlayfs-tools                  | Utilities for managing OverlayFS-based filesystems.                     |
@@ -59,9 +53,8 @@ blocks of a functional system:
 | shadow                           | User and password management utilities.                                 |
 | sudo                             | Grants users permission to run commands with elevated privileges.       |
 | systemd-analyze                  | Tools for analyzing system boot performance and state.                  |
-| terminus-font                    | Popular, readable fixed-width console font.                             |
 | u-boot-fw-config                 | Firmware configuration support for U-Boot bootloader.                   |
-| u-boot-rockchip-bootscript       | Boot scripts for Rockchip-based systems using U-Boot.                   |
+| calculinux-bootscript            | U-Boot boot script for the Lyra (selects the RAUC slot and boots it).    |
 | usbutils                         | Utilities for inspecting USB devices (e.g., `lsusb`).                   |
 | util-linux                       | Core system utilities for disk, mount, login, and system management.    |
 | uwific                           | Terminal WiFi manager that talks to iwd.                                |
@@ -100,20 +93,21 @@ it manually, one by one.
 
 | Option                | Description                                                                                                                                                                                               |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **-l**                | This option lists all available packages. It can be used to view a summary of packages that can be installed, updated, or removed.                                                                        |
-| **--force-reinstall** | Forces the reinstallation of a package even if it is already installed. Useful for ensuring that you have the latest version of a package.                                                                |
-| **--no-cache**        | Disables caching during the installation process. This is useful when you want to ensure that the installation process always retrieves packages directly from the repository, rather than a local cache. |
-| **-d**                | This option allows for installing a package without dependencies. Use this with caution, as it might lead to an unstable configuration.                                                                   |
+| **-l <dir>**          | Sets the package-lists directory (where `opkg` keeps the feed indexes). It does not list packages - use `opkg list` for that.                                                                              |
+| **--force-reinstall** | Reinstalls a package even if the installed version is current.                                                                                                                                            |
+| **--nodeps**          | Skips dependency resolution for this transaction. Use with care: `opkg` removes a package whose dependencies are missing at the next check.                                                                |
+| **-d <dest>**         | Installs into a named destination root instead of `/`, e.g. `-d ram` for a destination defined in `/etc/opkg/opkg.conf`. It is not a "without dependencies" switch.                                       |
+| **--noaction**        | Test only: prints what would happen and changes nothing (`opkg restore --noaction`, `opkg install --noaction`).                                                                                            |
 
 ### Example Usage of opkg Package Installation Options/Arguements
 
 ```shell
 opkg list-installed
-opkg list-installed | grep <package-name> # Searches Filter
-opkg install --force-reinstall package-name
-opkg install --no-cache package-name
-opkg install -d package-name
-opkg search package-name # Searches for that package
+opkg list-installed | grep <package-name> # filter the installed list
+opkg install --force-reinstall <package-name>
+opkg install --nodeps <package-name>      # skip dependencies - rarely what you want
+opkg search <package-name>                # search package names and descriptions
+opkg list | grep <search-term>            # search the available packages
 ```
 
 If you want to refer to the list of all available packages refer to:
@@ -121,26 +115,24 @@ If you want to refer to the list of all available packages refer to:
 
 ## Popular Application Recommendations
 
-The following table with a selected list of 15 popular linux applications is
-based on the author's opinion:
+The following table is a short list of popular Linux applications, chosen on
+the author's opinion. Everything in it is installed in the image:
 
 | Name    | Basic description                                                                       | Where to find documentation                         |
 | ------- | --------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | vim     | Modal text editor widely used for code and config editing on UNIX-like systems.         | Project site (vim.org) and `:help` inside Vim.      |
 | nano    | Simple, beginner-friendly terminal text editor.                                         | `man nano` and nano-editor.org.                     |
 | wget    | Noninteractive command-line downloader supporting HTTP, HTTPS, and FTP.                 | `man wget` and GNU Wget manual (gnu.org).           |
-| curl    | Versatile tool to transfer data with URLs over many protocols (HTTP, HTTPS, FTP, etc.). | `man curl` and curl.se/docs.                        |
+| curl    | Transfer data with URLs over HTTP, HTTPS, FTP and other protocols.      | `man curl` and curl.se/docs.                        |
 | git     | Distributed version control system for tracking changes in source code.                 | `git help <command>` and git-scm.com/docs.          |
 | bash    | Widely used Unix shell and command language.                                            | `man bash` and GNU Bash Reference Manual.           |
-| mc      | Text-mode file manager (Midnight Commander) with panels and built-in viewers/editors.   | `man mc` and midnight-commander.org documentation.  |
 | htop    | Interactive process viewer and system monitor for the terminal.                         | `man htop` and htop.dev documentation.              |
 | tmux    | Terminal multiplexer to manage multiple terminal sessions in one window.                | `man tmux` and tmux.github.io.                      |
 | openssh | Tools for secure remote login and file transfer (ssh, scp, sftp, sshd).                 | `man ssh`, `man sshd`, and openssh.com/manual.html. |
-| rsync   | Fast incremental file transfer and synchronization utility.                             | `man rsync` and rsync.samba.org documentation.      |
 | tar     | Standard archiving tool to create and extract tar archives.                             | `man tar` and GNU Tar manual.                       |
 | grep    | Searches text using regular expressions, often used in pipelines.                       | `man grep` and GNU Grep manual.                     |
 | sed     | Stream editor for filtering and transforming text.                                      | `man sed` and GNU Sed manual.                       |
-| python3 | Popular high-level programming language interpreter.                                    | `python3 -m pydoc` and docs.python.org.             |
+| python3-core | Python 3 interpreter.                                                             | `python3 -m pydoc` and docs.python.org.             |
 
 ## Application Configuration
 

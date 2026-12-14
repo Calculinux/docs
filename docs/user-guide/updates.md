@@ -170,7 +170,7 @@ cup-hook: reinstalling 4 package(s) from the prefetch cache
 
 ### Update Channels
 
-Edit `/etc/calculinux-update.toml`:
+Edit `/etc/calculinux-update/calculinux-update.toml`:
 
 ```toml
 [[channels]]
@@ -200,7 +200,11 @@ sudo cup install --no-prefetch
 ```
 
 !!! warning
-    Without prefetch, packages that need reinstalling wait until the device is online and you run `cup reconcile` (or the retry timer does). The bundle metadata will still be validated to ensure compatibility.
+    Without prefetch, packages that need reinstalling wait until the device is
+    online and you run `cup reconcile` - the post-reboot service never touches the
+    network itself. No retry timer exists: the login notice reminds you, and
+    `cup status` lists what is still pending. The bundle metadata will still be
+    validated to ensure compatibility.
 
 ## Update Process Flow
 
@@ -308,7 +312,11 @@ sudo reboot
 Or select the other slot in your bootloader (if supported).
 
 !!! warning "Package State After Rollback"
-    After rolling back, some manually installed packages may need to be reinstalled, as the reconciliation system currently only runs during forward updates. A list of your installed packages can help:
+    Rollbacks are detected: on the next boot `cup-postreboot` compares the booted
+    slot with the recorded pre-update and updated slots, and if you came back to the
+    pre-update slot it restores the package status snapshot taken before the update
+    (look for `rollback detected` in `journalctl -u cup-postreboot.service`). Packages
+    you installed by hand after the update are the ones to check. A saved list helps:
 
     ```shell
     # Before updating, save your package list
@@ -325,8 +333,11 @@ Or select the other slot in your bootloader (if supported).
 Test the update process without actually installing:
 
 ```shell
-cup install --dry-run
+sudo cup install --dry-run
 ```
+
+`cup` refuses to run as a non-root user even for a dry run, because the check
+happens before the dry-run branch.
 
 This downloads and prepares but doesn't invoke RAUC.
 
@@ -359,7 +370,7 @@ sudo cup install --no-prefetch
 Enable the Builds channel and install PR bundles:
 
 ```shell
-# Edit /etc/calculinux-update.toml, set Builds enable = true
+# Edit /etc/calculinux-update/calculinux-update.toml, set Builds enable = true
 cup list --channel "Builds"
 sudo cup install --channel "Builds" --bundle luckfox-lyra-pr123.raucb
 ```
@@ -368,18 +379,27 @@ sudo cup install --channel "Builds" --bundle luckfox-lyra-pr123.raucb
 
 For kiosk or embedded deployments:
 
+`cup install` always selects interactively unless `--bundle` names a bundle, and
+`--yes` only skips the confirmation prompt - `cup list` prints a human-readable
+panel, so it cannot be piped for a name. Read the newest name from the mirror's
+`index.json` instead:
+
 ```shell
 #!/bin/bash
-# Update to latest release automatically
-BUNDLE=$(cup list --channel "Release" | head -1 | awk '{print $1}')
-if [ -n "$BUNDLE" ]; then
-    sudo cup install --channel "Release" --bundle "$BUNDLE" --yes
-fi
+set -euo pipefail
+BASE=https://opkg.calculinux.org
+BUNDLE=$(curl -fsSL "$BASE/update/walnascar/release/index.json" |
+  python3 -c 'import json,sys
+a = json.load(sys.stdin)["artifacts"]["rauc"]
+print(max(a, key=lambda x: x["last_modified"])["name"])')
+sudo cup install --channel Release --bundle "$BUNDLE" --yes
 ```
+
+`python3` is in the image (`python3-core`), so this needs nothing extra.
 
 ### Custom Mirrors
 
-Set `mirror_base_url` in `/etc/calculinux-update.toml`:
+Set `mirror_base_url` in `/etc/calculinux-update/calculinux-update.toml`:
 
 ```toml
 mirror_base_url = "https://my-mirror.example.com"
