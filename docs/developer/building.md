@@ -418,10 +418,12 @@ PREMIRRORS_prepend = "\
 
 ## Next Steps
 
-- [Customizing Images](customization.md) - Learn how to customize your build
-- [Adding Packages](adding-packages.md) - Add your own packages
-- [Kernel Development](kernel.md) - Customize the kernel
-- [Release Process](releases.md) - Create official releases
+- [Adding Packages](adding-packages.md) - Add your own packages, and choose
+  whether they ship in the image or in the `opkg` feed
+- [Calculinux Update System](calculinux-update.md) - How an image becomes a
+  bundle devices can install
+- [Release process](https://github.com/Calculinux/meta-calculinux/blob/main/docs/RELEASE-PROCESS.md)
+  - How a tag becomes a published image, bundle and SDK
 
 ## See Also
 

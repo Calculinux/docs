@@ -380,8 +380,9 @@ The SDK sysroot is a snapshot of the image's development files. If a library
 is missing, prefer one of these approaches:
 
 - **Build from source** – most projects compile cleanly inside the SDK.
-- **[Rebuild the image](customization.md)** – add the recipe dependency to
-  the image layer so the package is part of the image and the SDK.
+- **[Rebuild the image](adding-packages.md)** – add the recipe dependency to
+  `IMAGE_INSTALL` (or the apps packagegroup) so the package is part of the
+  image and the SDK.
 - **Extract only the development package** – a last resort for a header-only
   or self-contained dependency.
 
