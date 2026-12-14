@@ -6,8 +6,8 @@ so every recipe compiles to Thumb-2 by default (work directories are named
 choose either.
 
 Thumb-2 is the distro-wide default: code is roughly 25–30% smaller and usually
-within a few percent of ARM mode's speed, which matters on the RAM-limited Lyra.
-Other armhf distributions build the same way.
+close to ARM mode's speed, which matters on the RAM-limited Lyra. Other armhf
+distributions build the same way.
 
 A recipe can opt out:
 
@@ -26,3 +26,15 @@ Do this when:
 Add a comment to the recipe explaining why. `dosbox-x` in `meta-calculinux-apps`
 is an example; `picoarch` deliberately stays in Thumb mode and passes
 `-Wa,-mimplicit-it=thumb` instead.
+
+!!! warning "An ARM-mode recipe publishes to a different feed directory"
+    The package architecture loses the Thumb suffix: an ARM-mode recipe's IPKs
+    land in `cortexa7hf-neon-vfpv4`, not the default's
+    `cortexa7t2hf-neon-vfpv4`. The distro lists both in `PACKAGE_FEED_ARCHS`
+    (`CALCULINUX_ARM_ISA_ARCH` in `calculinux-distro.conf`), so current images
+    query both directories and `opkg install` works as usual.
+
+    Images built before that entry existed only queried the Thumb directory:
+    the package is in the feed but `opkg` cannot find it. Update or rebuild
+    such an image, or add `cortexa7hf-neon-vfpv4` to `PACKAGE_FEED_ARCHS` in
+    its configuration.
