@@ -2471,6 +2471,12 @@
 </thead>
 <tbody>
 <tr>
+<td><strong>RTL8851BU</strong></td>
+<td>USB adapter</td>
+<td><strong>Recommended.</strong> 802.11ax (Wi-Fi 6), dual-band, 5 GHz; runs from the Lyra's 3.3V USB port</td>
+<td>-</td>
+</tr>
+<tr>
 <td><strong>RTL8188FTV/FU</strong></td>
 <td>USB module</td>
 <td>Requires soldering; 3.3V native</td>
@@ -2490,6 +2496,12 @@
 </tr>
 </tbody>
 </table>
+<p>The RTL8851BU (<code>0bda:b851</code>) is the adapter used for the project's own
+hardware testing, and gives the fastest link on the Lyra: 5 GHz with
+80 MHz channels over <code>rtw89</code>, measured at 540 Mbit/s receive and
+360 Mbit/s transmit (<code>iw dev wlan0 link</code>) at -60 dBm. It links at Wi-Fi 6
+(HE) rates but is a USB 2.0 device, so the ceiling is well below the
+chipset's theoretical maximum.</p>
 <div class="admonition note">
 <p class="admonition-title">USB Adapter Connection</p>
 <p>USB WiFi adapters require a USB-C cable (similar to <a href="https://a.co/d/hQKiBRK">this Waveshare cable</a>) to connect to the Lyra's USB-C port. The cable is a very tight fit inside the PicoCalc enclosure and may require rear casing modifications or a 3D-printed case.</p>
@@ -2508,13 +2520,23 @@
 </div>
 <div class="tabbed-block">
 <p>The following WiFi chipsets have drivers enabled in the Calculinux kernel:</p>
-<p><strong>Realtek:</strong></p>
+<p><strong>Realtek (in-tree):</strong></p>
 <ul>
 <li><strong>RTL8192CU</strong> - Single-band USB adapter</li>
 <li><strong>R8712U</strong> - Single-band USB adapter</li>
 <li><strong>R8188EU</strong> - Single-band USB adapter</li>
 <li><strong>RTL8723BS</strong> - Dual-band (SDIO/USB)</li>
 </ul>
+<p><strong>Realtek (out-of-tree <code>rtw89</code>):</strong></p>
+<ul>
+<li><strong>RTL8851BU</strong> - Dual-band 802.11ax (Wi-Fi 6), USB</li>
+<li><strong>RTL8852AU</strong>, <strong>RTL8852BU</strong>, <strong>RTL8852CU</strong>, <strong>RTL8922AU</strong> - Dual-band
+  802.11ax USB</li>
+</ul>
+<p>The <code>rtw89</code> driver is shipped as <code>rtw89</code> in the image because kernel 6.1
+only carries the PCIe half of rtw89. Combo dongles that enumerate as a
+fake CD-ROM first are switched by <code>realtek-usb-modeswitch</code>, which the
+package pulls in.</p>
 <p><strong>Ralink/MediaTek:</strong></p>
 <ul>
 <li><strong>RT2500USB</strong> - Legacy 802.11b/g</li>
@@ -2568,7 +2590,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 30, 2026 16:47:09 UTC">August 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 02:27:30 UTC">December 14, 2026</span>
   </span>
 
     
