@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://calculinux.org/developer/sdk/">
       
       
-        <link rel="prev" href="../building/">
+        <link rel="prev" href="../emulator/">
       
       
         <link rel="next" href="../calculinux-update/">
@@ -1642,6 +1642,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../emulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in the Emulator
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1735,25 +1763,53 @@
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-applications-with-the-sdk" class="md-nav__link">
+    <nav class="md-nav" aria-label="Activate the cross environment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#environment-file-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build applications with the SDK
+        Environment file name
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Build applications with the SDK">
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start-build-and-run-a-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start: build and run a program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-with-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build with libraries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build with libraries">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#plain-make-or-autotools" class="md-nav__link">
+  <a href="#pkg-config" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Plain Make or Autotools
+        pkg-config
       
     </span>
   </a>
@@ -1783,22 +1839,49 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#target-triple-and-tune-names" class="md-nav__link">
+  <a href="#autotools-and-plain-make" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Target triple and tune names
+        Autotools and plain Make
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Target triple and tune names">
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy and run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deploy and run">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#term-glossary" class="md-nav__link">
+  <a href="#on-a-lyra" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Term glossary
+        On a Lyra
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-the-emulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the emulator
       
     </span>
   </a>
@@ -1809,9 +1892,15 @@
     </nav>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#debug-on-the-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debug on the target
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1828,10 +1917,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#quick-install-copy-paste-ready" class="md-nav__link">
+  <a href="#extract-a-development-package" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick install (copy-paste ready)
+        Extract a development package
       
     </span>
   </a>
@@ -1839,10 +1928,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#finding-packages" class="md-nav__link">
+  <a href="#find-packages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Finding packages
+        Find packages
       
     </span>
   </a>
@@ -1858,10 +1947,126 @@
   <a href="#build-out-of-tree-kernel-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build out-of-tree Kernel modules
+        Build out-of-tree kernel modules
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#match-the-sdk-to-the-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Match the SDK to the image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cc-is-empty-or-points-at-the-host-compiler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        $CC is empty or points at the host compiler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-environment-script-refuses-to-activate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The environment script refuses to activate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pkg-config-cannot-find-a-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pkg-config cannot find a package
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-headers-or-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing headers or libraries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-binary-builds-but-does-not-run-on-the-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The binary builds but does not run on the target
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cmake-uses-the-host-compiler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CMake uses the host compiler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-installer-still-asks-for-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The installer still asks for confirmation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-installer-is-for-the-wrong-host-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The installer is for the wrong host architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1870,6 +2075,17 @@
     <span class="md-ellipsis">
       
         Updating the SDK
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -2379,25 +2595,53 @@
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-applications-with-the-sdk" class="md-nav__link">
+    <nav class="md-nav" aria-label="Activate the cross environment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#environment-file-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build applications with the SDK
+        Environment file name
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Build applications with the SDK">
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start-build-and-run-a-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start: build and run a program
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build-with-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build with libraries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build with libraries">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#plain-make-or-autotools" class="md-nav__link">
+  <a href="#pkg-config" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Plain Make or Autotools
+        pkg-config
       
     </span>
   </a>
@@ -2427,22 +2671,49 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#target-triple-and-tune-names" class="md-nav__link">
+  <a href="#autotools-and-plain-make" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Target triple and tune names
+        Autotools and plain Make
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Target triple and tune names">
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deploy-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deploy and run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deploy and run">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#term-glossary" class="md-nav__link">
+  <a href="#on-a-lyra" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Term glossary
+        On a Lyra
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-the-emulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        In the emulator
       
     </span>
   </a>
@@ -2453,9 +2724,15 @@
     </nav>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#debug-on-the-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debug on the target
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2472,10 +2749,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#quick-install-copy-paste-ready" class="md-nav__link">
+  <a href="#extract-a-development-package" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick install (copy-paste ready)
+        Extract a development package
       
     </span>
   </a>
@@ -2483,10 +2760,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#finding-packages" class="md-nav__link">
+  <a href="#find-packages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Finding packages
+        Find packages
       
     </span>
   </a>
@@ -2502,10 +2779,126 @@
   <a href="#build-out-of-tree-kernel-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build out-of-tree Kernel modules
+        Build out-of-tree kernel modules
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#match-the-sdk-to-the-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Match the SDK to the image
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cc-is-empty-or-points-at-the-host-compiler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        $CC is empty or points at the host compiler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-environment-script-refuses-to-activate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The environment script refuses to activate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pkg-config-cannot-find-a-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pkg-config cannot find a package
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-headers-or-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing headers or libraries
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-binary-builds-but-does-not-run-on-the-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The binary builds but does not run on the target
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cmake-uses-the-host-compiler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CMake uses the host compiler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-installer-still-asks-for-confirmation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The installer still asks for confirmation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-installer-is-for-the-wrong-host-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The installer is for the wrong host architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -2514,6 +2907,17 @@
     <span class="md-ellipsis">
       
         Updating the SDK
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See also
       
     </span>
   </a>
@@ -2594,9 +2998,22 @@
 
 
 <h1 id="using-the-yocto-sdk">Using the Yocto SDK<a class="headerlink" href="#using-the-yocto-sdk" title="Permanent link">&para;</a></h1>
-<p>The Calculinux CI builds a cross-compilation SDK for application development. SDKs are produced by the meta-calculinux build and publish workflows whenever the <code>develop</code> branch or a tagged release is built. Each SDK installer contains the target sysroot, cross-toolchain, pkg-config data, and CMake/Meson toolchain files for the Luckfox Lyra.</p>
+<p>The Calculinux CI publishes a standard Yocto cross-compilation SDK for
+application development. It is built from the same image the device runs and
+contains:</p>
+<ul>
+<li>the cross toolchain (<code>gcc</code>, <code>g++</code>, <code>gdb</code>, binutils, <code>pkg-config</code>)</li>
+<li>the target sysroot with headers and libraries</li>
+<li>CMake, Meson, and Ninja</li>
+<li>kernel headers and source for out-of-tree modules</li>
+<li>the generated pkg-config and CMake/Meson toolchain files</li>
+</ul>
+<p>SDKs are produced for the <code>main</code> and <code>develop</code> branches and for tagged
+releases. The toolchain runs on an x86_64 or aarch64 Linux host and targets
+the Luckfox Lyra (<code>cortexa7t2hf-neon-vfpv4</code>, musl).</p>
 <h2 id="download-locations">Download locations<a class="headerlink" href="#download-locations" title="Permanent link">&para;</a></h2>
-<p>SDKs are published to the Calculinux download server. Pick the feed/subfolder based on the build type you need:</p>
+<p>SDKs are published to the Calculinux download server. Pick the feed and
+subfolder that match the image you are targeting:</p>
 <table>
 <thead>
 <tr>
@@ -2608,179 +3025,521 @@
 </thead>
 <tbody>
 <tr>
-<td>Development builds (branch <code>develop</code>)</td>
+<td><code>main</code> continuous build</td>
+<td><code>walnascar</code> (current distro codename)</td>
+<td><code>continuous</code></td>
+<td><code>https://opkg.calculinux.org/sdk/walnascar/continuous/x86_64/</code></td>
+</tr>
+<tr>
+<td><code>develop</code> continuous build</td>
 <td><code>develop</code></td>
 <td><code>continuous</code></td>
 <td><code>https://opkg.calculinux.org/sdk/develop/continuous/x86_64/</code></td>
 </tr>
 <tr>
-<td>Tagged releases (e.g., <code>v1.0.0</code>)</td>
-<td><code>walnascar</code> (current distro codename)</td>
+<td>Tagged release (e.g., <code>v1.0.0</code>)</td>
+<td><code>walnascar</code></td>
 <td><code>release</code></td>
 <td><code>https://opkg.calculinux.org/sdk/walnascar/release/x86_64/</code></td>
 </tr>
 </tbody>
 </table>
-<p>Notes:</p>
-<ul>
-<li>SDKs are built for x86_64 and aarch64 hosts; both target the Luckfox Lyra (ARMv7).</li>
-<li><code>main</code> branch builds produce SDKs (continuous) under walnascar.</li>
-<li>Each directory includes a <code>.sh</code> installer and a matching <code>.manifest</code> for reference.</li>
-</ul>
+<p>The <code>x86_64</code> and <code>aarch64</code> directories are <strong>host</strong> architectures. Both
+install a toolchain that targets the Lyra. Use the directory that matches the
+machine running the SDK (<code>uname -m</code>).</p>
+<p>Each directory contains an installer and a matching <code>.manifest</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Build type</th>
+<th>Installer name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Continuous build</td>
+<td><code>calculinux-sdk-luckfox-lyra-&lt;arch&gt;.sh</code></td>
+</tr>
+<tr>
+<td>Tagged release</td>
+<td><code>calculinux-sdk-luckfox-lyra-&lt;arch&gt;-&lt;tag&gt;.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p>Non-prerelease tags also publish an unversioned
+<code>calculinux-sdk-luckfox-lyra-&lt;arch&gt;.sh</code> for the latest release. The manifest
+lists the packages in the SDK sysroot and is useful for checking whether a
+header or library is included.</p>
+<div class="admonition tip">
+<p class="admonition-title">Use the feed that matches the image</p>
+<p><code>main</code> builds, <code>develop</code> builds, and tagged releases have separate SDKs
+and separate package feeds. A library in an SDK from one feed can be a
+different version from the library on a device running another feed.
+Match the SDK to the image before debugging a link or runtime problem.</p>
+</div>
 <h2 id="install-the-sdk">Install the SDK<a class="headerlink" href="#install-the-sdk" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
-<p>Download the installer that matches your host architecture:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">SDK_BASE</span><span class="o">=</span>https://opkg.calculinux.org/sdk/develop/continuous
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-O<span class="w"> </span><span class="si">${</span><span class="nv">SDK_BASE</span><span class="si">}</span>/x86_64/calculinux-sdk-luckfox-lyra-x86_64.sh
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>curl<span class="w"> </span>-O<span class="w"> </span><span class="si">${</span><span class="nv">SDK_BASE</span><span class="si">}</span>/x86_64/calculinux-sdk-luckfox-lyra-x86_64.manifest
+<p>Download the installer and manifest for your host architecture:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">SDK_BASE</span><span class="o">=</span>https://opkg.calculinux.org/sdk/walnascar/continuous
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">SDK_ARCH</span><span class="o">=</span><span class="k">$(</span>uname<span class="w"> </span>-m<span class="k">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">SDK_FILE</span><span class="o">=</span><span class="s2">"calculinux-sdk-luckfox-lyra-</span><span class="si">${</span><span class="nv">SDK_ARCH</span><span class="si">}</span><span class="s2">.sh"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>-fLO<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SDK_BASE</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">SDK_ARCH</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">SDK_FILE</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-fLO<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SDK_BASE</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">SDK_ARCH</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">SDK_FILE</span><span class="p">%.sh</span><span class="si">}</span><span class="s2">.manifest"</span>
 </code></pre></div>
 </li>
 <li>
-<p>Choose an install location (no sudo needed):</p>
+<p>Choose an install location and run the installer:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/calculinux-sdk"</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chmod<span class="w"> </span>+x<span class="w"> </span>calculinux-sdk-luckfox-lyra-x86_64.sh
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>./calculinux-sdk-luckfox-lyra-x86_64.sh<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--<span class="w"> </span>-y
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chmod<span class="w"> </span>+x<span class="w"> </span><span class="s2">"</span><span class="nv">$SDK_FILE</span><span class="s2">"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="s2">"./</span><span class="nv">$SDK_FILE</span><span class="s2">"</span><span class="w"> </span>-y<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
 </code></pre></div>
+<p><code>-y</code> accepts the prompts and <code>-d</code> selects the install directory. No
+<code>sudo</code> is needed when the directory is writable by your user. The
+installer needs <code>python3</code> and <code>xz</code>. The compressed installer is roughly
+800 MB; allow at least 5 GB of free space for the installed sysroot.</p>
 </li>
 <li>
-<p>Optional: skim the manifest to see included headers and libraries:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>less<span class="w"> </span>calculinux-sdk-luckfox-lyra-x86_64.manifest
+<p>Optional: check what the SDK contains:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>less<span class="w"> </span><span class="s2">"calculinux-sdk-luckfox-lyra-</span><span class="si">${</span><span class="nv">SDK_ARCH</span><span class="si">}</span><span class="s2">.manifest"</span>
 </code></pre></div>
+<p>The manifest lists packages, not individual files. Use it to confirm that
+a library and its development package are present before you add another
+dependency.</p>
 </li>
 </ol>
 <h2 id="activate-the-cross-environment">Activate the cross environment<a class="headerlink" href="#activate-the-cross-environment" title="Permanent link">&para;</a></h2>
-<p>Source the environment script from the install directory (exact filename may vary slightly with the tune):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
+<p>Source the environment script from the install directory. If you are in a
+new shell, set <code>INSTALL_DIR</code> to the directory you used above:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/calculinux-sdk"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
 </code></pre></div>
-<p>After sourcing you should see the cross toolchain in your path:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">echo</span><span class="w"> </span><span class="nv">$CC</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$CC</span><span class="w"> </span>--version
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>pkg-config<span class="w"> </span>--modversion<span class="w"> </span>sdl2
+<p>The exact filename includes the tune and libc. For the Lyra SDK it is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>environment-setup-cortexa7t2hf-neon-vfpv4-poky-linux-musleabi
 </code></pre></div>
-<p>To make this persistent for a shell session, add the <code>source</code> line to your shell RC file or a project-specific script.</p>
-<h2 id="build-applications-with-the-sdk">Build applications with the SDK<a class="headerlink" href="#build-applications-with-the-sdk" title="Permanent link">&para;</a></h2>
-<h3 id="plain-make-or-autotools">Plain Make or Autotools<a class="headerlink" href="#plain-make-or-autotools" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">$CC</span><span class="w"> </span>hello.c<span class="w"> </span>-o<span class="w"> </span>hello
+<p>After sourcing, check that the cross toolchain is in use:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CC</span><span class="s2">"</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$CC</span><span class="w"> </span>--version
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>pkg-config<span class="w"> </span>--modversion<span class="w"> </span>sdl2
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span>
+</code></pre></div>
+<p>Useful variables from the environment:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CC</code>, <code>CXX</code></td>
+<td>Cross compiler with the target sysroot already added</td>
+</tr>
+<tr>
+<td><code>GDB</code></td>
+<td>Cross debugger</td>
+</tr>
+<tr>
+<td><code>CROSS_COMPILE</code></td>
+<td>Toolchain prefix for kernel and bare-metal builds</td>
+</tr>
+<tr>
+<td><code>SDKTARGETSYSROOT</code></td>
+<td>Target sysroot inside the SDK</td>
+</tr>
+<tr>
+<td><code>OECORE_TARGET_SYSROOT</code></td>
+<td>Same target sysroot, as exported by the SDK</td>
+</tr>
+<tr>
+<td><code>OECORE_NATIVE_SYSROOT</code></td>
+<td>Host tools and CMake/Meson support files</td>
+</tr>
+<tr>
+<td><code>PKG_CONFIG_SYSROOT_DIR</code></td>
+<td>Sysroot that pkg-config prefixes to paths</td>
+</tr>
+<tr>
+<td><code>CONFIGURE_FLAGS</code></td>
+<td>Standard <code>--target</code>/<code>--host</code> flags for Autotools</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Do not keep <code>LD_LIBRARY_PATH</code> set</p>
+<p>The SDK environment checks <code>LD_LIBRARY_PATH</code> and refuses to activate
+correctly when it is set. Unset it before sourcing the environment; the
+host libraries it points at are not the target libraries.</p>
+</div>
+<p>To make the environment persistent for a terminal session, source it from
+your shell RC file or a small project script.</p>
+<h3 id="environment-file-name">Environment file name<a class="headerlink" href="#environment-file-name" title="Permanent link">&para;</a></h3>
+<p>The environment filename is built from the target package architecture,
+vendor, OS, and libc/ABI:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>environment-setup-cortexa7t2hf-neon-vfpv4-poky-linux-musleabi
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>                  │                     │    │     └─ musl + EABI
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>                  │                     │    └─ Linux
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>                  │                     └─ target vendor (poky)
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>                  └─ target package architecture
+</code></pre></div>
+<p>The machine tune is <code>cortexa7thf-neon-vfpv4</code>; the package architecture it
+produces is <code>cortexa7t2hf-neon-vfpv4</code>. The SDK uses the package architecture
+in the filename. If you change the machine, tune, or libc, the filename
+changes; always source the <code>environment-setup-*</code> file that is actually
+present rather than typing the name from memory.</p>
+<h2 id="quick-start-build-and-run-a-program">Quick start: build and run a program<a class="headerlink" href="#quick-start-build-and-run-a-program" title="Permanent link">&para;</a></h2>
+<p>Create a small C program:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// hello.c</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">{</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="n">puts</span><span class="p">(</span><span class="s">"Hello from Calculinux"</span><span class="p">);</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p">}</span>
+</code></pre></div>
+<p>Compile it with the SDK environment active:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$CC</span><span class="w"> </span>-O2<span class="w"> </span>-g<span class="w"> </span>hello.c<span class="w"> </span>-o<span class="w"> </span>hello
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>file<span class="w"> </span>hello
+</code></pre></div>
+<p><code>file</code> should report a 32-bit ARM ELF executable, not an x86_64 or aarch64
+host binary.</p>
+<p>Deploy it to a Lyra over SSH:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
+</code></pre></div>
+<p>SSH uses the <code>pico</code> account (<code>pico</code>/<code>calc</code> by default; see the
+<a href="../../getting-started/first-boot/#usb-networking">USB Networking example</a>).
+The serial console accepts <code>root</code>/<code>root</code> (see
+<a href="../../getting-started/first-boot/#initial-login">Initial Login</a>). The <code>pico</code>
+user can use <code>sudo</code>. Change the passwords after the first login.</p>
+<p>Or deploy it to a running emulator AppImage:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>pico@localhost:/tmp/
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>pico@localhost<span class="w"> </span>/tmp/hello
+</code></pre></div>
+<p>The emulator is a separate QEMU machine with the same package architecture,
+so a binary built with the Lyra SDK runs there too. See
+<a href="https://github.com/Calculinux/meta-calculinux/blob/main/docs/QEMU.md">Calculinux in QEMU</a>
+for the emulator commands and limitations.</p>
+<h2 id="build-with-libraries">Build with libraries<a class="headerlink" href="#build-with-libraries" title="Permanent link">&para;</a></h2>
+<h3 id="pkg-config">pkg-config<a class="headerlink" href="#pkg-config" title="Permanent link">&para;</a></h3>
+<p>The SDK sets <code>PKG_CONFIG_SYSROOT_DIR</code> and <code>PKG_CONFIG_PATH</code>, so a normal
+pkg-config lookup resolves headers and libraries inside the target sysroot:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">$CC</span><span class="w"> </span>hello-sdl.c<span class="w"> </span>-o<span class="w"> </span>hello-sdl<span class="w"> </span><span class="k">$(</span>pkg-config<span class="w"> </span>--cflags<span class="w"> </span>--libs<span class="w"> </span>sdl2<span class="k">)</span>
+</code></pre></div>
+<p>Check a package before building against it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pkg-config<span class="w"> </span>--modversion<span class="w"> </span>sdl2
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>pkg-config<span class="w"> </span>--cflags<span class="w"> </span>--libs<span class="w"> </span>sdl2
 </code></pre></div>
 <h3 id="cmake">CMake<a class="headerlink" href="#cmake" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>-DCMAKE_TOOLCHAIN_FILE<span class="o">=</span><span class="nv">$OECORE_NATIVE_SYSROOT</span>/usr/share/cmake/OEToolchainConfig.cmake
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build
+<p>CMake is included in the SDK. Use the generated toolchain file so CMake does
+not pick the host compiler:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span>-DCMAKE_TOOLCHAIN_FILE<span class="o">=</span><span class="s2">"</span><span class="nv">$OECORE_NATIVE_SYSROOT</span><span class="s2">/usr/share/cmake/OEToolchainConfig.cmake"</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build
 </code></pre></div>
+<p>A minimal <code>CMakeLists.txt</code> is enough:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">cmake_minimum_required</span><span class="p">(</span><span class="s">VERSION</span><span class="w"> </span><span class="s">3.16</span><span class="p">)</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">project</span><span class="p">(</span><span class="s">hello</span><span class="w"> </span><span class="s">C</span><span class="p">)</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="nb">add_executable</span><span class="p">(</span><span class="s">hello</span><span class="w"> </span><span class="s">hello.c</span><span class="p">)</span>
+</code></pre></div>
+<p>Start from a clean build directory after changing the toolchain or the SDK;
+CMake caches compiler paths.</p>
 <h3 id="meson">Meson<a class="headerlink" href="#meson" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>--cross-file<span class="w"> </span><span class="nv">$OECORE_NATIVE_SYSROOT</span>/usr/share/meson/oe-cross-file.txt
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build
+<p>Meson and Ninja are included in the SDK. The <code>meson</code> command in the SDK is a
+wrapper that adds the generated cross file and native file automatically, so
+the normal Meson commands work after the environment is sourced:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>.
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build
 </code></pre></div>
-<p>The <code>$PKG_CONFIG_SYSROOT_DIR</code> and <code>$OECORE_TARGET_SYSROOT</code> variables from the SDK environment ensure headers and libraries resolve correctly.</p>
-<h3 id="target-triple-and-tune-names">Target triple and tune names<a class="headerlink" href="#target-triple-and-tune-names" title="Permanent link">&para;</a></h3>
-<p>The SDK names its environment file with the target triple plus the Yocto tune. For the Luckfox Lyra build you will see something like:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>environment-setup-cortexa7thf-neon-vfpv4-poky-linux-musl*
+<p>If you invoke <code>meson.real</code> directly, the cross file is
+<code>$OECORE_NATIVE_SYSROOT/usr/share/meson/${TARGET_PREFIX}meson.cross</code>. A
+minimal <code>meson.build</code> is enough:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">project</span><span class="p">(</span><span class="s">'hello'</span><span class="p">,</span><span class="w"> </span><span class="s">'c'</span><span class="p">)</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="nb">executable</span><span class="p">(</span><span class="s">'hello'</span><span class="p">,</span><span class="w"> </span><span class="s">'hello.c'</span><span class="p">)</span>
 </code></pre></div>
-<ul>
-<li><strong>cortexa7thf-neon-vfpv4</strong> — the Yocto tune (CPU/core, thumb, hard-float, NEON/VFPv4).</li>
-<li><strong>poky</strong> — Yocto distribution identifier.</li>
-<li><strong>linux</strong> — Kernel/OS.</li>
-<li><strong>musl</strong> — C library/ABI; if a different libc or ABI were used (e.g., glibc or soft-float), this part would change.</li>
-</ul>
-<p>If you build a different machine or change the tune/libc, the environment filename will change accordingly; always source the <code>environment-setup-*</code> present in your SDK install.</p>
-<h4 id="term-glossary">Term glossary<a class="headerlink" href="#term-glossary" title="Permanent link">&para;</a></h4>
-<ul>
-<li><strong>Tune</strong>: Yocto shorthand for CPU features and ABI (e.g., <code>cortexa7thf-neon-vfpv4</code> = Cortex-A7, Thumb, hard-float, NEON/VFPv4). Changing the tune changes the generated binaries and the SDK filename.</li>
-<li><strong>Target triple</strong>: Canonical string that identifies CPU-vendor-OS-ABI in toolchains. In the SDK filename it appears after <code>environment-setup-</code> and encodes the tune, distro, OS, and libc pieces (<code>&lt;tune&gt;-poky-linux-musl</code>).</li>
-<li><strong>Libc/ABI</strong>: The C library and ABI in use (musl vs glibc, hard-float vs soft-float). Must match the runtime image to keep binary compatibility.</li>
-</ul>
+<h3 id="autotools-and-plain-make">Autotools and plain Make<a class="headerlink" href="#autotools-and-plain-make" title="Permanent link">&para;</a></h3>
+<p>The SDK does not add a host <code>make</code> to your path. Use the <code>make</code> installed on
+your Linux host; the SDK provides the cross compiler and its environment.</p>
+<p>The SDK exports <code>CONFIGURE_FLAGS</code> with the correct <code>--target</code>, <code>--host</code>, and
+<code>--build</code> values:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>./configure<span class="w"> </span><span class="nv">$CONFIGURE_FLAGS</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>make
+</code></pre></div>
+<p>For a simple project that uses its own Makefile, pass the cross compiler
+explicitly:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>make<span class="w"> </span><span class="nv">CC</span><span class="o">=</span><span class="s2">"</span><span class="nv">$CC</span><span class="s2">"</span>
+</code></pre></div>
+<h2 id="deploy-and-run">Deploy and run<a class="headerlink" href="#deploy-and-run" title="Permanent link">&para;</a></h2>
+<h3 id="on-a-lyra">On a Lyra<a class="headerlink" href="#on-a-lyra" title="Permanent link">&para;</a></h3>
+<p>Copy the binary and run it over SSH:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
+</code></pre></div>
+<p>The image includes a shell, <code>scp</code>, and <code>ssh</code>. If you want to install it as a
+package instead of copying a file, see
+<a href="../adding-packages/">Adding Packages</a>.</p>
+<h3 id="in-the-emulator">In the emulator<a class="headerlink" href="#in-the-emulator" title="Permanent link">&para;</a></h3>
+<p>Start the emulator AppImage with SSH enabled (the launcher forwards localhost
+port 2222 by default), then copy the binary into the guest:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>pico@localhost:/tmp/
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>pico@localhost<span class="w"> </span>/tmp/hello
+</code></pre></div>
+<p>The AppImage launcher forwards localhost port 2222 to the guest SSH by
+default. A direct <code>runqemu ... slirp</code> session also forwards 2222 unless
+<code>QB_SLIRP_OPT</code> overrides it.</p>
+<p>The emulator runs the same <code>cortexa7t2hf-neon-vfpv4</code> packages, so the binary
+does not need a separate build. Hardware-specific behavior still has to be
+tested on a Lyra.</p>
+<h2 id="debug-on-the-target">Debug on the target<a class="headerlink" href="#debug-on-the-target" title="Permanent link">&para;</a></h2>
+<p>Build with debug symbols (<code>-g</code>) and keep the unstripped binary on the host.
+The image includes <code>gdb</code>, so you can debug directly on the device or in the
+emulator:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>gdb<span class="w"> </span>/tmp/hello
+</code></pre></div>
+<p>For remote debugging, install <code>gdbserver</code> on the target if it is not already
+present. Run these in the target SSH session:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>update
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>gdbserver
+</code></pre></div>
+<p>Run the program under <code>gdbserver</code> on the target:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>gdbserver<span class="w"> </span>:2345<span class="w"> </span>/tmp/hello
+</code></pre></div>
+<p>In a second terminal on the host, open an SSH tunnel and keep it open:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>ssh<span class="w"> </span>-L<span class="w"> </span><span class="m">2345</span>:localhost:2345<span class="w"> </span>pico@&lt;device-ip&gt;
+</code></pre></div>
+<p>In a third terminal, source the SDK environment, go to the directory with the
+host build, and start the cross debugger:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="s2">"</span><span class="nv">$GDB</span><span class="s2">"</span><span class="w"> </span>./hello
+</code></pre></div>
+<p>The host copy is the <code>hello</code> you built earlier. The <code>/tmp/hello</code> copies are on
+the target and are not visible to the host gdb.</p>
+<p>At the <code>(gdb)</code> prompt:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>target remote localhost:2345
+</code></pre></div>
+<p>For the emulator, start <code>gdbserver</code> through the emulator's SSH port and
+forward the debugger port in the same way:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>pico@localhost<span class="w"> </span>gdbserver<span class="w"> </span>:2345<span class="w"> </span>/tmp/hello
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>-L<span class="w"> </span><span class="m">2345</span>:localhost:2345<span class="w"> </span>pico@localhost
+</code></pre></div>
+<p><code>gdbserver</code> runs on the target, so the binary and its shared libraries must be
+the target versions. Do not point the host <code>gdb</code> at host libraries.</p>
 <h2 id="install-additional-packages-into-the-sdk">Install additional packages into the SDK<a class="headerlink" href="#install-additional-packages-into-the-sdk" title="Permanent link">&para;</a></h2>
-<p>The SDK sysroot can be extended with additional development libraries and tools from the Calculinux package feed. This is useful for adding dependencies your projects need (e.g., <code>libcurl-dev</code>, database headers, etc.).</p>
-<div class="admonition warning">
-<p class="admonition-title">Experimental: Opkg package installation in SDK</p>
-<p>Installing opkg packages directly into the SDK sysroot is experimental and may not work reliably. Many packages have dependencies on image-specific files or systemd services that won't be present in the SDK. Consider these alternatives:</p>
+<p>The SDK sysroot is a snapshot of the image's development files. If a library
+is missing, prefer one of these approaches:</p>
 <ul>
-<li><strong>Build from source</strong> – Most projects compile cleanly within the SDK</li>
-<li><strong><a href="../customization/">Rebuild the image</a></strong> – Add recipe dependencies to the image layer instead of modifying the SDK</li>
-<li><strong>Manual header/library installation</strong> – Download and extract only the headers you need</li>
+<li><strong>Build from source</strong> – most projects compile cleanly inside the SDK.</li>
+<li><strong><a href="../customization/">Rebuild the image</a></strong> – add the recipe dependency to
+  the image layer so the package is part of the image and the SDK.</li>
+<li><strong>Extract only the development package</strong> – a last resort for a header-only
+  or self-contained dependency.</li>
 </ul>
-<p>Use this method only if you've confirmed the package and its dependencies are SDK-compatible.</p>
+<div class="admonition warning">
+<p class="admonition-title">Experimental: extracting opkg packages into the SDK</p>
+<p>Extracting packages directly into the SDK sysroot can leave the SDK in a
+state that does not match the image. Dependencies, systemd units, and
+image-specific files are not installed by the extraction. Use this only
+when you have confirmed the package and its dependencies are
+SDK-compatible.</p>
 </div>
-<h3 id="quick-install-copy-paste-ready">Quick install (copy-paste ready)<a class="headerlink" href="#quick-install-copy-paste-ready" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">source</span><span class="w"> </span>~/calculinux-sdk/environment-setup-*
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">WORK_DIR</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d-<span class="w"> </span>-f1-4<span class="k">)</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>curl<span class="w"> </span>-O<span class="w"> </span><span class="s2">"https://opkg.calculinux.org/ipk/walnascar/continuous/</span><span class="nv">$ARCH</span><span class="s2">/linux-libc-headers-dev_*.ipk"</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>ar<span class="w"> </span>x<span class="w"> </span>*.ipk<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>tar<span class="w"> </span>xf<span class="w"> </span>data.tar.*<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="nb">cd</span><span class="w"> </span>/<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
+<h3 id="extract-a-development-package">Extract a development package<a class="headerlink" href="#extract-a-development-package" title="Permanent link">&para;</a></h3>
+<p>The following example adds the SQLite development headers to the SDK sysroot.
+Run it from a temporary directory, with the SDK environment active:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/calculinux-sdk"</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="nv">FEED</span><span class="o">=</span>https://opkg.calculinux.org/ipk/walnascar/continuous
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span><span class="k">)</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="nv">ARCH</span><span class="o">=</span><span class="si">${</span><span class="nv">ARCH</span><span class="p">%-poky-*</span><span class="si">}</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="nv">PKG</span><span class="o">=</span>libsqlite3-dev
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="nv">WORK_DIR</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="nv">IPK</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s2">"</span><span class="nv">$FEED</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PKG</span><span class="si">}</span><span class="s2">_[^\"]*\.ipk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>curl<span class="w"> </span>-fLO<span class="w"> </span><span class="s2">"</span><span class="nv">$FEED</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/</span><span class="nv">$IPK</span><span class="s2">"</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>ar<span class="w"> </span>x<span class="w"> </span><span class="s2">"</span><span class="nv">$IPK</span><span class="s2">"</span>
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>tar<span class="w"> </span>xf<span class="w"> </span>data.tar.*<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="nb">cd</span><span class="w"> </span>/
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>rm<span class="w"> </span>-rf<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
 </code></pre></div>
-<p>Replace <code>libcurl-dev</code> with the package you want. That's it!</p>
-<h3 id="finding-packages">Finding packages<a class="headerlink" href="#finding-packages" title="Permanent link">&para;</a></h3>
-<p>To browse available packages:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># List packages for your architecture</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d-<span class="w"> </span>-f1-4<span class="k">)</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>curl<span class="w"> </span>https://opkg.calculinux.org/ipk/walnascar/continuous/<span class="nv">$ARCH</span>/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">".ipk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
+<p>If the package has a runtime dependency that is not in the SDK, install the
+matching runtime package on the target as well. The target and the SDK must
+use the same feed and package architecture.</p>
+<h3 id="find-packages">Find packages<a class="headerlink" href="#find-packages" title="Permanent link">&para;</a></h3>
+<p>Browse the package directory for your architecture:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span><span class="k">)</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="nv">ARCH</span><span class="o">=</span><span class="si">${</span><span class="nv">ARCH</span><span class="p">%-poky-*</span><span class="si">}</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s2">"https://opkg.calculinux.org/ipk/walnascar/continuous/</span><span class="nv">$ARCH</span><span class="s2">/"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">".ipk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
 </code></pre></div>
-<p>Or search from your host (no SDK needed):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>curl<span class="w"> </span>https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"libcurl"</span>
+<p>Or search from the host, without an SDK:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"libcurl"</span>
 </code></pre></div>
-<div class="admonition tip">
-<p class="admonition-title">Matching SDK and image versions</p>
-<p>Always install packages from the same feed/version as your SDK. Mismatched libraries can cause runtime issues on the device.</p>
-</div>
-<h2 id="build-out-of-tree-kernel-modules">Build out-of-tree Kernel modules<a class="headerlink" href="#build-out-of-tree-kernel-modules" title="Permanent link">&para;</a></h2>
-<p>The SDK includes Kernel headers and source in <code>usr/src/kernel/</code> for out-of-tree module development. These match the Kernel shipped in the corresponding image, ensuring module ABI compatibility.</p>
-<ol>
-<li>Create a simple module (example):</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1">// hello.c</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/module.h&gt;</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/init.h&gt;</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">__init</span><span class="w"> </span><span class="nf">hello_init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="p">{</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">  </span><span class="n">pr_info</span><span class="p">(</span><span class="s">"hello module loaded</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="p">}</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">__exit</span><span class="w"> </span><span class="nf">hello_exit</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="p">{</span>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">  </span><span class="n">pr_info</span><span class="p">(</span><span class="s">"hello module unloaded</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="p">}</span>
-<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>
-<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="n">module_init</span><span class="p">(</span><span class="n">hello_init</span><span class="p">);</span>
-<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="n">module_exit</span><span class="p">(</span><span class="n">hello_exit</span><span class="p">);</span>
-<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="n">MODULE_LICENSE</span><span class="p">(</span><span class="s">"GPL"</span><span class="p">);</span>
-</code></pre></div>
+<h2 id="build-out-of-tree-kernel-modules">Build out-of-tree kernel modules<a class="headerlink" href="#build-out-of-tree-kernel-modules" title="Permanent link">&para;</a></h2>
+<p>The SDK includes kernel headers and source in <code>usr/src/kernel/</code> for
+out-of-tree module development. They match the kernel shipped in the
+corresponding image, which keeps the module ABI aligned. The build uses the
+host <code>make</code> and the SDK's cross compiler.</p>
 <ol>
 <li>
-<p>Add a minimal <code>Makefile</code> that uses the Kernel build system:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nv">obj-m</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>hello.o
+<p>Create a simple module:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="c1">// hello.c</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/module.h&gt;</span>
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/init.h&gt;</span>
+<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>
+<a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a><span class="k">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">__init</span><span class="w"> </span><span class="nf">hello_init</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a><span class="p">{</span>
+<a id="__codelineno-31-7" name="__codelineno-31-7" href="#__codelineno-31-7"></a><span class="w">    </span><span class="n">pr_info</span><span class="p">(</span><span class="s">"hello module loaded</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<a id="__codelineno-31-8" name="__codelineno-31-8" href="#__codelineno-31-8"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-31-9" name="__codelineno-31-9" href="#__codelineno-31-9"></a><span class="p">}</span>
+<a id="__codelineno-31-10" name="__codelineno-31-10" href="#__codelineno-31-10"></a>
+<a id="__codelineno-31-11" name="__codelineno-31-11" href="#__codelineno-31-11"></a><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">__exit</span><span class="w"> </span><span class="nf">hello_exit</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<a id="__codelineno-31-12" name="__codelineno-31-12" href="#__codelineno-31-12"></a><span class="p">{</span>
+<a id="__codelineno-31-13" name="__codelineno-31-13" href="#__codelineno-31-13"></a><span class="w">    </span><span class="n">pr_info</span><span class="p">(</span><span class="s">"hello module unloaded</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<a id="__codelineno-31-14" name="__codelineno-31-14" href="#__codelineno-31-14"></a><span class="p">}</span>
+<a id="__codelineno-31-15" name="__codelineno-31-15" href="#__codelineno-31-15"></a>
+<a id="__codelineno-31-16" name="__codelineno-31-16" href="#__codelineno-31-16"></a><span class="n">module_init</span><span class="p">(</span><span class="n">hello_init</span><span class="p">);</span>
+<a id="__codelineno-31-17" name="__codelineno-31-17" href="#__codelineno-31-17"></a><span class="n">module_exit</span><span class="p">(</span><span class="n">hello_exit</span><span class="p">);</span>
+<a id="__codelineno-31-18" name="__codelineno-31-18" href="#__codelineno-31-18"></a><span class="n">MODULE_LICENSE</span><span class="p">(</span><span class="s">"GPL"</span><span class="p">);</span>
+</code></pre></div>
+</li>
+<li>
+<p>Add a minimal <code>Makefile</code> that uses the kernel build system:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="nv">obj-m</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>hello.o
 </code></pre></div>
 </li>
 <li>
 <p>Build the module with the SDK environment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">KERNEL_SRC</span><span class="o">=</span><span class="nv">$OECORE_TARGET_SYSROOT</span>/usr/src/kernel
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># ARCH and CROSS_COMPILE come from the SDK environment, but set ARCH explicitly for clarity</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nv">ARCH</span><span class="o">=</span>arm<span class="w"> </span>make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$KERNEL_SRC</span><span class="s2">"</span><span class="w"> </span><span class="nv">M</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>modules
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/calculinux-sdk"</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="nv">KERNEL_SRC</span><span class="o">=</span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">/usr/src/kernel"</span>
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a><span class="c1"># Generate the headers the external-module build needs.</span>
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="nv">ARCH</span><span class="o">=</span>arm<span class="w"> </span>make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$KERNEL_SRC</span><span class="s2">"</span><span class="w"> </span>modules_prepare
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a><span class="c1"># ARCH and CROSS_COMPILE come from the SDK environment.</span>
+<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a><span class="nv">ARCH</span><span class="o">=</span>arm<span class="w"> </span>make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$KERNEL_SRC</span><span class="s2">"</span><span class="w"> </span><span class="nv">M</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>modules
 </code></pre></div>
 </li>
 <li>
-<p>The resulting <code>hello.ko</code> can be copied to the device and loaded:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>scp<span class="w"> </span>hello.ko<span class="w"> </span>root@&lt;device&gt;:/tmp/
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>ssh<span class="w"> </span>root@&lt;device&gt;<span class="w"> </span><span class="s2">"insmod /tmp/hello.ko &amp;&amp; dmesg | tail"</span>
+<p>Copy the resulting <code>hello.ko</code> to the target and load it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>scp<span class="w"> </span>hello.ko<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>ssh<span class="w"> </span>-t<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span><span class="s2">"sudo insmod /tmp/hello.ko &amp;&amp; sudo dmesg | tail"</span>
 </code></pre></div>
 </li>
 </ol>
 <p>Notes:</p>
 <ul>
-<li>Always use an SDK that matches the image running on the device (same release/feed) so the module ABI aligns with the Kernel.</li>
-<li>If you see missing headers, confirm the SDK contains <code>usr/src/kernel</code>; install the matching <code>linux-*-dev</code> package into the SDK sysroot if needed, then rebuild.</li>
-<li>For repeated builds, keep the <code>KERNEL_SRC</code> path cached; the Kernel tree in the SDK already has the correct config and Module.symvers.</li>
+<li>Use an SDK from the same feed and release as the running image. A module
+  built against a different kernel or configuration can fail to load or
+  crash the system.</li>
+<li>Run <code>modules_prepare</code> once after installing or updating the SDK. It
+  generates the <code>arch/arm/include/generated/</code> headers that the module build
+  needs.</li>
+<li>If headers are missing, confirm that the SDK contains <code>usr/src/kernel</code>
+  (<code>kernel-devsrc</code>). If it does not, rebuild the image and SDK with
+  <code>kernel-devsrc</code> included.</li>
+<li>For repeated builds, keep <code>KERNEL_SRC</code> cached. The kernel tree in the SDK
+  already has the correct configuration and <code>Module.symvers</code>.</li>
 </ul>
+<h2 id="match-the-sdk-to-the-image">Match the SDK to the image<a class="headerlink" href="#match-the-sdk-to-the-image" title="Permanent link">&para;</a></h2>
+<p>The SDK is a snapshot, not a live view of the package feed. Before you build:</p>
+<ol>
+<li>
+<p>Check the image version on the target:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>cat<span class="w"> </span>/etc/os-release
+</code></pre></div>
+</li>
+<li>
+<p>Download the SDK from the same feed and, for a release, the same tag.</p>
+</li>
+<li>Re-check the library versions if the target has been updated with <code>opkg</code>
+   since the SDK was installed. A mismatch between the SDK headers and the
+   target library is a common cause of a binary that builds but does not run.</li>
+</ol>
+<p>For a release, prefer the versioned installer over the unversioned latest
+name so a later release does not silently change the SDK.</p>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<h3 id="cc-is-empty-or-points-at-the-host-compiler"><code>$CC</code> is empty or points at the host compiler<a class="headerlink" href="#cc-is-empty-or-points-at-the-host-compiler" title="Permanent link">&para;</a></h3>
+<p>Source the environment in the current shell. A new terminal does not inherit
+it. Check <code>echo "$CC"</code> and <code>$CC --version</code>.</p>
+<h3 id="the-environment-script-refuses-to-activate">The environment script refuses to activate<a class="headerlink" href="#the-environment-script-refuses-to-activate" title="Permanent link">&para;</a></h3>
+<p>Unset <code>LD_LIBRARY_PATH</code> and source the script again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="nb">unset</span><span class="w"> </span>LD_LIBRARY_PATH
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/calculinux-sdk"</span>
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
+</code></pre></div>
+<h3 id="pkg-config-cannot-find-a-package"><code>pkg-config</code> cannot find a package<a class="headerlink" href="#pkg-config-cannot-find-a-package" title="Permanent link">&para;</a></h3>
+<p>Make sure the environment is active, then check the search paths:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PKG_CONFIG_SYSROOT_DIR</span><span class="s2">"</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PKG_CONFIG_PATH</span><span class="s2">"</span>
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>pkg-config<span class="w"> </span>--list-all<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>sdl2
+</code></pre></div>
+<p>If the package is not in the SDK, add its development package with a recipe
+or extract it as described above.</p>
+<h3 id="missing-headers-or-libraries">Missing headers or libraries<a class="headerlink" href="#missing-headers-or-libraries" title="Permanent link">&para;</a></h3>
+<p>Confirm that the SDK contains the development package, not only the runtime
+library. The <code>.manifest</code> lists packages; search it for <code>-dev</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"sdl2.*dev"</span><span class="w"> </span><span class="s2">"calculinux-sdk-luckfox-lyra-</span><span class="si">${</span><span class="nv">SDK_ARCH</span><span class="si">}</span><span class="s2">.manifest"</span>
+</code></pre></div>
+<p>If the package is missing, rebuild the image with the dependency or extract
+the matching development package into the SDK sysroot.</p>
+<h3 id="the-binary-builds-but-does-not-run-on-the-target">The binary builds but does not run on the target<a class="headerlink" href="#the-binary-builds-but-does-not-run-on-the-target" title="Permanent link">&para;</a></h3>
+<p>Check the file type and the target:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>file<span class="w"> </span>hello
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>cat<span class="w"> </span>/etc/os-release
+</code></pre></div>
+<p>A 32-bit ARM ELF is expected. <code>Exec format error</code> indicates that the binary
+was built for the host or for a different architecture. A missing shared
+library means the SDK and image versions do not match. List the needed
+libraries with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="s2">"</span><span class="nv">$READELF</span><span class="s2">"</span><span class="w"> </span>-d<span class="w"> </span>hello
+</code></pre></div>
+<p>Then confirm that those libraries exist on the target.</p>
+<h3 id="cmake-uses-the-host-compiler">CMake uses the host compiler<a class="headerlink" href="#cmake-uses-the-host-compiler" title="Permanent link">&para;</a></h3>
+<p>Pass the toolchain file explicitly and remove the old build directory:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>rm<span class="w"> </span>-rf<span class="w"> </span>build
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a><span class="w">  </span>-DCMAKE_TOOLCHAIN_FILE<span class="o">=</span><span class="s2">"</span><span class="nv">$OECORE_NATIVE_SYSROOT</span><span class="s2">/usr/share/cmake/OEToolchainConfig.cmake"</span>
+</code></pre></div>
+<h3 id="the-installer-still-asks-for-confirmation">The installer still asks for confirmation<a class="headerlink" href="#the-installer-still-asks-for-confirmation" title="Permanent link">&para;</a></h3>
+<p>Put <code>-y</code> before any non-option argument. Flags after <code>--</code> are not parsed by
+the installer's option loop:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="s2">"./calculinux-sdk-luckfox-lyra-x86_64.sh"</span><span class="w"> </span>-y<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
+</code></pre></div>
+<h3 id="the-installer-is-for-the-wrong-host-architecture">The installer is for the wrong host architecture<a class="headerlink" href="#the-installer-is-for-the-wrong-host-architecture" title="Permanent link">&para;</a></h3>
+<p>Download the installer for the host, not the target:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>uname<span class="w"> </span>-m
+</code></pre></div>
+<p>Use the <code>x86_64</code> directory on an x86_64 host and the <code>aarch64</code> directory on an
+aarch64 host. Both target the Lyra.</p>
 <h2 id="updating-the-sdk">Updating the SDK<a class="headerlink" href="#updating-the-sdk" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Grab the latest installer from the same feed/subfolder when CI publishes a new build (develop) or a new tag (release).</li>
-<li>Reinstall to a fresh directory to avoid mixing toolchain revisions; update your <code>source</code> path accordingly.</li>
-<li>If builds fail after an update, re-run the installer and re-source the environment to refresh all paths.</li>
+<li>Download the latest installer from the same feed and subfolder when CI
+  publishes a new build or tag.</li>
+<li>Reinstall to a fresh directory so old and new toolchain files are not
+  mixed. Update the <code>source</code> path in your shell or project script.</li>
+<li>Remove old build directories after updating; CMake and Meson cache compiler
+  and sysroot paths.</li>
+<li>If a build fails after an update, re-run the installer and source the new
+  environment before changing your project.</li>
+</ul>
+<h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../building/">Building Calculinux</a> — build the image, the SDK, and the
+  emulator AppImage.</li>
+<li><a href="../adding-packages/">Adding Packages</a> — package an application for the
+  image and the feed.</li>
+<li><a href="../calculinux-update/">Calculinux Update System</a> — how the target receives
+  updates.</li>
+<li><a href="https://github.com/Calculinux/meta-calculinux/blob/main/docs/QEMU.md">Calculinux in QEMU</a> —
+  run an image without hardware.</li>
 </ul>
 
 
@@ -2804,7 +3563,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 9, 2026 20:27:37 UTC">February 9, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:27:09 UTC">December 14, 2026</span>
   </span>
 
     
