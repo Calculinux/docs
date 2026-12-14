@@ -2802,6 +2802,8 @@ The current <code>main</code> build is published under <code>walnascar/continuou
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>chmod<span class="w"> </span>+x<span class="w"> </span><span class="s2">"calculinux-emulator-</span><span class="si">${</span><span class="nv">ARCH</span><span class="si">}</span><span class="s2">.AppImage"</span>
 </code></pre></div>
+<p>The remaining examples use the <code>x86_64</code> filename. On an aarch64 host, replace
+<code>x86_64</code> with <code>aarch64</code> in the commands.</p>
 <p>Use <code>develop/continuous</code> or <code>walnascar/release</code> only if the corresponding
 directory contains an AppImage for your architecture; not every feed
 publishes one. Tagged releases may publish a versioned file such as
@@ -2938,7 +2940,7 @@ the command line. Run <code>--help</code> for the complete list:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># See what is available and what is already downloaded</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--list
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Boot the latest main build without opening the launcher</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Boot the downloaded main image without opening the launcher</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--select<span class="w"> </span>continuous-main
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Boot the image used last time</span>
@@ -2954,6 +2956,9 @@ the command line. Run <code>--help</code> for the complete list:</p>
 <a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Start over from the read-only base image</span>
 <a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--reset
 </code></pre></div>
+<p><code>--select</code> reuses a downloaded image without checking for a newer build.
+Add <code>--update-image</code> to fetch one first; replacing an image discards its saved
+changes.</p>
 <p>Use <code>--</code> to pass extra arguments to QEMU.</p>
 <h2 id="images-and-image-ids">Images and image IDs<a class="headerlink" href="#images-and-image-ids" title="Permanent link">&para;</a></h2>
 <p>The launcher fetches its image list from:</p>
@@ -3035,10 +3040,11 @@ local state.</p>
 </table>
 <h2 id="boot-your-own-build">Boot your own build<a class="headerlink" href="#boot-your-own-build" title="Permanent link">&para;</a></h2>
 <p>If you build the <code>calculinux-qemuarm</code> image yourself, pass the deployed image
-to <code>--image</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>make<span class="w"> </span>qemu-image
+to <code>--image</code>. Run this from the workspace root, the directory that contains
+<code>meta-calculinux</code> and <code>build</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>make<span class="w"> </span>-C<span class="w"> </span>meta-calculinux<span class="w"> </span>qemu-image
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/calculinux-emulator/calculinux-emulator-x86_64.AppImage"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>--image<span class="w"> </span>build/tmp/deploy/images/calculinux-qemuarm/calculinux-image-calculinux-qemuarm.rootfs.wic.qcow2c
 </code></pre></div>
 <p><code>--image</code> accepts a qcow2 or qcow2c image or a raw <code>.wic</code>. The emulator uses
@@ -3082,9 +3088,15 @@ host's CA bundle. If the index is unreachable, already downloaded images are
 still offered; <code>--list</code> shows them. To use a local index, set
 <code>CALCULINUX_EMULATOR_INDEX_URL</code>.</p>
 <h3 id="the-download-fails-or-the-checksum-does-not-match">The download fails or the checksum does not match<a class="headerlink" href="#the-download-fails-or-the-checksum-does-not-match" title="Permanent link">&para;</a></h3>
-<p>Remove the incomplete image and try again:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--remove<span class="w"> </span>continuous-main
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--select<span class="w"> </span>continuous-main
+<p>Retry the download first; an interrupted download resumes from its <code>.part</code>
+files:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--select<span class="w"> </span>continuous-main
+</code></pre></div>
+<p>If the checksum still fails, the launcher discards the partial file and you
+can retry. <code>--remove continuous-main</code> deletes the image <strong>and its saved guest
+changes</strong>, so use it only after backing up anything you need from the guest:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--remove<span class="w"> </span>continuous-main
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>./calculinux-emulator-x86_64.AppImage<span class="w"> </span>--select<span class="w"> </span>continuous-main
 </code></pre></div>
 <p>If the disk is full, remove an image you no longer need with <code>--remove</code>, or
 clear the state directory.</p>
@@ -3134,7 +3146,7 @@ use <code>--scale 1</code>; for the fastest feedback, use <code>--nographic</cod
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:59:17 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:23:46 UTC">December 14, 2026</span>
   </span>
 
     
