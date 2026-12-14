@@ -80,7 +80,7 @@ Calculinux images are **automatically configured** with the appropriate package 
 
 Package feeds are organized by:
 
-1. **DISTRO_CODENAME** - The Yocto/Poky codename (e.g., `walnascar` for Scarthgap 4.2)
+1. **DISTRO_CODENAME** - The Yocto/Poky codename (`walnascar`, i.e. Yocto 5.2 for this tree)
 2. **FEED_SUBFOLDER** - Either `continuous` (development) or `release` (stable tags)
 
 The feed URL structure is:
