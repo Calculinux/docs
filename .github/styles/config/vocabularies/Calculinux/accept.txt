@@ -49,6 +49,10 @@ MFD
 I²C
 
 # Software & Tools
+QEMU
+(?i)qemuarm
+virtio
+pflash
 (?i)Yocto
 Poky
 (?i)OpenEmbedded

@@ -8,6 +8,7 @@ This developer guide covers:
 
 - Setting up the Yocto build environment
 - Building Calculinux from source
+- [Running Calculinux in the emulator](emulator.md)
 - Customizing images and configurations
 - Adding packages and applications
 - Kernel and driver development
