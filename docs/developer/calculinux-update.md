@@ -1,1190 +1,337 @@
 # Calculinux Update System
 
-Developer documentation for the `calculinux-update` package and OPKG reconciliation system.
-
-## Architecture Overview
-
-The Calculinux update system consists of three main components that work together to provide atomic A/B updates with automatic package reconciliation:
-
-```mermaid
-graph TD
-    subgraph CLI["cup (CLI)"]
-        mirror[Mirror browsing]
-        download[Bundle download]
-        prefetch[Package prefetch]
-        install[RAUC installation]
-    end
-
-    subgraph Hook["cup-hook (RAUC Post-Install Handler)"]
-        extract[Extract bundle extras]
-        compare[Compare status files]
-        remove[Remove duplicates]
-        prune[Prune writable status]
-        queue[Queue pending operations]
-        marker[Set status-pruned marker]
-    end
-
-    subgraph Postreboot["cup-postreboot (Systemd Service)"]
-        feeds[opkg update]
-        reinstall[Execute reinstalls]
-        upgrade[Execute upgrades]
-        cleanup[Clean up state files]
-    end
-
-    CLI -->|Prefetch packages| prefetch
-    CLI -->|Install bundle| install
-    install -->|RAUC post-install| Hook
-    Hook -->|System reboot| Postreboot
-
-    style CLI fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
-    style Hook fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
-    style Postreboot fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
-```
-
-**Key Architectural Principle**: The hook performs ALL reconciliation planning and preparation (including status pruning and duplicate removal) BEFORE reboot. The post-reboot service contains NO reconciliation logic - it purely executes the plan created by the hook.
-
-## Module Structure
-
-```text
-src/calculinux_update/
-├── cli.py              # Main CLI entry point (cup command)
-├── config.py           # Configuration file parsing
-├── mirror.py           # Mirror browsing and bundle listing
-├── installer.py        # RAUC installation and coordination
-├── bundle.py           # Bundle extras extraction
-├── prefetch.py         # Package prefetch before update
-├── hooks.py            # RAUC hook and post-reboot entry points
-└── opkg/
-    ├── status.py       # OPKG status file parser
-    ├── reconcile.py    # Reconciliation algorithm
-    ├── overlayfs.py    # OverlayFS whiteout cleanup
-    └── conffiles.py    # Config file conflict detection
-```
-
-**New in v0.5.1**: `overlayfs.py` module provides comprehensive OverlayFS whiteout management:
-
-- `cleanup_package_whiteouts()` - Remove package file whiteouts
-- `cleanup_opkg_metadata_whiteouts()` - Remove metadata whiteouts in `/var/lib/opkg/info/`
-
-**New in v0.6.0**: `conffiles.py` module provides config file conflict detection:
-
-- `detect_modified_conffiles()` - Compare config files between upper/lower OverlayFS layers
-- `create_dpkg_new_files()` - Copy new versions to `.dpkg-new` files for manual review
-- `get_package_conffiles()` - Read CONFFILES metadata from opkg
-- `has_files_in_upper()` - Detect if package has files in upper layer (for two-phase duplicate removal)
-- `is_package_in_writable_status()` - Uses enhanced opkg `--writable-only` flag with fallback
-- `remount_overlayfs()` - Remount overlay to pick up whiteout changes
-
-**Binary Locations** (as of v0.5.0):
-
-- `/usr/bin/cup` - User-facing CLI command
-- `/usr/lib/calculinux-update/cup-hook` - RAUC hook (internal, called by post-install handler)
-- `/usr/lib/calculinux-update/cup-postreboot` - Post-reboot service entry point (internal, called by systemd)
-
-System-internal binaries are now in `/usr/lib/calculinux-update/` to clarify they are not meant for direct user invocation.
-
-## Bundle Extras
-
-### Overview
-
-RAUC bundles can include additional files beyond the root filesystem image. Calculinux bundles include a `bundle-extras.tar.gz` file containing OPKG configuration and package status information from the new image. This enables the prefetch system to work correctly.
-
-### Bundle Structure
-
-```text
-bundle.raucb (squashfs)
-├── manifest.raucb      # RAUC manifest
-├── rootfs.img          # Root filesystem image
-└── bundle-extras.tar.gz
-    └── extras/
-        └── opkg/
-            ├── etc/
-            │   └── opkg/
-            │       ├── opkg.conf
-            │       └── *.conf
-            └── status.image
-```
-
-### Extraction Process
-
-**Module**: `bundle.py`
-
-The `extract_bundle_extras()` function performs a two-stage extraction:
-
-1. **Extract tarball from bundle** - Uses `unsquashfs` to extract `bundle-extras.tar.gz` from the squashfs bundle
-2. **Extract tarball contents** - Uses Python's `tarfile` module to extract the `extras/` directory structure
-
-```python
-def extract_bundle_extras(bundle_path: Path) -> Optional[BundleExtras]:
-    """Extract Calculinux-specific extras from a RAUC bundle.
-
-    Returns None when extras are missing. The caller is responsible for calling
-    ``cleanup`` on the returned BundleExtras once finished with the temporary
-    directory.
-    """
-    # Stage 1: Extract tarball from bundle
-    subprocess.run([
-        "unsquashfs", "-f", "-d", str(temp_dir),
-        str(bundle_path), "bundle-extras.tar.gz"
-    ])
-
-    # Stage 2: Extract tarball contents
-    with tarfile.open(tarball_path, "r:gz") as tar:
-        tar.extractall(path=temp_dir, filter="data")
-
-    # Validate and return
-    if not (temp_dir / "extras/opkg/status.image").exists():
-        return None
-
-    return BundleExtras(root=temp_dir, opkg_root=temp_dir / "extras/opkg", ...)
-```
-
-**Security**: The extraction uses `filter="data"` (Python 3.13+) to prevent path traversal attacks.
-
-### Bundle Extras Creation
-
-**Yocto Recipe**: `meta-calculinux-distro/recipes-core/image/calculinux-image.bb`
-
-The `calculinux_export_bundle_extras()` function runs during `do_rootfs`:
-
-```shell
-calculinux_export_bundle_extras() {
-    extras_dir="${DEPLOY_DIR_IMAGE}/bundle-extras/extras/opkg"
-
-    # Export OPKG configuration
-    if [ -d "${IMAGE_ROOTFS}/etc/opkg" ]; then
-        install -d "${extras_dir}/etc"
-        cp -r "${IMAGE_ROOTFS}/etc/opkg" "${extras_dir}/etc/"
-    fi
-
-    # Export image status file
-    if [ -f "${IMAGE_ROOTFS}/var/lib/opkg/status.image" ]; then
-        install -d "${extras_dir}"
-        install -m 0644 "${IMAGE_ROOTFS}/var/lib/opkg/status.image" \
-            "${extras_dir}/status.image"
-    fi
-
-    # Create tarball only if we have data
-    if [ "$has_data" = "1" ]; then
-        tar -czf "${DEPLOY_DIR_IMAGE}/bundle-extras.tar.gz" \
-            -C "${DEPLOY_DIR_IMAGE}/bundle-extras" extras
-    fi
-}
-```
-
-**Bundle Recipe**: `meta-calculinux-distro/recipes-core/bundles/calculinux-bundle.bb`
-
-```bitbake
-inherit bundle
-
-RAUC_BUNDLE_EXTRA_FILES += "bundle-extras.tar.gz"
-```
-
-The `bundle` class automatically includes files listed in `RAUC_BUNDLE_EXTRA_FILES` from `DEPLOY_DIR_IMAGE`.
-
-### Missing Bundle Extras
-
-If bundle extras are missing or corrupted:
-
-```python
-extras = extract_bundle_extras(bundle_path)
-if not extras:
-    # Graceful degradation - skip prefetch
-    console.print("[yellow]Bundle extras missing, skipping prefetch[/]")
-    # Installation continues normally
-```
-
-The update installation continues without prefetch, but post-reboot reconciliation will require network access.
-
-## OPKG Reconciliation System
-
-### The Problem
-
-Calculinux uses a dual-layer package system:
-
-- **Base layer**: Read-only packages in the RAUC image (`/var/lib/opkg/status.image`)
-- **Overlay layer**: User-installed packages in writable storage (`/var/lib/opkg/status`)
-
-When updating the base image, three problems arise:
-
-1. **Shadowing**: Packages installed in overlay that now exist in the new base (duplicates)
-2. **Missing packages**: Packages removed from new base that overlay packages depend on
-3. **Version conflicts**: Overlay packages built against old base versions
-
-### The Solution
-
-The reconciliation system solves this in two main phases plus an optional prefetch:
-
-#### Phase 0: Prefetch (Optional, Before Update)
-
-**Module**: `prefetch.py`, `bundle.py`
-
-```python
-def prefetch_for_bundle(
-    bundle_path: str,
-    bundle_sha256: str,
-    console: Optional[Console] = None
-) -> PrefetchResult:
-    """Pre-download packages needed for reconciliation."""
-```
-
-**Process**:
-
-1. Extract bundle extras from the RAUC bundle
-2. Load OPKG configuration and status.image from extras
-3. Compute reconciliation plan against current writable status and current slot's status.image
-4. Download all packages marked for reinstall using bundle's OPKG config
-5. Cache packages in `/var/cache/calculinux-update/prefetch/`
-
-**Key Implementation**:
-
-```python
-# Extract bundle extras
-extras = extract_bundle_extras(bundle_path)
-if not extras:
-    return PrefetchResult(skipped=True, reason="bundle extras missing")
-
-# Require current slot to have status.image (all Calculinux images have this)
-if not CURRENT_IMAGE_STATUS.exists():
-    return PrefetchResult(skipped=True, reason="current image too old")
-
-# Use extras to configure opkg downloader
-downloader = OpkgDownloader(extras.opkg_root)
-downloaded = downloader.download(plan.reinstall, PREFETCH_CACHE_DIR)
-```
-
-**Benefits**:
-
-- No need to mount slots
-- Self-contained: All metadata in the bundle
-- Offline reconciliation capability (if prefetch succeeds)
-- Faster post-reboot (packages already cached)
-- Handles network unavailability during reboot
-
-**Note**: Prefetch is OPTIONAL. If it fails or is skipped (--no-prefetch), the update still proceeds normally. Network access is required after reboot if prefetch didn't cache packages.
-
-#### Phase 1: Hook (During RAUC Install) - THE BRAIN
-
-**Module**: `hooks.py` → `run_slot_hook()`
-
-**RAUC Integration**:
-
-```shell
-# /usr/lib/rauc/post-install-handler.sh
-BUNDLE_STATUS_IMAGE="${RAUC_BUNDLE_MOUNT_POINT}/extras/opkg/status.image"
-
-export RAUC_BUNDLE_STATUS_IMAGE="${BUNDLE_STATUS_IMAGE}"
-export RAUC_SLOT_CLASS="rootfs"
-export RAUC_SLOT_NAME="${SLOT_NAME}"
-
-/usr/lib/calculinux-update/cup-hook slot-post-install "${SLOT_NAME}"
-```
-
-**Process** (ALL happens before reboot):
-
-1. Validate environment (`RAUC_SLOT_CLASS=rootfs`, `RAUC_BUNDLE_STATUS_IMAGE` provided)
-2. Load status files:
-   - New image status from `RAUC_BUNDLE_STATUS_IMAGE` (bundle extras)
-   - Current writable status from `/var/lib/opkg/status`
-   - Current image status from `/var/lib/opkg/status.image`
-3. Compute reconciliation plan (what needs to change)
-4. **Two-phase duplicate removal**:
-   - **Status-only duplicates**: Packages with no actual files in the upper layer are removed from status file immediately (safe before reboot)
-   - **Physical duplicates**: Packages with actual files in the upper layer are queued for removal after reboot
-5. **Clean up OverlayFS whiteouts** for status-only duplicates:
-   - Pre-fetch file lists before package removal
-   - Remove package file whiteouts (character device 0:0)
-   - Remove metadata whiteouts in `/var/lib/opkg/info/`
-   - Remount overlay to pick up changes
-6. **Queue pending operations**:
-   - Write `/var/lib/calculinux-update/update-state.pending-duplicates` (physical duplicates for post-reboot)
-   - Write `/var/lib/calculinux-update/update-state.pending-reinstalls`
-   - Write `/var/lib/calculinux-update/update-state.pending-upgrades`
-7. **Set completion marker** - `/var/lib/calculinux-update/status-pruned`
-
-**Key Implementation** (v0.5.0):
-
-```python
-def run_slot_hook(hook: str, slot: str) -> None:
-    """RAUC hook for slot-post-install phase."""
-
-    # 1. Get status.image from bundle extras (via environment)
-    bundle_status_image = os.environ.get("RAUC_BUNDLE_STATUS_IMAGE")
-    if not bundle_status_image:
-        LOG.warning("RAUC_BUNDLE_STATUS_IMAGE not provided")
-        return
-
-    image_status = Path(bundle_status_image)
-    if not image_status.exists():
-        LOG.warning("bundle status image missing")
-        return
-
-    # 2. Require current image to have status.image
-    if not CURRENT_IMAGE_STATUS.exists():
-        LOG.error("current image too old - missing status.image")
-        raise SystemExit(1)
-
-    # 3. Compute reconciliation plan
-    plan = compute_reconcile_plan(
-        image_status=image_status,
-        writable_status=WRITABLE_STATUS,
-        current_status=CURRENT_IMAGE_STATUS,
-    )
-
-    # 4. Remove status-only duplicates immediately (safe)
-    _prune_status_only_duplicates(plan.status_only_duplicates)
-
-    # 5. Queue physical duplicates for post-reboot removal
-    _write_pending(PENDING_DUPLICATES_FILE, plan.duplicates, "physical duplicates")
-
-    # 6. Queue pending operations
-    _write_pending(PENDING_REINSTALL_FILE, plan.reinstall, "reinstall")
-    _write_pending(PENDING_UPGRADE_FILE, plan.upgrade, "upgrade")
-
-    # 7. Mark status as pruned
-    _atomic_write(STATUS_PRUNED_MARKER, "pruned\n")
-```
-
-**Why Two-Phase Duplicate Removal?**:
-
-- **Status-only duplicates**: Packages that exist only in the status file but have no actual files in the upper layer can be safely removed immediately. Removing them before reboot is safe because they don't have any files that could temporarily break system access.
-- **Physical duplicates**: Packages with actual files in the upper layer must be removed after reboot. If removed before reboot, OverlayFS creates whiteout files for ALL package files. If a second update follows immediately, these whiteouts temporarily hide critical libraries from the base image, potentially breaking system access during the update window.
-- **Example**: User installs SDL → Update 1 includes SDL in base → Update 2 follows immediately. If SDL is removed before reboot in Update 1, whiteouts hide SDL libraries during Update 2, breaking any program that needs SDL.
-
-**Config File Conflict Detection** (Phase 4):
-
-After package reconciliation, the hook detects modified configuration files:
-
-1. **Read CONFFILES metadata**: Load config file lists from `/var/lib/opkg/info/<package>.conffiles`
-2. **Compare upper/lower layers**: For each config file:
-   - Compute MD5 of upper layer file (user's modified version)
-   - Compute MD5 of lower layer file (new image version)
-   - If different, user has modified the config and it shadows the new version
-3. **Create `.dpkg-new` files**: Copy lower layer version to `<path>.dpkg-new` in upper layer
-4. **Save state**: Write modified conffiles list for post-reboot reporting
-
-This ensures users are aware when their config changes shadow new versions from the updated image.
-
-**OverlayFS Whiteout Cleanup**:
-
-The hook cleans up two types of whiteouts after removing status-only duplicates:
-
-1. **Package File Whiteouts**:
-   - Pre-fetches file list for each package BEFORE `opkg remove` (removal deletes from database)
-   - After removal, checks each file path for whiteout files (character device 0:0)
-   - Removes whiteouts to expose base image files
-   - Uses enhanced opkg `--writable-only` flag to verify package removal
-
-2. **Metadata Whiteouts**:
-   - Scans `/var/lib/opkg/info/` for `.wh.package.*` files
-   - Removes whiteouts that hide base image metadata files (`.list`, `.control`, etc.)
-   - Allows `opkg files package` queries to work correctly
-
-3. **Remount Overlay**:
-   - After whiteout cleanup, remounts overlay to pick up changes immediately
-   - Ensures base image files are accessible right away
-
-#### Phase 2: Post-Reboot (After Slot Switch) - THE EXECUTOR
-
-**Module**: `hooks.py` → `postreboot_entrypoint()`
-
-**Systemd Integration** (v0.5.0):
+Calculinux updates two things at once: the read-only root filesystem (A/B
+slots managed by RAUC) and the packages a user installed on top of it, which
+live in the `/etc`, `/home`, `/var`, `/usr` and `/opt` overlays. A plain RAUC
+update would leave those overlay packages built against the old image, so
+`calculinux-update` reconciles them across the slot switch.
+
+The code lives in the
+[calculinux-update repository](https://github.com/Calculinux/calculinux-update)
+(pinned by `meta-calculinux-distro/recipes-core/calculinux-update/`). This page
+documents the 0.9.x design, which is what ships in 1.0.0.
+
+## Components
+
+| Path | Role |
+|------|------|
+| `/usr/bin/cup` | User-facing CLI: browse, download, install, inspect, reconcile |
+| `/usr/lib/calculinux-update/cup-hook` | Runs *during* the RAUC install, on the old system |
+| `/usr/lib/calculinux-update/cup-postreboot` | Runs at the first boot of the new slot |
+| `/usr/lib/systemd/system/cup-postreboot.service` | `Type=oneshot` unit that runs `cup-postreboot` |
+| `/usr/lib/rauc/post-install-handler.sh` | RAUC `post-install` handler; extracts bundle extras, then calls `cup-hook` |
+| `/etc/profile.d/cup-pending.sh` | Login notice while package work still waits |
+
+`/etc/rauc/system.conf` registers the handler with a single `[handlers]`
+group:
 
 ```ini
-# /usr/lib/systemd/system/cup-postreboot.service
-[Unit]
-Description=Calculinux post-reboot package reconciliation
-Wants=network-online.target
-After=network-online.target
-# Run if there are pending operations OR status needs pruning
-ConditionPathExists=|/var/lib/calculinux-update/update-state.pending-reinstalls
-ConditionPathExists=|/var/lib/calculinux-update/update-state.pending-upgrades
-ConditionPathExists=|!/var/lib/calculinux-update/status-pruned
-
-[Service]
-Type=oneshot
-ExecStart=/usr/lib/calculinux-update/cup-postreboot
-
-[Install]
-WantedBy=multi-user.target
+[handlers]
+post-install=/usr/lib/rauc/post-install-handler.sh
 ```
 
-**Critical Change in v0.5.0**: The post-reboot service contains ZERO reconciliation logic. It ONLY executes the plan created by the hook.
+## Lifecycle
 
-**Process** (Simple execution only):
-
-1. Checks for pending operations (triggered by systemd conditions)
-2. **Removes physical duplicate packages** queued by hook (with whiteout cleanup)
-3. Updates opkg package feeds (`opkg update`)
-4. Executes pending reinstalls (preferring cached .ipk files)
-5. Executes pending upgrades
-6. **Reports modified config files** for user review
-7. Cleans up state files
-
-**Key Implementation** (v0.5.0):
-
-```python
-def postreboot_entrypoint() -> int:
-    """Post-reboot package reconciliation - pure execution."""
-
-    # Check for rollback (skip if we rolled back)
-    if _handle_rollback():
-        return 0
-
-    # If no pending operations, we're done
-    has_pending = (PENDING_REINSTALL_FILE.exists() or
-                   PENDING_UPGRADE_FILE.exists() or
-                   PENDING_DUPLICATES_FILE.exists())
-    if not has_pending:
-        LOG.info("no pending operations")
-        return 0
-
-    # Remove physical duplicates first (queued from hook)
-    if PENDING_DUPLICATES_FILE.exists():
-        if not _process_pending(PENDING_DUPLICATES_FILE, _remove_duplicate_pkg):
-            LOG.warning("some duplicate removals failed")
-            # Continue anyway
-
-    # Update feeds
-    if not _run_opkg(["update"]):
-        LOG.error("opkg update failed")
-        return 1
-
-    # Execute reinstalls
-    if not _process_pending(PENDING_REINSTALL_FILE, _install_reinstall_pkg):
-        LOG.warning("some reinstalls failed, leaving pending file for retry")
-        # Continue anyway
-
-    # Execute upgrades
-    if not _process_pending(PENDING_UPGRADE_FILE, _upgrade_pkg):
-        LOG.warning("some upgrades failed, leaving pending file for retry")
-        # Continue anyway
-
-    # Report modified config files
-    _report_modified_conffiles()
-
-    LOG.info("post-reboot reconciliation complete")
-    return 0
+```mermaid
+flowchart TD
+    A[cup install] --> B[Fetch index.json, pick bundle]
+    B --> C[Download .raucb, verify sha256]
+    C --> D[Confirm]
+    D --> E[Prefetch: download reinstalls while still online]
+    E --> F[rauc install]
+    F --> G[post-install-handler.sh]
+    G --> H[Extract bundle-extras.tar.gz]
+    H --> I[Install new /etc/opkg feed config]
+    I --> J[Rebuild merged DT-overlay FIT]
+    J --> K[cup-hook: compute plan, prune status]
+    K --> L[Reboot into the new slot]
+    L --> M[cup-postreboot: local work only]
+    M --> N{Anything left?}
+    N -->|no| O[Done]
+    N -->|yes| P[cup reconcile, once online]
 ```
 
-**Config File Reporting**:
+### 1. Before the reboot (`cup install`)
 
-After all package operations complete, the service reports modified config files that need manual review. Users see output like:
+`cup install` lists bundles from the mirror's `index.json`, downloads the
+bundle, checks its SHA-256, asks for confirmation and then prefetches the
+packages the new image will need reinstalled (see below). Only then does it
+hand the bundle to `rauc install`.
+
+### 2. During the install (`cup-hook`)
+
+RAUC unpacks the bundle to a read-only squashfs, writes the rootfs slot and
+calls the handler, which:
+
+1. rebuilds the merged device-tree FIT for the new slot, so the first boot
+   already has the user's overlays;
+2. extracts `bundle-extras.tar.gz` and copies its `etc/opkg` over `/etc/opkg`,
+   so the overlay does not keep pointing at the old release's feeds;
+3. calls `cup-hook slot-post-install <slot>` with `RAUC_BUNDLE_STATUS_IMAGE`
+   and `RAUC_BUNDLE_VERSION_MANIFEST` exported.
+
+`cup-hook` then compares the new image's package status (`status.image` from
+the extras) with the overlay's `/var/lib/opkg/status`, and writes the work
+list. Nothing is installed or removed here beyond pruning status entries that
+the new image supersedes — the filesystem being modified is the one that will
+boot.
+
+If the extras are missing (no `status.image`), the handler logs a warning,
+prints `Skipping package reconciliation` and exits 0: RAUC finishes the
+update, but no packages are reconciled. If `cup-hook` itself fails, the
+handler exits 1.
+
+### 3. First boot of the new slot (`cup-postreboot`)
+
+The unit has no network ordering, because the work at this point is local:
+
+- **rollback detection**: if the booted slot is the pre-update slot, the
+  pre-update package status is restored instead of reconciling;
+- **duplicate removal**: overlay copies of packages the new image also ships
+  are removed, so the image's copy wins;
+- **reinstalls**: packages that must be rebuilt against the new image are
+  installed from the prefetch cache, which needs no feed access;
+- **conffile handling**: `.dpkg-new` files are created for configuration files
+  that changed upstream, and modified conffiles are reported;
+- **state cleanup**: the update state files are deleted after a successful
+  pass.
+
+What cannot be done offline stays queued: `cup-postreboot` never runs
+`opkg update` and never touches the feed.
+
+### 4. After the network is up (`cup reconcile`)
+
+The login notice tells the user to run `cup reconcile`, which finishes the
+queued reinstalls from the feed. No retry timer exists: older releases had
+`cup-reconcile.timer`, and `cup-postreboot` deletes leftover enablement for
+it. `cup status` shows what is still waiting, and what failed with a reason.
+
+## Reconciliation model
+
+Reconciliation works on package *status*, not on the filesystem. The image
+status (`/var/lib/opkg/status.image`) describes the read-only base; the
+writable status (`/var/lib/opkg/status`) describes the overlay. Every overlay
+entry falls into one of these groups (`ReconcilePlan` in
+`opkg/reconcile.py`):
+
+| Field | Meaning | Action |
+|-------|---------|--------|
+| `duplicates` | Also in the new image, and has files in the overlay's upper layer | Remove the overlay copy before and after reboot |
+| `status_only_duplicates` | Also in the new image, no files in the upper layer | Drop the status entry only (needs no reboot) |
+| `leaked` | Image packages `opkg` copied into the writable status, or stale entries | Prune the status entry |
+| `journaled` | Base-image packages the user removed with `opkg remove` | Left alone: the removal's whiteouts persist |
+| `overlay` | What the user installed on top of the image | Kept as installed |
+| `reinstall` | Overlay packages the new image invalidates | Reinstall after the reboot |
+
+Two conditions trigger reinstalls:
+
+- **release change** (`CALCULINUX_CODENAME` or `YOCTO_VERSION` differs in the
+  two version manifests): every overlay package is reinstalled;
+- **kernel change**: only the overlay's `kernel-module-*` packages, and only
+  those that do not already end in the new kernel ABI.
+
+Anything else stays exactly as installed — that is the common case, and the
+reason an update does not need the network.
+
+Ignored legacy state: `update-state.pending-upgrades` was written by
+calculinux-update before 0.8 (it queued *every* overlay package for an
+upgrade). `cup-postreboot` deletes it.
+
+## State files
+
+All under `/var/lib/calculinux-update/`:
+
+| File | Written by | Content |
+|------|-----------|---------|
+| `update-state.pre-update-slot` | `cup-hook` | Slot name before the update |
+| `update-state.updated-slot` | `cup-hook` | Slot that was written |
+| `update-state.pre-update-writable` | `cup-hook` | Snapshot of the writable status, used to restore a rollback |
+| `update-state.pending-duplicates` | `cup-hook` | Duplicate packages to remove after reboot |
+| `update-state.pending-reinstalls` | `cup-hook` | Packages to reinstall after reboot |
+| `update-state.modified-conffiles` | `cup-hook` | Conffiles changed upstream |
+| `update-state.leftovers` | `cup-postreboot` | Packages that could not be reinstalled, with reasons |
+| `update-state.boot-id` | `cup-postreboot` | Boot ID of the pass that already ran |
+| `status-pruned` | `cup-hook` | Informational marker; systemd uses the `pending-*` files |
+| `.lock` | both | `flock` lock so two runs cannot interleave |
+
+`cup-postreboot` is guarded by `ConditionPathExists=|...updated-slot` and the
+`pending-*` files, OR-combined, so an update that ships no changed packages
+still gets its conffile pass and a system that boots normally does nothing.
+
+Prefetch state lives outside that directory:
+`/var/lib/calculinux-update/prefetch.json`, the cached IPKs under
+`/var/cache/calculinux-update/prefetch/`, and the feed lists in
+`/var/lib/calculinux-update/prefetch-lists/`.
+
+## Bundle extras
+
+`calculinux-image.bb` exports two files into `IMGDEPLOYDIR`, and
+`calculinux-bundle.bb` packs them into the RAUC bundle:
 
 ```text
-Modified config files detected (user changes shadow new image versions):
-Package: openssh-server
-  /etc/ssh/sshd_config -> /etc/ssh/sshd_config.dpkg-new
+bundle-extras.tar.gz
+├── extras/
+│   ├── opkg/
+│   │   ├── etc/opkg/        # base-feeds.conf etc. from the new image
+│   │   └── status.image     # the new image's opkg status database
+│   └── version-manifest.env
 ```
 
-Users can then review changes with `diff` or `vimdiff` and merge manually.
-
-**What Changed from v0.4.x**:
-
-- ❌ Removed: Duplicate status pruning logic (now in hook only)
-- ❌ Removed: Writable status manipulation (now in hook only)
-- ❌ Removed: Reconciliation planning (now in hook only)
-- ✅ Kept: Package feed updates
-- ✅ Kept: Package installation/upgrade execution
-- ✅ Kept: Rollback detection
-
-**Cache Preference**: The system prefers prefetched `.ipk` files from `/var/cache/calculinux-update/prefetch/` for offline operation:
-
-```python
-def _install_reinstall_pkg(pkg: str) -> bool:
-    cached = _find_cached_package(pkg)
-    if cached:
-        LOG.info("reinstalling %s from cache", pkg)
-        return _run_opkg(["install", "--force-reinstall", str(cached)])
-    else:
-        LOG.info("reinstalling %s from feed", pkg)
-        return _run_opkg(["install", "--force-reinstall", pkg])
-```
-
-### Reconciliation Algorithm
-
-**Module**: `reconcile.py`
-
-**Core Function**:
-
-```python
-@dataclass
-class ReconcilePlan:
-    """Plan for reconciling overlay packages with new base image."""
-    status_only_duplicates: List[str]  # Duplicates safe to remove immediately
-    duplicates: List[str]              # Physical duplicates (deferred to post-reboot)
-    reinstall: List[str]               # Missing packages to reinstall
-    upgrade: List[str]                 # Overlay packages to upgrade
-
-def compute_reconcile_plan(
-    image_status: Path,
-    writable_status: Path,
-    current_status: Path,
-) -> ReconcilePlan:
-    """Compute what needs to change in writable status."""
-```
-
-**Algorithm**:
-
-1. **Identify all duplicates** - packages in both writable and new image:
-
-   ```python
-   writable_pkgs = {e["Package"] for e in load_status_entries(writable_status)}
-   new_image_pkgs = {e["Package"] for e in load_status_entries(image_status)}
-   all_duplicates = list(writable_pkgs & new_image_pkgs)
-   ```
-
-2. **Split duplicates into two phases** - based on upper layer presence:
-
-   ```python
-   status_only_duplicates = []
-   physical_duplicates = []
-
-   for pkg in all_duplicates:
-       if has_files_in_upper(pkg):
-           # Has actual files - defer to post-reboot
-           physical_duplicates.append(pkg)
-       else:
-           # Status-only - safe to remove now
-           status_only_duplicates.append(pkg)
-   ```
-
-3. **Find missing packages** - packages removed from new image:
-
-   ```python
-   old_image_pkgs = {e["Package"] for e in load_status_entries(current_status)}
-   missing_from_new = old_image_pkgs - new_image_pkgs
-
-   # Only reinstall if writable packages depend on them
-   reinstall = []
-   for pkg in missing_from_new:
-       if any(pkg in get_dependencies(w) for w in writable_status):
-           reinstall.append(pkg)
-   ```
-
-4. **Identify upgrades needed** - overlay packages that may conflict:
-
-   ```python
-   upgrade_packages = []
-   for entry in load_status_entries(writable_status):
-       pkg_name = entry["Package"]
-       if pkg_name not in all_duplicates:  # Not a duplicate
-           upgrade_packages.append(pkg_name)
-   ```
-
-**Why upgrade everything?**: Overlay packages were compiled against the old base. The new base may have updated shared libraries or APIs. Upgrading ensures ABI compatibility.
-
-### Status File Parsing
-
-**Module**: `status.py`
-
-**Format**: OPKG status files use a paragraph-based format (like Debian control files):
+`version-manifest.env` is also installed in the image at
+`/var/lib/calculinux/version-manifest.env`, and carries:
 
 ```text
-Package: foo
-Version: 1.0-r0
-Depends: libbar (>= 2.0)
-Status: install user installed
-Architecture: cortexa9t2hf-neon
-
-Package: bar
-...
+CALCULINUX_VERSION, CALCULINUX_CODENAME, MIN_CALCULINUX_VERSION,
+MIN_BUILD_TIMESTAMP, YOCTO_VERSION, KERNEL_VERSION, PYTHON_VERSION,
+FEED_BASE_URL, FEED_PATH, BUILD_TIMESTAMP
 ```
 
-**Key Functions**:
+The handler passes `status.image` and the manifest to `cup-hook` through
+`RAUC_BUNDLE_STATUS_IMAGE` and `RAUC_BUNDLE_VERSION_MANIFEST`. Older handlers
+pointed `RAUC_BUNDLE_MOUNT_POINT` at the extras instead; `cup-hook` still
+accepts that layout.
 
-```python
-def load_status_entries(status_path: str) -> List[StatusEntry]:
-    """Parse status file into list of package entries."""
-    # Returns list of dicts, one per package
+## Prefetch
 
-def write_status_entries(status_path: str, entries: List[StatusEntry]) -> None:
-    """Write entries back to status file."""
-    # Preserves original format and field order
+For a release or kernel change, the packages that need reinstalling are
+usually in the overlay, so the new image does not ship them. Downloading them
+after the reboot would need the network at the worst possible moment, so
+`cup install` resolves them beforehand:
 
-def _iter_paragraphs(file: TextIO) -> Iterator[List[str]]:
-    """Iterate over paragraph blocks in status file."""
-    # Handles blank lines, comments, continuations
-```
+- it builds an offline opkg root from the bundle's `etc/opkg` and its
+  `status.image`, with an empty writable status;
+- runs `opkg install --download-only` for the reinstall list, which also
+  fetches dependencies the new image lacks;
+- stores the IPKs in opkg's own cache layout and the feed lists next to it, so
+  the post-reboot install needs neither `opkg update` nor the network.
 
-**Robustness**:
+`prefetch.json` records which image the cache belongs to (SHA-256 of the
+status file), what was fetched and what could not be. `cup install
+--no-prefetch` skips all of it; anything missing then stays queued for `cup
+reconcile`. A prefetch failure is reported but does not abort the update.
 
-- Handles missing files (returns empty list)
-- Preserves field order when round-tripping
-- Respects blank lines between entries
-- Case-insensitive field lookup
+## Rollback
 
-### Config File Conflict Detection
+If the new slot does not boot and you end up back on the pre-update slot,
+`cup-postreboot` notices: it compares the booted slot with the recorded
+pre-update and updated slots, and when they match the pre-update slot it
+restores `update-state.pre-update-writable` over the writable status
+(`_detect_rollback` / `_handle_rollback`). Look for `rollback detected` in
+`journalctl -u cup-postreboot.service`.
 
-**Module**: `conffiles.py`
-
-**Purpose**: Detect when user-modified configuration files shadow new versions from an updated image.
-
-**The Problem**:
-
-When updating with RAUC, config files in the lower OverlayFS layer (read-only base image) are replaced, but user-modified copies in the upper layer persist and shadow the new versions. OPKG's CONFFILES mechanism only works during package upgrades, not image replacements.
-
-**The Solution**:
-
-```python
-from calculinux_update.opkg.conffiles import (
-    ConffileInfo,
-    get_package_conffiles,
-    detect_modified_conffiles,
-    create_dpkg_new_files,
-)
-
-# Get conffiles for all packages in new image
-conffiles = get_all_conffiles(image_packages, "/var/lib/opkg/info")
-
-# Detect which ones are modified
-modified = detect_modified_conffiles(image_packages, overlay_mount="/data/overlay/etc")
-
-# Create .dpkg-new files for manual review
-create_dpkg_new_files(modified, overlay_mount="/data/overlay/etc")
-```
-
-**Key Functions**:
-
-```python
-@dataclass
-class ConffileInfo:
-    path: str           # Absolute path to config file
-    package: str        # Package name
-    md5_from_meta: Optional[str]  # MD5 from .conffiles file
-
-def get_package_conffiles(package_name: str, info_dir: str) -> List[ConffileInfo]:
-    """Read CONFFILES metadata for a package from /var/lib/opkg/info/."""
-    # Parses <package>.conffiles format:
-    # /path/to/file [md5sum]
-
-def detect_modified_conffiles(
-    image_packages: List[str],
-    overlay_mount: str = "/data/overlay/etc",
-) -> List[ConffileInfo]:
-    """Compare config files between upper/lower OverlayFS layers."""
-    # Returns files where upper MD5 != lower MD5
-
-def create_dpkg_new_files(
-    modified_conffiles: List[ConffileInfo],
-    overlay_mount: str,
-    dry_run: bool = False,
-) -> int:
-    """Copy lower layer versions to .dpkg-new files in upper layer."""
-    # Creates <path>.dpkg-new for each modified file
-```
-
-**CONFFILES Format**:
-
-OPKG packages declare config files in `/var/lib/opkg/info/<package>.conffiles`:
-
-```shell
-# Comment lines ignored
-/etc/ssh/sshd_config d41d8cd98f00b204e9800998ecf8427e
-/etc/ssh/ssh_config
-/etc/default/ssh
-```
-
-Each line:
-
-- Absolute path to config file
-- Optional MD5 checksum (newer OPKG versions)
-- Comments (lines starting with `#`) are ignored
-
-**OverlayFS Access**:
-
-The module accesses both layers directly:
-
-- Upper layer: `/data/overlay/<dir>/upper/<path>` (user's version)
-- Lower layer: `/data/overlay/<dir>/lower/<path>` (new image version)
-
-This allows MD5 comparison without mounting slots.
-
-**Integration**:
-
-Called during RAUC hook (Phase 4) after package reconciliation:
-
-```python
-# In hooks.py run_slot_hook()
-modified_conffiles = detect_modified_conffiles(image_packages)
-create_dpkg_new_files(modified_conffiles)
-_atomic_write(MODIFIED_CONFFILES_FILE, modified_conffiles)  # For post-reboot reporting
-```
-
-**Testing**:
-
-```shell
-pytest tests/test_opkg_conffiles.py -v
-```
-
-Test coverage includes:
-
-- MD5 computation (including error cases)
-- CONFFILES parsing (with/without checksums, comments, relative paths)
-- Modified file detection (different scenarios)
-- `.dpkg-new` file creation (including dry-run mode)
+The update state is removed after a successful pass, so a rollback is only
+handled for the boot that follows the failed update.
 
 ## Configuration
 
-**Module**: `config.py`
+`cup` uses the first existing candidate: `--config`,
+`$CALCULINUX_UPDATE_CONFIG`,
+`/etc/calculinux-update/calculinux-update.toml`,
+`~/.config/calculinux-update/calculinux-update.toml`, then the copy next to
+the source tree. The image installs the `/etc` one.
 
-**File**: `/etc/calculinux-update.toml`
+```toml
+mirror_base_url = "https://opkg.calculinux.org"
+machine = "luckfox-lyra"
+download_dir = "/var/cache/calculinux-update"
 
-```python
-@dataclass
-class ChannelConfig:
-    name: str
-    path: str
-    enable: bool = True
+[[channels]]
+name = "Release"
+path = "/update/walnascar/release"
+enable = true
 
-@dataclass
-class AppConfig:
-    mirror_base_url: str
-    channels: List[ChannelConfig]
-    cache_dir: str = "/var/cache/calculinux-update"
+[[channels]]
+name = "Continuous"
+path = "/update/walnascar/continuous"
+enable = false
 
-def load_config() -> AppConfig:
-    """Load config from /etc or fallback to package defaults."""
+[[channels]]
+name = "Builds"
+path = "/update/walnascar/pr"
+enable = false
 ```
 
-**Configuration Resolution**:
+Each channel is a directory on the mirror with an `index.json` that lists the
+bundles, sizes, timestamps, SHA-256 sums and the version metadata. Channels
+without `index.json` are skipped with a warning; no `bundles.txt` exists.
 
-1. Try `/etc/calculinux-update.toml` (system config)
-2. Fall back to `src/calculinux_update/defaults/calculinux-update.toml`
-3. Merge channels (system config channels override defaults by name)
-
-## Mirror Browsing
-
-**Module**: `mirror.py`
-
-**Structure**:
-
-```python
-@dataclass
-class BundleInfo:
-    filename: str
-    timestamp: datetime
-    size: int
-    sha256: Optional[str] = None
-
-def list_bundles_for_channel(
-    channel: ChannelConfig,
-    base_url: str
-) -> List[BundleInfo]:
-    """List available bundles from mirror channel."""
-    # Fetches channel/bundles.txt
-    # Parses bundle metadata
-    # Sorts by timestamp (newest first)
-```
-
-**Bundles Metadata** (`bundles.txt`):
+## CLI
 
 ```shell
-# timestamp filename size sha256
-1732147200 calculinux-bundle-20241120.raucb 123456789 abc123...
-1731542400 calculinux-bundle-20241113.raucb 123456780 def456...
+cup list [--channel NAME]          # browse bundles (interactive paging)
+cup download [--channel NAME] [-b SUBSTRING]
+cup install [--channel NAME] [-b SUBSTRING] [--dry-run] [--no-prefetch] [--yes] [--force]
+cup status                         # work left over from the last update
+cup reconcile                      # finish it (needs the network; exits 2 if still waiting)
 ```
 
-**Download**:
+Notes that bite:
 
-```python
-def download_bundle(
-    bundle: BundleInfo,
-    channel: ChannelConfig,
-    base_url: str,
-    destination: str,
-    verify_checksum: bool = True
-) -> bool:
-    """Download bundle from mirror with optional verification."""
-```
+- everything except `list` needs root, including `--dry-run` — the root check
+  runs before the dry-run branch;
+- `--bundle` is a substring match on the bundle filename; without it the CLI
+  pages through the available bundles and prompts, so unattended runs must
+  pass `--bundle`;
+- `--yes` skips the confirmation prompt only;
+- `--force` skips the `MIN_CALCULINUX_VERSION` gate.
 
-## Installation Flow
+`man cup` documents the same surface.
 
-**Module**: `installer.py`
+## Modules
 
-**Main Orchestrator**:
-
-```python
-def install_update_interactive(
-    config: AppConfig,
-    channel_name: Optional[str] = None,
-    bundle_name: Optional[str] = None,
-    dry_run: bool = False,
-    prefetch: bool = True,
-    require_confirmation: bool = True
-) -> bool:
-    """Interactive update installation with prefetch."""
-```
-
-**Process**:
-
-1. **Select channel** - prompt if not specified
-2. **List bundles** - from mirror, sorted newest first
-3. **Select bundle** - prompt if not specified
-4. **Prefetch packages** - if enabled and not dry-run
-5. **Download bundle** - to cache directory
-6. **Confirm installation** - if required
-7. **Invoke RAUC** - `rauc install <bundle>`
-
-**RAUC Integration**:
-
-```python
-def install_with_rauc(bundle_path: str) -> bool:
-    """Install bundle using RAUC."""
-    result = subprocess.run(
-        ["rauc", "install", bundle_path],
-        capture_output=True,
-        text=True
-    )
-    return result.returncode == 0
-```
+| Module | Responsibility |
+|--------|----------------|
+| `cli.py` | Typer app, option handling, pagination, version gates |
+| `config.py` | TOML loading and the config file search order |
+| `mirror.py` | `index.json` parsing, bundle listing |
+| `bundle.py` | `bundle-extras.tar.gz` extraction (unsquashfs + tarfile) |
+| `installer.py` | Download, SHA-256 verification, `rauc install` |
+| `prefetch.py` | Offline-root download of post-reboot packages |
+| `hooks.py` | `cup-hook` and `cup-postreboot` entry points, state files, rollback |
+| `version_compat.py` | Version manifest parsing, minimum-version and upgrade-type checks |
+| `opkg/status.py` | Reading and writing opkg status files |
+| `opkg/reconcile.py` | `ReconcilePlan`, release/kernel policy, status pruning |
+| `opkg/overlayfs.py` | Upper-layer inspection and file restoration ioctls |
+| `opkg/conffiles.py` | Modified-conffile detection, `.dpkg-new` creation |
 
 ## Testing
 
-### Test Structure
-
-```text
-tests/
-├── test_cli.py             # CLI argument parsing and commands
-├── test_config.py          # Configuration loading
-├── test_mirror.py          # Mirror browsing and downloads
-├── test_installer.py       # Installation orchestration
-├── test_opkg_status.py     # Status file parsing
-├── test_opkg_reconcile.py  # Reconciliation algorithm
-├── test_hooks.py           # Hook and post-reboot logic
-└── test_prefetch.py        # Package prefetch
+```shell
+# In the calculinux-update checkout
+pytest                                  # all tests
+pytest tests/test_opkg_reconcile.py     # one module
+pytest --cov=calculinux_update          # coverage
 ```
 
-### Key Testing Principles
+CI enforces `--cov-fail-under=80`. Tests build status files as fixtures and
+mock at the process boundary (`subprocess.run`, `rauc`), so a test asserts
+which packages a plan contains, not the exact command line used to get there.
 
-**Avoid Brittleness**:
-
-```python
-# ❌ BAD: Too specific, fragile
-def test_find_booted_device(mock_run):
-    mock_run.return_value = MagicMock(stdout="/dev/mmcblk0p1")
-    device = find_booted_device()
-    assert device == "/dev/mmcblk0p1"  # Breaks if device changes
-
-# ✅ GOOD: Checks behavior, not exact values
-def test_find_booted_device(mock_run):
-    mock_run.return_value = MagicMock(stdout="/dev/mmcblk0p1")
-    device = find_booted_device()
-    assert device.startswith("/dev/")  # Flexible
-    assert len(device) > 0
-```
-
-**Test Behavior, Not Implementation**:
-
-```python
-# ❌ BAD: Tests exact argument order
-def test_install_pkg(mock_run):
-    install_package("foo")
-    mock_run.assert_called_with(["opkg", "install", "foo"])
-
-# ✅ GOOD: Tests that package is installed
-def test_install_pkg(mock_run):
-    install_package("foo")
-    args = mock_run.call_args[0][0]
-    assert "install" in args
-    assert "foo" in args
-```
-
-### Running Tests
+## Debugging an update
 
 ```shell
-# All tests with coverage
-pytest --cov=calculinux_update --cov-report=term-missing
+# During the install: the handler and cup-hook log to the RAUC unit
+journalctl -u rauc -e
 
-# Specific module
-pytest tests/test_hooks.py -v
+# After the reboot
+journalctl -u cup-postreboot.service
+systemctl status cup-postreboot.service
+cup status
 
-# Coverage threshold (CI)
-pytest --cov=calculinux_update --cov-fail-under=80
+# The plan the hook computed (the handler logs into the rauc unit)
+journalctl -u rauc | grep -E "duplicate|reinstall|release change|kernel"
+
+# What is on disk
+ls -l /var/lib/calculinux-update/
 ```
 
-**Current Coverage**: ~84% (above 80% threshold)
-
-### Mocking External Commands
-
-**RAUC**:
-
-```python
-@patch("subprocess.run")
-def test_rauc_install(mock_run):
-    mock_run.return_value = MagicMock(returncode=0)
-    result = install_with_rauc("/tmp/bundle.raucb")
-    assert result is True
-    assert any("rauc" in str(call) for call in mock_run.call_args_list)
-```
-
-**OPKG**:
-
-```python
-@patch("subprocess.run")
-def test_opkg_update(mock_run):
-    mock_run.return_value = MagicMock(returncode=0, stdout="Updated 3 feeds")
-    run_opkg_command(["update"])
-    assert mock_run.called
-```
-
-## Integration Points
-
-### RAUC
-
-**Configuration**: `/etc/rauc/system.conf`
-
-```ini
-[hooks]
-post-install=/usr/bin/cup-hook
-```
-
-**Hook Environment Variables**:
-
-- `RAUC_SLOT_DEVICE` - Block device of newly installed slot (e.g., `/dev/mmcblk0p2`)
-- `RAUC_SLOT_TYPE` - Slot type (`rootfs`)
-- `RAUC_SLOT_NAME` - Slot identifier (`rootfs.1`)
-
-### Systemd
-
-**Service File**: `/lib/systemd/system/calculinux-update-postreboot.service`
-
-**Activation**: Triggered by `ConditionPathExists` on pending files.
-
-**Ordering**:
-
-- `After=network-online.target` - Ensures network for opkg update
-- `Type=oneshot` - Runs once and exits
-- `RemainAfterExit=yes` - Marks as successful after completion
-
-### OPKG
-
-**Configuration**: `/etc/opkg/opkg.conf`
-
-```text
-src/gz calculinux http://feeds.example.com/release
-dest root /
-lists_dir ext /var/lib/opkg/lists
-```
-
-**Key Paths** (v0.5.1):
-
-- `/var/lib/opkg/status` - Current installed packages (writable)
-- `/var/lib/opkg/status.image` - Base image packages (read-only, required for all images)
-- `/var/lib/opkg/info/` - Package metadata files (may contain `.wh.*` whiteouts after removal)
-- `/var/lib/opkg/lists/` - Package feed metadata
-- `/var/cache/calculinux-update/prefetch/` - Prefetched .ipk files
-- `/var/lib/calculinux-update/` - Update state directory (new in v0.5.0)
-  - `update-state.pending-reinstalls` - Packages to reinstall
-  - `update-state.pending-upgrades` - Packages to upgrade
-  - `update-state.pending-duplicates` - Physical duplicates to remove post-reboot (new in v0.5.1)
-  - `status-pruned` - Marker indicating hook completed
-  - `update-state.pre-update-writable` - Pre-update writable status backup (for rollback)
-  - `update-state.boot-id` - Boot ID for rollback detection
-
-## Error Handling
-
-### Prefetch Failures
-
-**Scenario**: opkg not configured, no network, missing feeds
-
-**Handling**:
-
-```python
-def prefetch_for_bundle(...) -> bool:
-    try:
-        # Attempt download
-        return downloader.download_packages(packages)
-    except Exception as e:
-        logger.warning(f"Prefetch failed: {e}")
-        logger.warning("Continuing without prefetch - network required after reboot")
-        return False
-    # Install proceeds regardless
-```
-
-**User Impact**: Post-reboot reconciliation requires network if prefetch fails.
-
-### Hook Failures
-
-**Scenario**: Can't mount slot, status parsing fails, write failures
-
-**Handling**:
-
-```python
-def run_slot_hook(...) -> bool:
-    try:
-        # Mount, reconcile, prune, queue
-        return True
-    except Exception as e:
-        logger.error(f"Hook failed: {e}")
-        logger.error("Reconciliation may be incomplete")
-        return False
-    # RAUC install continues (slot is valid even if hook fails)
-```
-
-**User Impact**: May have duplicate packages or conflicts after reboot. Manual intervention required (`opkg remove <pkg>`).
-
-### Post-Reboot Failures
-
-**Scenario**: Network unavailable, missing packages, opkg failures
-
-**Handling** (v0.5.0):
-
-```python
-def postreboot_entrypoint() -> int:
-    # Check for rollback first
-    if _handle_rollback():
-        return 0
-
-    # If no pending operations, we're done
-    if not has_pending:
-        LOG.info("no pending operations")
-        return 0
-
-    try:
-        # Update feeds, reinstall, upgrade
-        _cleanup_update_state()  # Only on success
-        return 0
-    except Exception as e:
-        logger.error(f"Post-reboot failed: {e}")
-        # Leave pending files for retry
-        return 1
-```
-
-**User Impact**: Service fails, pending files remain. User can:
-
-1. Fix network/feeds and `systemctl restart cup-postreboot.service`
-2. Manually reconcile with `opkg`
-3. Roll back to previous slot
-
-## Performance Considerations
-
-### Prefetch Optimization
-
-- **Parallel downloads**: Consider `asyncio` or threads for multiple packages
-- **Delta updates**: RAUC supports delta bundles (not currently implemented)
-- **Cache cleanup**: Old prefetched packages can accumulate
-
-### No More Slot Mounting (v0.5.0)
-
-- **Eliminated**: Hook no longer mounts slots, improving reliability and speed
-- **Bundle extras**: Status file comes from bundle extras, no filesystem access needed
-- **Faster**: Removed mount/unmount overhead
-- **More reliable**: Fewer points of failure
-
-### Status File Size
-
-- **Typical size**: A few hundred KB (hundreds of packages)
-- **Parse time**: <100ms even for large status files
-- **Memory usage**: Status entries held in memory during reconciliation
-
-## Future Enhancements
-
-### Planned Features
-
-1. **Delta bundles** - Smaller downloads for incremental updates
-2. **Rollback detection** - Detect and skip reconciliation if rolling back to known slot
-3. **Cache cleanup** - Automatic cleanup of old prefetched packages
-4. **Metrics** - Report reconciliation statistics (packages pruned, reinstalled, upgraded)
-5. **Dry-run reconciliation** - Preview reconciliation plan before install
-
-### Architecture Improvements
-
-1. **Async downloads** - Speed up prefetch with concurrent downloads
-2. **Dependency resolution** - Smarter reinstall logic based on actual dependencies
-3. **Version pinning** - Option to prevent automatic upgrades of specific packages
-4. **Custom hooks** - Allow site-specific pre/post reconciliation scripts
-
-## Debugging
-
-### Enable Debug Logging
-
-Set `LOGLEVEL` environment variable:
-
-```shell
-LOGLEVEL=DEBUG cup install
-
-# Hook (requires bundle extras)
-export RAUC_BUNDLE_STATUS_IMAGE=/path/to/bundle/extras/opkg/status.image
-export RAUC_SLOT_CLASS=rootfs
-LOGLEVEL=DEBUG cup-hook slot-post-install rootfs.1
-
-# Post-reboot
-LOGLEVEL=DEBUG cup-postreboot
-```
-
-### Inspect Status Files (v0.5.0)
-
-```shell
-# Current writable status
-cat /var/lib/opkg/status
-
-# Base image status
-cat /var/lib/opkg/status.image
-
-# Pending operations (new location)
-cat /var/lib/calculinux-update/update-state.pending-reinstalls
-cat /var/lib/calculinux-update/update-state.pending-upgrades
-
-# Hook completion marker
-cat /var/lib/calculinux-update/status-pruned
-
-# Prefetched packages
-ls -lh /var/cache/calculinux-update/prefetch/
-```
-
-### Manual Reconciliation
-
-```shell
-# Simulate hook (requires bundle extras setup)
-export RAUC_BUNDLE_STATUS_IMAGE=/path/to/status.image
-export RAUC_SLOT_CLASS=rootfs
-sudo cup-hook slot-post-install rootfs.1
-
-# Simulate post-reboot
-sudo cup-postreboot
-
-# Or via systemd
-sudo systemctl restart cup-postreboot.service
-
-# Manually prune duplicates
-sudo opkg remove <package>
-
-# Manually upgrade all
-sudo opkg upgrade
-```
-
-### Test Reconciliation Plan (v0.5.0)
-
-```python
-from pathlib import Path
-from calculinux_update.opkg.status import load_package_names
-from calculinux_update.opkg.reconcile import compute_reconcile_plan
-
-# Load status files
-image_status = Path("/path/to/new/status.image")
-writable_status = Path("/var/lib/opkg/status")
-current_image_status = Path("/var/lib/opkg/status.image")
-
-# Compute plan
-plan = compute_reconcile_plan(
-    image_status=image_status,
-    writable_status=writable_status,
-    current_status=current_image_status,
-)
-
-print(f"Duplicates to remove: {plan.duplicates}")
-print(f"Packages to reinstall: {plan.reinstall}")
-print(f"Packages to upgrade: {plan.upgrade}")
-```
-
-## References
-
-- [RAUC Documentation](https://rauc.readthedocs.io/)
-- [OPKG Package Manager](https://openwrt.org/docs/guide-user/additional-software/opkg)
-- [Yocto Project](https://www.yoctoproject.org/)
-- [Systemd Service Units](https://www.freedesktop.org/software/systemd/man/systemd.service.html)
-
----
-
-*For user-facing documentation, see [User Guide: System Updates](../user-guide/updates.md)*
+`cup-hook` and `cup-postreboot` log at INFO to stderr with a `cup-hook:`
+prefix. The logging level is set in code, not from the environment — the
+`LOGLEVEL` mentioned in the old man page does nothing. Add `LOG.debug` calls
+and rebuild the recipe when you need more detail.
+
+## Related topics
+
+- [Updating the System](../user-guide/updates.md) — the user-facing flow
+- [Package Management](../user-guide/package-management.md) — `opkg` on the device
+- [Building Calculinux](building.md) — image and bundle recipes
