@@ -7,11 +7,18 @@ Connect a USB WiFi adapter and join a wireless network with `uwific`, the termin
 
     For supported chipsets and tested adapters, see [Networking & WiFi](../hardware/compatibility/networking-wifi.md).
 
-Calculinux uses **iwd** as the wireless daemon and **systemd-networkd** for IP configuration. `uwific` talks to iwd over D-Bus. Known networks reconnect on later boots without running `uwific` again.
+Calculinux uses **iwd** as the wireless daemon, and iwd also configures the
+IP address for wireless interfaces (`EnableNetworkConfiguration=true` in
+`/etc/iwd/main.conf`). `systemd-networkd` is told to leave `wl*` links alone
+(`Unmanaged=yes` in `/lib/systemd/network/wlan.network`), so networkd
+`.network` files do not affect WiFi - edit iwd's configuration instead.
+
+`uwific` talks to iwd over D-Bus. Known networks reconnect on later boots
+without running `uwific` again.
 
 ## Connecting with uwific
 
-On the device console (default `root` login):
+On the device console (log in as `root`, password `root`):
 
 ```shell
 uwific

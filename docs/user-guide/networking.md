@@ -3,7 +3,10 @@
 This section covers network connectivity options for your PicoCalc.
 
 !!! info "PicoCalc Network Configuration"
-    The PicoCalc uses **systemd-networkd** for network configuration and **iwd** for WiFi management. Join a wireless network with `uwific`. `iwctl` is also available for command-line use.
+    Wired and USB networking is configured by **systemd-networkd**. WiFi is
+    managed by **iwd**, which also assigns the wireless interface's IP
+    address itself (networkd leaves `wl*` unmanaged). Join a wireless network
+    with `uwific`; `iwctl` is also available for command-line use.
 
 ## Available Connectivity
 
@@ -45,10 +48,7 @@ Access your PicoCalc remotely via SSH:
 ```shell
 ssh pico@<ip-address>
 # Default password: calc
-
 ```
-
-``shell
 
 For USB networking:
 
@@ -67,10 +67,7 @@ scp myfile.txt pico@<ip-address>:/home/pico/
 
 # Copy from PicoCalc
 scp pico@<ip-address>:/path/to/file ./
-
 ```
-
-``shell
 
 ### Internet Access
 
