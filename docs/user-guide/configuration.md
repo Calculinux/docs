@@ -1,15 +1,15 @@
 # System Configuration
 
-`calculinux-config` (`ccfg`) is a small-screen ncurses setup tool for the
-settings stored in `/etc` and `/etc/default`. It fits the PicoCalc display
-(about 40×20 with the unifont, 53×26 with the default cruft font); run it on
-the LCD console or over SSH.
+`pico-config` is a small-screen ncurses setup tool for the settings stored in
+`/etc` and `/etc/default`. It fits the PicoCalc display (about 40×20 with the
+unifont, 53×26 with the default cruft font); run it on the LCD console or over
+SSH.
 
 ```shell
-sudo calculinux-config
-# or
-sudo ccfg
+sudo pico-config
 ```
+
+`calculinux-config` and `ccfg` are kept as aliases, so older notes still work.
 
 ## Menus
 
@@ -21,7 +21,8 @@ sudo ccfg
 | Console | Font (`default`, `miniwi`, `unifont`) and backend (`cruft`, `kernel`) |
 | System | Hostname, passwords, **time zone**, known services |
 | WiFi | Launches [`uwific`](wifi.md) |
-| Updates | Launches [`cup`](updates.md) |
+| Feeds | Switches both the package and the update feed (see [Feeds](#feeds)) |
+| Updates | [`cup`](updates.md) install / reconcile / status |
 
 ## Time zone
 
@@ -75,13 +76,48 @@ rtc-ds1307 2-0068: setting system clock to 2026-12-13T23:15:08 UTC
 `timedatectl` reports the hardware clock as `RTC time` and keeps it in UTC
 (`RTC in local TZ: no`), so changing the time zone does not touch it.
 
-Note that the image masks `hwclock.service`, so the system time is **not**
-written back to the RTC. A running system with NTP stays accurate, but the
-RTC itself drifts; after a long powered-off period expect the boot clock to
-be off until NTP corrects it.
+The system clock is written back to the RTC by `hwclock-save`: ten minutes
+after boot, then once a day, and again at shutdown. Without the `ds3231-rtc`
+overlay there is no `/dev/rtc0` and the unit does nothing.
+
+The write uses UTC (`--utc`) to match `RTC in local TZ: no`, and it keeps no
+drift-correction file: `/etc/adjtime` would be a pointless write into the
+overlay on a read-only root filesystem, and the network supplies the accuracy
+anyway. Check it with `systemctl status hwclock-save.timer` and
+`journalctl -u hwclock-save`.
 
 To enable the overlay, add it to `/etc/device-tree-overlays.conf` (or use
-**Hardware → Overlays** in `calculinux-config`) and reboot.
+**Hardware → Overlays** in `pico-config`) and reboot.
+
+## Feeds
+
+A Calculinux device reads from two feeds: `opkg` installs packages from
+`/etc/opkg/base-feeds.conf`, and `cup` installs update bundles from the
+channels listed in `/etc/calculinux-update/calculinux-update.toml`. They have
+to agree — a release bundle on top of continuous packages is not a supported
+combination — so **Feeds** sets both together:
+
+| Channel | Packages (`opkg`) | Update bundles (`cup`) |
+|---------|-------------------|------------------------|
+| **Release** | `ipk/walnascar/release` | `update/walnascar/release` |
+| **Continuous** | `ipk/walnascar/continuous` | `update/walnascar/continuous` |
+| **Testing** | `ipk/walnascar/testing` | `update/walnascar/pr` |
+
+The menu marks which channel is in use and offers to run `opkg update` after
+switching. The Testing channel carries unfinished pull-request builds; use it
+only to try one, and switch back afterwards.
+
+To do the same by hand:
+
+```shell
+# opkg: change the subfolder in every source line
+sudo sed -i 's#/ipk/walnascar/continuous/#/ipk/walnascar/release/#g' \
+    /etc/opkg/base-feeds.conf
+
+# cup: one enable = true, the others false, in
+# /etc/calculinux-update/calculinux-update.toml
+sudo opkg update
+```
 
 ## Other settings
 

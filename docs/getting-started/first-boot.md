@@ -63,7 +63,7 @@ passwd
 Set the time zone with the setup TUI:
 
 ```shell
-sudo calculinux-config   # System → Timezone → region → zone
+sudo pico-config   # System → Timezone → region → zone
 ```
 
 or from the shell:
@@ -75,7 +75,7 @@ timedatectl               # verify Time zone, NTP service and synchronisation
 ```
 
 See [System Configuration](../user-guide/configuration.md) for the
-`calculinux-config` menus and the clock/RTC details.
+`pico-config` menus and the clock/RTC details.
 
 !!! info "Automatic Time Sync"
     The image uses `systemd-timesyncd`. With a network connection (USB
