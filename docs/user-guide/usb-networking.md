@@ -604,7 +604,22 @@ Best practices:
 
 ## USB Serial Console
 
-The USB gadget also exposes a **USB serial console** using the ACM (Abstract Control Model) function. This provides an additional login prompt over USB, accessible at **1500000 baud**.
+The USB gadget can expose a **USB serial console** using the ACM (Abstract
+Control Model) function: an additional login prompt over USB at **1500000
+baud**.
+
+!!! warning "Off by default"
+    The serial console is disabled in the image
+    (`ENABLE_SERIAL_CONSOLE=0` in `/etc/default/usb-gadget-network`), so the
+    host does not create `/dev/ttyACM0` on a stock system. Enable it first:
+
+    ```shell
+    sudo sed -i 's/^ENABLE_SERIAL_CONSOLE=.*/ENABLE_SERIAL_CONSOLE=1/' /etc/default/usb-gadget-network
+    sudo systemctl restart usb-gadget-network
+    ```
+
+    Reconnect the USB cable to your computer afterwards; the ACM function is
+    only created when the gadget is assembled.
 
 ### Accessing the Console
 
@@ -728,12 +743,16 @@ usb-modeswitch --status
 
 Output shows current configuration:
 
-```shell
+```text
 USB_MODE=gadget
 USB_PROTOCOL=rndis
 ENABLE_SERIAL_CONSOLE=0
 ENABLE_NETWORK=1
+ENABLE_ADB=0
 ```
+
+`ENABLE_ADB` is a leftover field: the ADB function has been removed from the
+gadget, and the service ignores it.
 
 ### Persistent Configuration
 

@@ -35,10 +35,13 @@ cat /etc/opkg/base-feeds.conf
 Example output for a continuous build:
 
 ```text
-src/gz all https://opkg.calculinux.org/ipk/walnascar/continuous/all
-src/gz cortexa7t2hf-neon-vfpv4 https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4
-src/gz luckfox_lyra https://opkg.calculinux.org/ipk/walnascar/continuous/luckfox_lyra
+src/gz uri-all-0 https://opkg.calculinux.org/ipk/walnascar/continuous/all
+src/gz uri-cortexa7t2hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4
+src/gz uri-luckfox_lyra-0 https://opkg.calculinux.org/ipk/walnascar/continuous/luckfox_lyra
 ```
+
+The feed names (`uri-<arch>-<n>`) come from the package manager that builds
+the image; the names carry no meaning for you, and only the URLs matter.
 
 The feed configuration is set during the image build process and matches the image type:
 
@@ -78,11 +81,17 @@ Remove a package:
 opkg remove <package-name>
 ```
 
-Remove a package and its configuration files:
+Configuration files you have edited are kept: `opkg` prints "Not deleting
+modified conffile" and leaves them in place, so a reinstall picks up your
+changes again. Unmodified configuration files are deleted with the package.
+`opkg` has no purge option.
 
-```shell
-opkg remove --force-removal-of-dependent-packages <package-name>
-```
+!!! warning "`--force-removal-of-dependent-packages` is not a purge"
+    That flag means "remove the package **and every package that depends on
+    it**". It cascades, so it can take out far more than you asked for (for
+    example, removing a library this way also removes every application that
+    links it). Use plain `opkg remove <package-name>` unless that cascade is
+    exactly what you want.
 
 ### Searching for Packages
 
