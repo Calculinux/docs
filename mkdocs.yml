@@ -102,6 +102,7 @@ nav:
   
   - User Guide:
     - Basic Usage: user-guide/basic-usage.md
+    - System Configuration: user-guide/configuration.md
     - Networking: user-guide/networking.md
     - WiFi: user-guide/wifi.md
     - USB Networking: user-guide/usb-networking.md

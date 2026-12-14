@@ -396,3 +396,15 @@ picotool
 masscan
 spitools
 spidev-test
+
+# Timezone/configuration tooling
+calculinux-config
+ccfg
+timedatectl
+systemd-timesyncd
+tzdata
+zoneinfo
+ncurses
+unifont
+hostname
+Hostname

@@ -58,20 +58,32 @@ passwd
 # Enter new password twice
 ```
 
-### 2. Set System Time
+### 2. Set the Time Zone and Clock
 
-The system clock can be set manually or will sync automatically via NTP when network is available:
+Set the time zone with the setup TUI:
 
 ```shell
-# Set manually if no network connection
-date -s "2025-10-06 14:30:00"
-
-# Verify current time
-date
+sudo calculinux-config   # System → Timezone → region → zone
 ```
 
+or from the shell:
+
+```shell
+sudo timedatectl set-timezone America/New_York
+timedatectl list-timezones
+timedatectl               # verify Time zone, NTP service and synchronisation
+```
+
+See [System Configuration](../user-guide/configuration.md) for the
+`calculinux-config` menus and the clock/RTC details.
+
 !!! info "Automatic Time Sync"
-    If you have an active network connection (USB networking or WiFi), `ntpd` runs automatically in the background and will sync the system time. No manual intervention is needed.
+    The image uses `systemd-timesyncd`. With a network connection (USB
+    networking or WiFi), the clock syncs automatically and `timedatectl`
+    reports `NTP service: active` and `System clock synchronized: yes`. Without
+    a network, the kernel reads the onboard DS3231 RTC at boot when the
+    `ds3231-rtc` overlay is enabled; otherwise set the clock with
+    `date -s "YYYY-MM-DD HH:MM:SS"`.
 
 ### 3. Check System Status
 
