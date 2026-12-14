@@ -11,6 +11,12 @@ The installation process involves:
 3. Installing the Luckfox Lyra in your PicoCalc (if not already done)
 4. Booting the system
 
+!!! tip "Try Calculinux before you flash"
+
+    You can boot a published Calculinux image in QEMU without a PicoCalc or
+    an SD card. See [Running Calculinux in the Emulator](../developer/emulator.md)
+    to try the system and its packages first.
+
 ## Prerequisites
 
 Before starting, ensure you have:

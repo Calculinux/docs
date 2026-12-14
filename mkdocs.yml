@@ -116,6 +116,7 @@ nav:
     - Development Overview: developer/overview.md
     - Setting Up Yocto: developer/yocto-setup.md
     - Building Calculinux: developer/building.md
+    - Running in the Emulator: developer/emulator.md
     - Using the Yocto SDK: developer/sdk.md
     - Calculinux Update System: developer/calculinux-update.md
     - Maintaining Feed Packages: developer/package-maintenance.md
