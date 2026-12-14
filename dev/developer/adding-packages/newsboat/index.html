@@ -15,6 +15,10 @@
         <link rel="canonical" href="https://calculinux.org/dev/developer/adding-packages/newsboat/">
       
       
+        <link rel="prev" href="../rust-example/">
+      
+      
+        <link rel="next" href="../../contributing/">
       
       
         
@@ -25,7 +29,7 @@
     
     
       
-        <title>Packaging Newsboat (Rust CLI) - Calculinux</title>
+        <title>Packaging a Mixed C++/Rust Program - Calculinux</title>
       
     
     
@@ -78,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#packaging-newsboat-rust-cli" class="md-skip">
+        <a href="#packaging-a-mixed-crust-program-newsboat" class="md-skip">
           Skip to content
         </a>
       
@@ -117,7 +121,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Packaging Newsboat (Rust CLI)
+              Packaging a Mixed C++/Rust Program
             
           </span>
         </div>
@@ -301,10 +305,12 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
+      <li class="md-tabs__item md-tabs__item--active">
         <a href="../../overview/" class="md-tabs__link">
           
   
@@ -1495,28 +1501,31 @@
       
   
   
+    
   
   
+  
     
     
     
     
+      
+        
+        
       
       
         
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -1534,7 +1543,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
@@ -1736,6 +1745,187 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rust-example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Rust Utility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Mixed C++/Rust Program
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Mixed C++/Rust Program
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-upstream-requires" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What upstream requires
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recipe-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recipe shape
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Recipe shape">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#licensing-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Licensing workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tips
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -2149,10 +2339,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#reference-example" class="md-nav__link">
+  <a href="#what-upstream-requires" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reference example
+        What upstream requires
       
     </span>
   </a>
@@ -2160,22 +2350,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-recipe-fields" class="md-nav__link">
+  <a href="#recipe-shape" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key recipe fields
+        Recipe shape
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Key recipe fields">
+    <nav class="md-nav" aria-label="Recipe shape">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#add-license-checksum-later" class="md-nav__link">
+  <a href="#licensing-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Add license checksum later
+        Licensing workflow
       
     </span>
   </a>
@@ -2184,17 +2374,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#rust-specific-lines" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Rust-specific lines
-      
-    </span>
-  </a>
   
 </li>
       
@@ -2227,6 +2406,46 @@
   
 
 
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../overview/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Developer Guide
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
               
               <article class="md-content__inner md-typeset">
                 
@@ -2242,47 +2461,98 @@
   
 
 
-<h1 id="packaging-newsboat-rust-cli">Packaging Newsboat (Rust CLI)<a class="headerlink" href="#packaging-newsboat-rust-cli" title="Permanent link">&para;</a></h1>
-<p>This guide covers packaging the existing Rust-based CLI application
-<strong>Newsboat</strong> using Yocto, following patterns that work well in practice.</p>
-<h2 id="reference-example">Reference example<a class="headerlink" href="#reference-example" title="Permanent link">&para;</a></h2>
-<p>Check <strong>glkcli</strong> in your layers for a working Rust recipe:</p>
+<h1 id="packaging-a-mixed-crust-program-newsboat">Packaging a mixed C++/Rust program: Newsboat<a class="headerlink" href="#packaging-a-mixed-crust-program-newsboat" title="Permanent link">&para;</a></h1>
+<p><a href="https://newsboat.org/">Newsboat</a> is a terminal RSS/Atom reader. It is a
+useful second example because it is <strong>not</strong> a pure Rust program: the
+front-end is C++17 and the core is Rust, built by GNU Make. A recipe that
+inherits <code>cargo</code> alone will not produce the <code>newsboat</code> binary.</p>
+<p>For a plain Rust utility, work through
+<a href="../rust-example/">Example: Packaging a simple Rust Utility</a> first. This page
+covers what changes when the upstream build system is the real driver.</p>
+<h2 id="what-upstream-requires">What upstream requires<a class="headerlink" href="#what-upstream-requires" title="Permanent link">&para;</a></h2>
+<p>From the upstream <code>README.md</code> (checked against <code>master</code>, 2026-12):</p>
 <ul>
-<li><code>meta-calculinux-apps/recipes-games/glkcli/glkcli_git.bb</code></li>
+<li>GNU Make 4.0 or newer, and a C++17 compiler</li>
+<li>Stable Rust and Cargo (upstream asks for 1.97 or newer)</li>
+<li><strong>STFL 0.21 or newer</strong> - upstream points at the project's own fork,
+  because the original STFL is unmaintained</li>
+<li>SQLite3, libcurl (with the SSL headers for the libcurl flavour), libxml2,
+  json-c, GNU gettext, pkg-config</li>
+<li>Asciidoctor, at build time</li>
+<li>License: MIT, in the <code>LICENSE</code> file</li>
 </ul>
-<h2 id="key-recipe-fields">Key recipe fields<a class="headerlink" href="#key-recipe-fields" title="Permanent link">&para;</a></h2>
-<p>Use these fields; omit the license checksum initially:</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
 <ul>
-<li><strong>SECTION</strong>: Category such as <code>"console/network"</code>, <code>"games"</code>, and so on.</li>
-<li><strong>SRC_URI</strong>: <code>"git://github.com/owner/repo;protocol=https;branch=master"</code></li>
-<li><strong>SRCREV</strong>: Git commit hash, or <code>${AUTOREV}</code> for latest</li>
-<li><strong>S</strong>: <code>${WORKDIR}/git</code> (where the source gets checked out)</li>
+<li><strong>STFL has no recipe in the pinned layers</strong> here, and its upstream is
+  dead. You have to package the fork (or find a maintained recipe)
+  before <code>newsboat</code> can build.</li>
+<li>The tree pins <code>PREFERRED_VERSION_rust = "1.92%"</code> in <code>kas-base.yaml</code>,
+  while upstream <code>master</code> asks for 1.97 or newer. Pin an older
+  Newsboat release, or raise the Rust version on purpose.</li>
 </ul>
-<h3 id="add-license-checksum-later">Add license checksum later<a class="headerlink" href="#add-license-checksum-later" title="Permanent link">&para;</a></h3>
-<p>BitBake will fail the first build and print the exact
-<code>LIC_FILES_CHKSUM</code> to use. Include the license filename up front, then
-copy the suggested checksum into your recipe:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">LICENSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span><span class="w">  </span><span class="s">#</span><span class="w"> </span><span class="s">or</span><span class="w"> </span><span class="s">the</span><span class="w"> </span><span class="s">license</span><span class="w"> </span><span class="s">used</span><span class="w"> </span><span class="s">by</span><span class="w"> </span><span class="s">the</span><span class="w"> </span><span class="s">project</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">LIC_FILES_CHKSUM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file://LICENSE;md5=&lt;value from bitbake error&gt;"</span>
+</div>
+<h2 id="recipe-shape">Recipe shape<a class="headerlink" href="#recipe-shape" title="Permanent link">&para;</a></h2>
+<p>The important differences from a plain <code>cargo</code> recipe:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">SUMMARY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Terminal RSS/Atom feed reader"</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">HOMEPAGE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://newsboat.org/"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">LICENSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">LIC_FILES_CHKSUM</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"file://LICENSE;md5=&lt;fill-after-bitbake&gt;"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nv">SRC_URI</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"git://github.com/newsboat/newsboat.git;protocol=https;branch=master"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nv">SRCREV</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;pinned commit&gt;"</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nv">S</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">WORKDIR</span><span class="si">}</span><span class="s2">/git"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># pkg-config finds the C/C++ dependencies. The Makefile, not the cargo</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># class, drives cargo, so inherit rust (rust-native) rather than cargo.</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="kn">inherit</span><span class="w"> </span><span class="s">pkgconfig</span><span class="w"> </span><span class="s">rust</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nv">DEPENDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"stfl sqlite3 curl libxml2 json-c gettext-native asciidoctor-native </span><span class="se">\</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="s2">           cargo-native"</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># The Makefile keys its output path off this variable; without it cargo</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># builds for the build host.</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="kt">export </span><span class="nv">CARGO_BUILD_TARGET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">RUST_HOST_SYS</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nf">do_compile</span>() <span class="p">{</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span>oe_runmake
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="p">}</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="nf">do_install</span>() <span class="p">{</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">    </span>oe_runmake<span class="w"> </span>install<span class="w"> </span><span class="nv">prefix</span><span class="o">=</span><span class="si">${</span><span class="nv">prefix</span><span class="si">}</span><span class="w"> </span><span class="nv">DESTDIR</span><span class="o">=</span><span class="si">${</span><span class="nv">D</span><span class="si">}</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="rust-specific-lines">Rust-specific lines<a class="headerlink" href="#rust-specific-lines" title="Permanent link">&para;</a></h2>
-<p>Include these in the recipe:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">inherit</span><span class="w"> </span><span class="s">cargo</span><span class="w"> </span><span class="s">cargo-update-recipe-crates</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">require</span><span class="w"> </span><span class="si">${</span><span class="nv">BPN</span><span class="si">}</span><span class="s">-crates.inc</span>
-</code></pre></div>
-<p>Then generate crate dependencies from Cargo.lock:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bitbake<span class="w"> </span>-c<span class="w"> </span>update_crates<span class="w"> </span>newsboat
-</code></pre></div>
-<p>This auto-generates <code>newsboat-crates.inc</code> listing all Rust dependencies.</p>
+<p>Notes:</p>
+<ul>
+<li>Cross-compiling needs <code>CARGO_BUILD_TARGET</code> set (the upstream README calls
+  this out; the Makefile switches its output path on that variable),
+  otherwise cargo builds for the host architecture. <code>cargo.bbclass</code> passes
+  <code>--target ${RUST_HOST_SYS}</code> on the command line, which a Make-driven build
+  cannot use, so export <code>CARGO_BUILD_TARGET</code> in the recipe instead.</li>
+<li>The Makefile takes lowercase <code>prefix=</code> and honours <code>DESTDIR</code>, so
+  <code>oe_runmake install prefix=${prefix} DESTDIR=${D}</code> works. The <code>install</code>
+  target also installs docs and completions, which is why <code>asciidoctor-native</code>
+  is in <code>DEPENDS</code>.</li>
+<li>Because Make drives the build, the <code>cargo-update-recipe-crates</code> /
+  <code>require ${BPN}-crates.inc</code> workflow described in the Rust example does
+  not apply directly: the crates are compiled through the Makefile.</li>
+<li><code>STFL</code>, <code>json-c</code> and the rest need to exist as recipes. Check with
+  <code>bitbake -s | grep -w stfl</code> before you start.</li>
+</ul>
+<h3 id="licensing-workflow">Licensing workflow<a class="headerlink" href="#licensing-workflow" title="Permanent link">&para;</a></h3>
 <h2 id="tips">Tips<a class="headerlink" href="#tips" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Keep <code>SRCREV</code> pinned to a commit for reproducibility; use <code>${AUTOREV}</code>
   only during development.</li>
-<li>Ensure <code>Cargo.lock</code> is present to avoid network fetches during builds.</li>
-<li>Test the package standalone before adding it to images:</li>
+<li>Build the package alone first (<code>bitbake newsboat</code>), then add it to the
+  image (<code>calculinux-image.bb</code>) or to the feed
+  (<code>packagegroup-meta-calculinux-apps.bb</code>) as described in the Rust
+  example. <code>calculinux-bundle.bb</code> is the RAUC wrapper and installs
+  nothing.</li>
+<li>Terminal applications like this one are good candidates for the feed:
+  users install them with <code>opkg install newsboat</code> instead of carrying them
+  in every image.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bitbake<span class="w"> </span>newsboat
-</code></pre></div>
 
 
 
@@ -2305,7 +2575,7 @@ copy the suggested checksum into your recipe:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 9, 2026 20:27:37 UTC">February 9, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:51:34 UTC">December 14, 2026</span>
   </span>
 
     

@@ -2203,6 +2203,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../developer/adding-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/adding-packages/rust-example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Rust Utility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/adding-packages/newsboat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Mixed C++/Rust Program
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developer/contributing/" class="md-nav__link">
         
   
@@ -3101,10 +3185,12 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cat<span class="w"> </span>/etc/opkg/base-feeds.conf
 </code></pre></div>
 <p>Example output for a continuous build:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>src/gz all https://opkg.calculinux.org/ipk/walnascar/continuous/all
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>src/gz cortexa7t2hf-neon-vfpv4 https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>src/gz luckfox_lyra https://opkg.calculinux.org/ipk/walnascar/continuous/luckfox_lyra
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>src/gz uri-all-0 https://opkg.calculinux.org/ipk/walnascar/continuous/all
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>src/gz uri-cortexa7t2hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>src/gz uri-luckfox_lyra-0 https://opkg.calculinux.org/ipk/walnascar/continuous/luckfox_lyra
 </code></pre></div>
+<p>The feed names (<code>uri-&lt;arch&gt;-&lt;n&gt;</code>) come from the package manager that builds
+the image; the names carry no meaning for you, and only the URLs matter.</p>
 <p>The feed configuration is set during the image build process and matches the image type:</p>
 <ul>
 <li>Images from <code>main</code> branch → <code>walnascar/continuous</code> feed</li>
@@ -3127,62 +3213,71 @@
 <p>Remove a package:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>opkg<span class="w"> </span>remove<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
-<p>Remove a package and its configuration files:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>opkg<span class="w"> </span>remove<span class="w"> </span>--force-removal-of-dependent-packages<span class="w"> </span>&lt;package-name&gt;
-</code></pre></div>
+<p>Configuration files you have edited are kept: <code>opkg</code> prints "Not deleting
+modified conffile" and leaves them in place, so a reinstall picks up your
+changes again. Unmodified configuration files are deleted with the package.
+<code>opkg</code> has no purge option.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>--force-removal-of-dependent-packages</code> is not a purge</p>
+<p>That flag means "remove the package <strong>and every package that depends on
+it</strong>". It cascades, so it can take out far more than you asked for (for
+example, removing a library this way also removes every application that
+links it). Use plain <code>opkg remove &lt;package-name&gt;</code> unless that cascade is
+exactly what you want.</p>
+</div>
 <h3 id="searching-for-packages">Searching for Packages<a class="headerlink" href="#searching-for-packages" title="Permanent link">&para;</a></h3>
 <p>Search for available packages:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>opkg<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;search-term&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>opkg<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;search-term&gt;
 </code></pre></div>
 <p>Example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>opkg<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>python
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>opkg<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>python
 </code></pre></div>
 <p>Search for installed packages:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>opkg<span class="w"> </span>list-installed<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;search-term&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>opkg<span class="w"> </span>list-installed<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;search-term&gt;
 </code></pre></div>
 <h3 id="viewing-package-information">Viewing Package Information<a class="headerlink" href="#viewing-package-information" title="Permanent link">&para;</a></h3>
 <p>Get information about a package:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>opkg<span class="w"> </span>info<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>opkg<span class="w"> </span>info<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <p>List files in an installed package:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>opkg<span class="w"> </span>files<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>opkg<span class="w"> </span>files<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <h3 id="updating-packages">Updating Packages<a class="headerlink" href="#updating-packages" title="Permanent link">&para;</a></h3>
 <p>Update all installed packages:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>opkg<span class="w"> </span>upgrade
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>opkg<span class="w"> </span>update
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>opkg<span class="w"> </span>upgrade
 </code></pre></div>
 <p>Update a specific package:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>opkg<span class="w"> </span>upgrade<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>opkg<span class="w"> </span>update
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>opkg<span class="w"> </span>upgrade<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <h2 id="advanced-usage">Advanced Usage<a class="headerlink" href="#advanced-usage" title="Permanent link">&para;</a></h2>
 <h3 id="installing-from-a-file">Installing from a File<a class="headerlink" href="#installing-from-a-file" title="Permanent link">&para;</a></h3>
 <p>Install a <code>.ipk</code> package file directly:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>opkg<span class="w"> </span>install<span class="w"> </span>/path/to/package.ipk
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>opkg<span class="w"> </span>install<span class="w"> </span>/path/to/package.ipk
 </code></pre></div>
 <h3 id="listing-available-packages">Listing Available Packages<a class="headerlink" href="#listing-available-packages" title="Permanent link">&para;</a></h3>
 <p>List all available packages:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>opkg<span class="w"> </span>list
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>opkg<span class="w"> </span>list
 </code></pre></div>
 <p>List all installed packages:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>opkg<span class="w"> </span>list-installed
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>opkg<span class="w"> </span>list-installed
 </code></pre></div>
 <p>List upgradeable packages:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>opkg<span class="w"> </span>list-upgradable
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>opkg<span class="w"> </span>list-upgradable
 </code></pre></div>
 <h3 id="finding-which-package-provides-a-file">Finding Which Package Provides a File<a class="headerlink" href="#finding-which-package-provides-a-file" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>opkg<span class="w"> </span>search<span class="w"> </span>&lt;filename&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>opkg<span class="w"> </span>search<span class="w"> </span>&lt;filename&gt;
 </code></pre></div>
 <p>Example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>opkg<span class="w"> </span>search<span class="w"> </span>/usr/bin/python3
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>opkg<span class="w"> </span>search<span class="w"> </span>/usr/bin/python3
 </code></pre></div>
 <h3 id="package-dependencies">Package Dependencies<a class="headerlink" href="#package-dependencies" title="Permanent link">&para;</a></h3>
 <p>View package dependencies:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>opkg<span class="w"> </span>depends<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>opkg<span class="w"> </span>depends<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <p>View reverse dependencies (what depends on this package):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>opkg<span class="w"> </span>whatdepends<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>opkg<span class="w"> </span>whatdepends<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <h2 id="feed-configuration">Feed Configuration<a class="headerlink" href="#feed-configuration" title="Permanent link">&para;</a></h2>
 <div class="admonition info">
@@ -3195,19 +3290,19 @@
 <p>Switching feeds may cause package version conflicts and is only recommended for testing or specific use cases. Most users should use the pre-configured feed that came with their image.</p>
 </div>
 <p>To switch from continuous to release feed, edit <code>/etc/opkg/base-feeds.conf</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Backup current configuration</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>cp<span class="w"> </span>/etc/opkg/base-feeds.conf<span class="w"> </span>/etc/opkg/base-feeds.conf.backup
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="c1"># Edit feed URLs</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>vi<span class="w"> </span>/etc/opkg/base-feeds.conf
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Backup current configuration</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>cp<span class="w"> </span>/etc/opkg/base-feeds.conf<span class="w"> </span>/etc/opkg/base-feeds.conf.backup
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Edit feed URLs</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>vi<span class="w"> </span>/etc/opkg/base-feeds.conf
 </code></pre></div>
 <p>Change <code>continuous</code> to <code>release</code> in all URLs (or vice versa):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>src/gz all https://opkg.calculinux.org/ipk/walnascar/release/all
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>src/gz cortexa7t2hf-neon-vfpv4 https://opkg.calculinux.org/ipk/walnascar/release/cortexa7t2hf-neon-vfpv4
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>src/gz luckfox_lyra https://opkg.calculinux.org/ipk/walnascar/release/luckfox_lyra
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>src/gz all https://opkg.calculinux.org/ipk/walnascar/release/all
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>src/gz cortexa7t2hf-neon-vfpv4 https://opkg.calculinux.org/ipk/walnascar/release/cortexa7t2hf-neon-vfpv4
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>src/gz luckfox_lyra https://opkg.calculinux.org/ipk/walnascar/release/luckfox_lyra
 </code></pre></div>
 <p>Then update:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>opkg<span class="w"> </span>update
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>opkg<span class="w"> </span>update
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Persistence</p>
@@ -3215,8 +3310,8 @@
 </div>
 <h3 id="adding-custom-feeds">Adding Custom Feeds<a class="headerlink" href="#adding-custom-feeds" title="Permanent link">&para;</a></h3>
 <p>To add a custom package feed:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"src/gz custom-feed https://example.com/ipk/all"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/opkg/custom-feeds.conf
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>opkg<span class="w"> </span>update
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"src/gz custom-feed https://example.com/ipk/all"</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>/etc/opkg/custom-feeds.conf
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>opkg<span class="w"> </span>update
 </code></pre></div>
 <h3 id="development-vs-stable-codenames">Development vs. Stable Codenames<a class="headerlink" href="#development-vs-stable-codenames" title="Permanent link">&para;</a></h3>
 <p>Different Calculinux versions use different distribution codenames in their feed URLs:</p>
@@ -3237,20 +3332,20 @@
 </div>
 <h2 id="common-tasks">Common Tasks<a class="headerlink" href="#common-tasks" title="Permanent link">&para;</a></h2>
 <h3 id="installing-development-tools">Installing Development Tools<a class="headerlink" href="#installing-development-tools" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>gcc<span class="w"> </span>g++<span class="w"> </span>make<span class="w"> </span>git
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>opkg<span class="w"> </span>update
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>gcc<span class="w"> </span>g++<span class="w"> </span>make<span class="w"> </span>git
 </code></pre></div>
 <h3 id="installing-python-packages">Installing Python Packages<a class="headerlink" href="#installing-python-packages" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>python3<span class="w"> </span>python3-pip
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>opkg<span class="w"> </span>update
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>python3<span class="w"> </span>python3-pip
 </code></pre></div>
 <h3 id="installing-networking-tools">Installing Networking Tools<a class="headerlink" href="#installing-networking-tools" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>curl<span class="w"> </span>wget<span class="w"> </span>netcat<span class="w"> </span>iproute2
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>opkg<span class="w"> </span>update
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>curl<span class="w"> </span>wget<span class="w"> </span>netcat<span class="w"> </span>iproute2
 </code></pre></div>
 <h3 id="cleaning-package-cache">Cleaning Package Cache<a class="headerlink" href="#cleaning-package-cache" title="Permanent link">&para;</a></h3>
 <p>Free up disk space by removing downloaded package files:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>rm<span class="w"> </span>-rf<span class="w"> </span>/var/cache/opkg/*
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>rm<span class="w"> </span>-rf<span class="w"> </span>/var/cache/opkg/*
 </code></pre></div>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="package-installation-fails">Package Installation Fails<a class="headerlink" href="#package-installation-fails" title="Permanent link">&para;</a></h3>
@@ -3258,51 +3353,51 @@
 <ol>
 <li>Update package lists:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>opkg<span class="w"> </span>update
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>opkg<span class="w"> </span>update
 </code></pre></div>
 <ol>
 <li>Check available space:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>df<span class="w"> </span>-h
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>df<span class="w"> </span>-h
 </code></pre></div>
 <ol>
 <li>Check error message for missing dependencies:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-depends<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-depends<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <h3 id="repository-connection-issues">Repository Connection Issues<a class="headerlink" href="#repository-connection-issues" title="Permanent link">&para;</a></h3>
 <p>If you can't connect to the package feeds:</p>
 <ol>
 <li>Check network connectivity:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>ping<span class="w"> </span>opkg.calculinux.org
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>ping<span class="w"> </span>opkg.calculinux.org
 </code></pre></div>
 <ol>
 <li>Verify feed URLs:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>cat<span class="w"> </span>/etc/opkg/base-feeds.conf
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>cat<span class="w"> </span>/etc/opkg/base-feeds.conf
 </code></pre></div>
 <ol>
 <li>Try updating manually:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>opkg<span class="w"> </span>update<span class="w"> </span>--verbosity<span class="o">=</span><span class="m">3</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>opkg<span class="w"> </span>update<span class="w"> </span>--verbosity<span class="o">=</span><span class="m">3</span>
 </code></pre></div>
 <h3 id="version-conflicts">Version Conflicts<a class="headerlink" href="#version-conflicts" title="Permanent link">&para;</a></h3>
 <p>If you encounter version conflicts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Force reinstallation</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span class="w"> </span>&lt;package-name&gt;
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="c1"># Force downgrade</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-downgrade<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># Force reinstallation</span>
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span class="w"> </span>&lt;package-name&gt;
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="c1"># Force downgrade</span>
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-downgrade<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <h3 id="broken-packages">Broken Packages<a class="headerlink" href="#broken-packages" title="Permanent link">&para;</a></h3>
 <p>To fix broken package installations:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># Remove partially installed package</span>
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>opkg<span class="w"> </span>remove<span class="w"> </span>--force-remove<span class="w"> </span>&lt;package-name&gt;
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="c1"># Reinstall</span>
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>opkg<span class="w"> </span>install<span class="w"> </span>&lt;package-name&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># Remove partially installed package</span>
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>opkg<span class="w"> </span>remove<span class="w"> </span>--force-remove<span class="w"> </span>&lt;package-name&gt;
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="c1"># Reinstall</span>
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>opkg<span class="w"> </span>update
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>opkg<span class="w"> </span>install<span class="w"> </span>&lt;package-name&gt;
 </code></pre></div>
 <h2 id="package-feed-structure">Package Feed Structure<a class="headerlink" href="#package-feed-structure" title="Permanent link">&para;</a></h2>
 <p>Calculinux package feeds are organized by architecture:</p>
@@ -3388,7 +3483,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 9, 2026 20:27:37 UTC">February 9, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:51:22 UTC">December 14, 2026</span>
   </span>
 
     

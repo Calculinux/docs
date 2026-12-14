@@ -2287,6 +2287,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../developer/adding-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/adding-packages/rust-example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Rust Utility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/adding-packages/newsboat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Mixed C++/Rust Program
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developer/contributing/" class="md-nav__link">
         
   
@@ -3357,7 +3441,7 @@
 </code></pre></div>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <h3 id="update-channels">Update Channels<a class="headerlink" href="#update-channels" title="Permanent link">&para;</a></h3>
-<p>Edit <code>/etc/calculinux-update.toml</code>:</p>
+<p>Edit <code>/etc/calculinux-update/calculinux-update.toml</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">[[channels]]</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Release"</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/update/walnascar/release"</span>
@@ -3380,7 +3464,11 @@
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>Without prefetch, packages that need reinstalling wait until the device is online and you run <code>cup reconcile</code> (or the retry timer does). The bundle metadata will still be validated to ensure compatibility.</p>
+<p>Without prefetch, packages that need reinstalling wait until the device is
+online and you run <code>cup reconcile</code> - the post-reboot service never touches the
+network itself. No retry timer exists: the login notice reminds you, and
+<code>cup status</code> lists what is still pending. The bundle metadata will still be
+validated to ensure compatibility.</p>
 </div>
 <h2 id="update-process-flow">Update Process Flow<a class="headerlink" href="#update-process-flow" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
@@ -3451,7 +3539,11 @@
 <p>Or select the other slot in your bootloader (if supported).</p>
 <div class="admonition warning">
 <p class="admonition-title">Package State After Rollback</p>
-<p>After rolling back, some manually installed packages may need to be reinstalled, as the reconciliation system currently only runs during forward updates. A list of your installed packages can help:</p>
+<p>Rollbacks are detected: on the next boot <code>cup-postreboot</code> compares the booted
+slot with the recorded pre-update and updated slots, and if you came back to the
+pre-update slot it restores the package status snapshot taken before the update
+(look for <code>rollback detected</code> in <code>journalctl -u cup-postreboot.service</code>). Packages
+you installed by hand after the update are the ones to check. A saved list helps:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Before updating, save your package list</span>
 <a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>opkg<span class="w"> </span>list-installed<span class="w"> </span>&gt;<span class="w"> </span>~/my-packages.txt
 <a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
@@ -3462,8 +3554,10 @@
 </div>
 <h3 id="dry-run">Dry Run<a class="headerlink" href="#dry-run" title="Permanent link">&para;</a></h3>
 <p>Test the update process without actually installing:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>cup<span class="w"> </span>install<span class="w"> </span>--dry-run
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>sudo<span class="w"> </span>cup<span class="w"> </span>install<span class="w"> </span>--dry-run
 </code></pre></div>
+<p><code>cup</code> refuses to run as a non-root user even for a dry run, because the check
+happens before the dry-run branch.</p>
 <p>This downloads and prepares but doesn't invoke RAUC.</p>
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <h3 id="before-updating">Before Updating<a class="headerlink" href="#before-updating" title="Permanent link">&para;</a></h3>
@@ -3485,21 +3579,28 @@
 <h2 id="advanced-usage">Advanced Usage<a class="headerlink" href="#advanced-usage" title="Permanent link">&para;</a></h2>
 <h3 id="testing-pr-builds">Testing PR Builds<a class="headerlink" href="#testing-pr-builds" title="Permanent link">&para;</a></h3>
 <p>Enable the Builds channel and install PR bundles:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Edit /etc/calculinux-update.toml, set Builds enable = true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Edit /etc/calculinux-update/calculinux-update.toml, set Builds enable = true</span>
 <a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>cup<span class="w"> </span>list<span class="w"> </span>--channel<span class="w"> </span><span class="s2">"Builds"</span>
 <a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>sudo<span class="w"> </span>cup<span class="w"> </span>install<span class="w"> </span>--channel<span class="w"> </span><span class="s2">"Builds"</span><span class="w"> </span>--bundle<span class="w"> </span>luckfox-lyra-pr123.raucb
 </code></pre></div>
 <h3 id="automated-updates">Automated Updates<a class="headerlink" href="#automated-updates" title="Permanent link">&para;</a></h3>
 <p>For kiosk or embedded deployments:</p>
+<p><code>cup install</code> always selects interactively unless <code>--bundle</code> names a bundle, and
+<code>--yes</code> only skips the confirmation prompt - <code>cup list</code> prints a human-readable
+panel, so it cannot be piped for a name. Read the newest name from the mirror's
+<code>index.json</code> instead:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="ch">#!/bin/bash</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="c1"># Update to latest release automatically</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="nv">BUNDLE</span><span class="o">=</span><span class="k">$(</span>cup<span class="w"> </span>list<span class="w"> </span>--channel<span class="w"> </span><span class="s2">"Release"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="k">)</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$BUNDLE</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">    </span>sudo<span class="w"> </span>cup<span class="w"> </span>install<span class="w"> </span>--channel<span class="w"> </span><span class="s2">"Release"</span><span class="w"> </span>--bundle<span class="w"> </span><span class="s2">"</span><span class="nv">$BUNDLE</span><span class="s2">"</span><span class="w"> </span>--yes
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="k">fi</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="nv">BASE</span><span class="o">=</span>https://opkg.calculinux.org
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="nv">BUNDLE</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s2">"</span><span class="nv">$BASE</span><span class="s2">/update/walnascar/release/index.json"</span><span class="w"> </span><span class="p">|</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import json,sys</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="s1">a = json.load(sys.stdin)["artifacts"]["rauc"]</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="s1">print(max(a, key=lambda x: x["last_modified"])["name"])'</span><span class="k">)</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>sudo<span class="w"> </span>cup<span class="w"> </span>install<span class="w"> </span>--channel<span class="w"> </span>Release<span class="w"> </span>--bundle<span class="w"> </span><span class="s2">"</span><span class="nv">$BUNDLE</span><span class="s2">"</span><span class="w"> </span>--yes
 </code></pre></div>
+<p><code>python3</code> is in the image (<code>python3-core</code>), so this needs nothing extra.</p>
 <h3 id="custom-mirrors">Custom Mirrors<a class="headerlink" href="#custom-mirrors" title="Permanent link">&para;</a></h3>
-<p>Set <code>mirror_base_url</code> in <code>/etc/calculinux-update.toml</code>:</p>
+<p>Set <code>mirror_base_url</code> in <code>/etc/calculinux-update/calculinux-update.toml</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="n">mirror_base_url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://my-mirror.example.com"</span>
 </code></pre></div>
 <h2 id="related-topics">Related Topics<a class="headerlink" href="#related-topics" title="Permanent link">&para;</a></h2>
@@ -3533,7 +3634,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 13, 2026 22:37:58 UTC">December 13, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:51:47 UTC">December 14, 2026</span>
   </span>
 
     

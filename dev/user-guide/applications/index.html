@@ -1915,6 +1915,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../developer/adding-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/adding-packages/rust-example/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Rust Utility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/adding-packages/newsboat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packaging a Mixed C++/Rust Program
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developer/contributing/" class="md-nav__link">
         
   
@@ -2513,12 +2597,8 @@ blocks of a functional system:</p>
 </thead>
 <tbody>
 <tr>
-<td>acpid</td>
-<td>Handles ACPI events such as power button presses and lid switches.</td>
-</tr>
-<tr>
-<td>alsa-lib</td>
-<td>Core user-space library for ALSA (Advanced Linux Sound Architecture)</td>
+<td>libasound2</td>
+<td>ALSA user-space library (the <code>libasound</code> shared library and modules).</td>
 </tr>
 <tr>
 <td>alsa-plugins</td>
@@ -2533,10 +2613,6 @@ blocks of a functional system:</p>
 <td>Common ALSA utilities like <code>alsamixer</code> and <code>aplay</code>.</td>
 </tr>
 <tr>
-<td>android-tools</td>
-<td>Utilities for interacting with Android devices (adb, fastboot).</td>
-</tr>
-<tr>
 <td>autoconf</td>
 <td>Tool for generating portable <code>configure</code> scripts for building software.</td>
 </tr>
@@ -2546,15 +2622,11 @@ blocks of a functional system:</p>
 </tr>
 <tr>
 <td>bash-completion</td>
-<td>Tab-completion support for many shell commands.</td>
+<td>Tab-completion for common shell commands and their options.</td>
 </tr>
 <tr>
 <td>btrfs-tools</td>
 <td>Utilities for managing and maintaining Btrfs filesystems.</td>
-</tr>
-<tr>
-<td>busybox</td>
-<td>Lightweight collection of essential UNIX command-line utilities.</td>
 </tr>
 <tr>
 <td>calculinux-update</td>
@@ -2601,10 +2673,6 @@ blocks of a functional system:</p>
 <td>Document formatting system used for man pages and text output.</td>
 </tr>
 <tr>
-<td>hoard-of-bitfonts-commodore</td>
-<td>Retro-style bitmap console fonts inspired by Commodore systems.</td>
-</tr>
-<tr>
 <td>htop</td>
 <td>Interactive process viewer and system monitor.</td>
 </tr>
@@ -2637,16 +2705,16 @@ blocks of a functional system:</p>
 <td>Test programs for Direct Rendering Manager graphics support.</td>
 </tr>
 <tr>
-<td>libsdl</td>
-<td>SDL 1.x library for multimedia and graphics applications.</td>
+<td>libsdl-1.2-0</td>
+<td>SDL 1.2 runtime library for older multimedia and game software.</td>
 </tr>
 <tr>
-<td>libsdl2</td>
-<td>SDL 2.x library for multimedia, input, and graphics applications.</td>
+<td>libsdl2-2.0-0</td>
+<td>SDL 2 runtime library for multimedia, input and graphics applications.</td>
 </tr>
 <tr>
-<td>freetype</td>
-<td>Font rendering library used by many graphical applications.</td>
+<td>libfreetype6</td>
+<td>Font rendering library used by graphical applications.</td>
 </tr>
 <tr>
 <td>links</td>
@@ -2671,14 +2739,6 @@ blocks of a functional system:</p>
 <tr>
 <td>notcurses-tools</td>
 <td>Demo and utility programs for notcurses.</td>
-</tr>
-<tr>
-<td>ntp</td>
-<td>Synchronizes system time with network time servers.</td>
-</tr>
-<tr>
-<td>oldschool-console-fonts</td>
-<td>Collection of classic-style console fonts.</td>
 </tr>
 <tr>
 <td>openssh</td>
@@ -2717,16 +2777,12 @@ blocks of a functional system:</p>
 <td>Tools for analyzing system boot performance and state.</td>
 </tr>
 <tr>
-<td>terminus-font</td>
-<td>Popular, readable fixed-width console font.</td>
-</tr>
-<tr>
 <td>u-boot-fw-config</td>
 <td>Firmware configuration support for U-Boot bootloader.</td>
 </tr>
 <tr>
-<td>u-boot-rockchip-bootscript</td>
-<td>Boot scripts for Rockchip-based systems using U-Boot.</td>
+<td>calculinux-bootscript</td>
+<td>U-Boot boot script for the Lyra (selects the RAUC slot and boots it).</td>
 </tr>
 <tr>
 <td>usbutils</td>
@@ -2776,36 +2832,40 @@ it manually, one by one.</p>
 </thead>
 <tbody>
 <tr>
-<td><strong>-l</strong></td>
-<td>This option lists all available packages. It can be used to view a summary of packages that can be installed, updated, or removed.</td>
+<td><strong>-l <dir></strong></td>
+<td>Sets the package-lists directory (where <code>opkg</code> keeps the feed indexes). It does not list packages - use <code>opkg list</code> for that.</td>
 </tr>
 <tr>
 <td><strong>--force-reinstall</strong></td>
-<td>Forces the reinstallation of a package even if it is already installed. Useful for ensuring that you have the latest version of a package.</td>
+<td>Reinstalls a package even if the installed version is current.</td>
 </tr>
 <tr>
-<td><strong>--no-cache</strong></td>
-<td>Disables caching during the installation process. This is useful when you want to ensure that the installation process always retrieves packages directly from the repository, rather than a local cache.</td>
+<td><strong>--nodeps</strong></td>
+<td>Skips dependency resolution for this transaction. Use with care: <code>opkg</code> removes a package whose dependencies are missing at the next check.</td>
 </tr>
 <tr>
-<td><strong>-d</strong></td>
-<td>This option allows for installing a package without dependencies. Use this with caution, as it might lead to an unstable configuration.</td>
+<td><strong>-d <dest></strong></td>
+<td>Installs into a named destination root instead of <code>/</code>, e.g. <code>-d ram</code> for a destination defined in <code>/etc/opkg/opkg.conf</code>. It is not a "without dependencies" switch.</td>
+</tr>
+<tr>
+<td><strong>--noaction</strong></td>
+<td>Test only: prints what would happen and changes nothing (<code>opkg restore --noaction</code>, <code>opkg install --noaction</code>).</td>
 </tr>
 </tbody>
 </table>
 <h3 id="example-usage-of-opkg-package-installation-optionsarguements">Example Usage of opkg Package Installation Options/Arguements<a class="headerlink" href="#example-usage-of-opkg-package-installation-optionsarguements" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>opkg<span class="w"> </span>list-installed
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>opkg<span class="w"> </span>list-installed<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;package-name&gt;<span class="w"> </span><span class="c1"># Searches Filter</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span class="w"> </span>package-name
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>opkg<span class="w"> </span>install<span class="w"> </span>--no-cache<span class="w"> </span>package-name
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>opkg<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>package-name
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>opkg<span class="w"> </span>search<span class="w"> </span>package-name<span class="w"> </span><span class="c1"># Searches for that package</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>opkg<span class="w"> </span>list-installed<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;package-name&gt;<span class="w"> </span><span class="c1"># filter the installed list</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>opkg<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span class="w"> </span>&lt;package-name&gt;
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>opkg<span class="w"> </span>install<span class="w"> </span>--nodeps<span class="w"> </span>&lt;package-name&gt;<span class="w">      </span><span class="c1"># skip dependencies - rarely what you want</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>opkg<span class="w"> </span>search<span class="w"> </span>&lt;package-name&gt;<span class="w">                </span><span class="c1"># search package names and descriptions</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>opkg<span class="w"> </span>list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>&lt;search-term&gt;<span class="w">            </span><span class="c1"># search the available packages</span>
 </code></pre></div>
 <p>If you want to refer to the list of all available packages refer to:
 <a href="https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4/">Available Packages</a></p>
 <h2 id="popular-application-recommendations">Popular Application Recommendations<a class="headerlink" href="#popular-application-recommendations" title="Permanent link">&para;</a></h2>
-<p>The following table with a selected list of 15 popular linux applications is
-based on the author's opinion:</p>
+<p>The following table is a short list of popular Linux applications, chosen on
+the author's opinion. Everything in it is installed in the image:</p>
 <table>
 <thead>
 <tr>
@@ -2832,7 +2892,7 @@ based on the author's opinion:</p>
 </tr>
 <tr>
 <td>curl</td>
-<td>Versatile tool to transfer data with URLs over many protocols (HTTP, HTTPS, FTP, etc.).</td>
+<td>Transfer data with URLs over HTTP, HTTPS, FTP and other protocols.</td>
 <td><code>man curl</code> and curl.se/docs.</td>
 </tr>
 <tr>
@@ -2844,11 +2904,6 @@ based on the author's opinion:</p>
 <td>bash</td>
 <td>Widely used Unix shell and command language.</td>
 <td><code>man bash</code> and GNU Bash Reference Manual.</td>
-</tr>
-<tr>
-<td>mc</td>
-<td>Text-mode file manager (Midnight Commander) with panels and built-in viewers/editors.</td>
-<td><code>man mc</code> and midnight-commander.org documentation.</td>
 </tr>
 <tr>
 <td>htop</td>
@@ -2866,11 +2921,6 @@ based on the author's opinion:</p>
 <td><code>man ssh</code>, <code>man sshd</code>, and openssh.com/manual.html.</td>
 </tr>
 <tr>
-<td>rsync</td>
-<td>Fast incremental file transfer and synchronization utility.</td>
-<td><code>man rsync</code> and rsync.samba.org documentation.</td>
-</tr>
-<tr>
 <td>tar</td>
 <td>Standard archiving tool to create and extract tar archives.</td>
 <td><code>man tar</code> and GNU Tar manual.</td>
@@ -2886,8 +2936,8 @@ based on the author's opinion:</p>
 <td><code>man sed</code> and GNU Sed manual.</td>
 </tr>
 <tr>
-<td>python3</td>
-<td>Popular high-level programming language interpreter.</td>
+<td>python3-core</td>
+<td>Python 3 interpreter.</td>
 <td><code>python3 -m pydoc</code> and docs.python.org.</td>
 </tr>
 </tbody>
@@ -2985,7 +3035,7 @@ based on the author's opinion:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 30, 2026 16:47:09 UTC">August 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:51:47 UTC">December 14, 2026</span>
   </span>
 
     
