@@ -127,8 +127,10 @@ sudo sed -i 's#/ipk/walnascar/continuous/#/ipk/walnascar/release/#g' \
     /etc/opkg/base-feeds.conf
 
 # cup: in /etc/calculinux-update/calculinux-update.toml set
-#   enable = true  for the "Release" channel (path "/update/walnascar/release")
-#   enable = false for "Continuous" and "Builds"
+#   enable = true  on the channel you are moving to (its "path" must match
+#                  the subfolder you used above: /update/walnascar/<channel>,
+#                  or /update/walnascar/pr for the Testing packages)
+#   enable = false on every other channel
 sudo opkg update
 ```
 
