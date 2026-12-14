@@ -1,8 +1,8 @@
 # Device Tree Overlays
 
 Overlays add hardware to the running system without rebuilding the image: an
-RTC, a DAC, a GPS receiver, a LoRa radio. They are small device-tree fragments
-that change what the kernel knows about the board at boot.
+RTC, a DAC, a GPS receiver, a LoRa radio. Each one is a small device-tree
+fragment that changes what the kernel knows about the board at boot.
 
 Calculinux does not apply overlays from user space at boot. It merges the
 selected overlays into the boot image (the FIT that U-Boot loads), one merged
@@ -16,7 +16,7 @@ on the device); list them with `ls`:
 
 | Overlay | What it adds |
 |---|---|
-| `ds3231-rtc` | DS3231 real-time clock on I²C bus 2 — [guide](ds3231-rtc.md) |
+| `ds3231-rtc` | DS3231 RTC on I²C bus 2 — [guide](ds3231-rtc.md) |
 | `pcm5102a-i2s` | PCM5102A I²S DAC on SAI2 — [guide](pcm5102a-i2s.md) |
 | `neo-m8n-gps` | u-blox NEO-M8N GPS on UART5 — [guide](neo-m8n-gps.md) |
 | `sx1262-lora` | Waveshare SX1262 LoRa on bit-banged SPI — [guide](sx1262-lora.md) |
@@ -50,9 +50,9 @@ sudo sh -c 'grep -qx ds3231-rtc /etc/device-tree-overlays.conf || \
 sudo reboot
 ```
 
-`merge-dt-overlays-boot.path` watches that file (and `/etc/devicetree/`), so
-the merged image is rebuilt within a second or two of the change — but it is
-what U-Boot loads, so it takes effect on **the next boot**. `pico-config`'s
+`merge-dt-overlays-boot.path` watches that file (and `/etc/devicetree/`): the
+merged image is rebuilt within a second or two of the change, and U-Boot loads
+it on **the next boot**. `pico-config`'s
 **Hardware → Overlays** menu edits the same file.
 
 Older notes mention `load-dt-overlays.service` and loading `.dtbo` files from
@@ -116,7 +116,7 @@ Use this to check that a device appears (`i2cdetect`, `aplay -l`,
 
 ## I²C buses
 
-The RK3506 exposes several I²C controllers; the one available on the expansion
+The RK3506 exposes more than one I²C controller; the one on the expansion
 header is **bus 2** (`/dev/i2c-2`), shared with the keyboard MCU at address
 `0x1f`:
 

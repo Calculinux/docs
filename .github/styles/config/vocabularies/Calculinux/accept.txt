@@ -407,3 +407,7 @@ scanout
 dmabuf
 kmsgrab
 (?i)ffmpeg
+gpsd
+meshtasticd
+GPIOs
+NMEA

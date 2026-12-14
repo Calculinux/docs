@@ -24,7 +24,7 @@ appears as a spidev node. Chip select is not a GPIO here: it is tied low and
 the module is the only device on that bus.
 
 !!! note "UART5 stays free"
-    GPS pins (GPIO3_B3/B4) are untouched, so the
+    The GPS pins (GPIO3_B3 and GPIO3_B4) are untouched, and the
     [NEO-M8N overlay](neo-m8n-gps.md) can be enabled at the same time.
 
 ## Enable the overlay
@@ -42,7 +42,7 @@ actual number rather than assuming it.
 ## Use it with Meshtastic
 
 `meshtasticd` is installed but disabled. Its configuration needs the spidev
-device and the two control GPIOs:
+device and the two control pins:
 
 ```shell
 sudo systemctl enable --now meshtasticd

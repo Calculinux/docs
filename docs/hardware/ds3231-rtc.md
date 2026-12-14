@@ -1,7 +1,7 @@
-# DS3231 Real-Time Clock
+# DS3231 RTC
 
-The DS3231 is an I²C real-time clock with a coin-cell backup, so the PicoCalc
-knows the time before the network comes up. It is the RTC the image expects:
+The DS3231 is an I²C clock chip with a coin-cell backup, so the PicoCalc knows
+the time before the network comes up. It is the RTC the image expects:
 the `ds3231-rtc` overlay is shipped, and the kernel binds it as `rtc0`.
 
 ## Hardware
@@ -18,7 +18,7 @@ the `ds3231-rtc` overlay is shipped, and the kernel binds it as `rtc0`.
 | **SCL** | I²C2 SCL — RM_IO10 (GPIO0 RK_PB2) | |
 | **SQW/INT** | optional GPIO | only needed for alarms (see below) |
 
-The DS3231 answers at address **0x68**.
+The DS3231 answers at address `0x68`.
 
 ![DS3231 wiring on the PicoCalc header](../assets/images/ds3231-gpio-wiring.png)
 
