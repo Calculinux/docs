@@ -40,7 +40,10 @@ You must erase the SPI NAND flash. See the comprehensive **[SPI NAND Erase Guide
 **Other causes**:
 
 - **SPI NAND not erased**: Most common issue on NAND-equipped boards
-- **Corrupt SD card**: Test with `sudo fsck /dev/mmcblk0p1` after booting
+- **Corrupt SD card**: Check the real filesystems. `lsblk -o NAME,SIZE,PARTLABEL,FSTYPE`
+  shows `mmcblk0p2`/`p3` (ROOT_A/ROOT_B, ext4) and `mmcblk0p5` (OVERLAY_DATA, ext4);
+  `mmcblk0p1` is the U-Boot environment and holds no filesystem, so `fsck` on it proves
+  nothing
 - **Insufficient power**: Ensure 5V/2A power supply or check battery charge
 - **External SD card conflicts**: Remove external SD cards during first boot
 
@@ -49,9 +52,16 @@ You must erase the SPI NAND flash. See the comprehensive **[SPI NAND Erase Guide
 **Corrupted card**:
 
 ```shell
-# Test filesystem integrity
-sudo fsck /dev/mmcblk0p1
+# Find the filesystems first - p1 is the U-Boot environment, not a filesystem
+lsblk -o NAME,SIZE,PARTLABEL,FSTYPE
+
+# Check the root slot you are NOT booted from, e.g. ROOT_B while running ROOT_A
+sudo fsck -n /dev/mmcblk0p3
 ```
+
+`fsck` on the mounted root partition reports "filesystem is mounted" and refuses to
+check it. Boot the other slot (RAUC A/B) or a rescue system to check the slot you are
+trying to repair.
 
 **Write protection**: Check physical write-protect switch on SD card
 
@@ -137,15 +147,25 @@ If you can access the system via USB networking but the display remains blank:
 
 **Symptoms**: Keyboard doesn't respond when using the [custom PicoCalc keyboard firmware](https://forum.clockworkpi.com/t/custom-picocalc-bios-keyboard-firmware/17292)
 
-**Cause**: The custom firmware by JackCarterSmith reduces the I2C bus frequency for more efficient power consumption, limiting it to 100 kHz. Calculinux currently attempts to use the I2C bus at 400 kHz, which is incompatible with the custom firmware.
+**Cause**: The custom firmware by JackCarterSmith reduces the I2C bus frequency for more efficient power consumption, limiting it to 100 kHz. By default the kernel configures I2C bus 2 for 400 kHz, which the custom firmware does not tolerate.
 
-**Short-term Solution**:
+**Solution**: enable the `100khz-i2c` device tree overlay, which lowers `i2c2` to
+100 kHz. Overlays are listed in `/etc/device-tree-overlays.conf` and merged into the
+boot image by `merge-dt-overlays-boot.service`:
 
-Flash the keyboard back to the original firmware. The custom firmware is not yet officially supported.
+```shell
+# add the overlay name once, then reboot
+sudo sh -c 'grep -qx 100khz-i2c /etc/device-tree-overlays.conf || \
+  echo 100khz-i2c >> /etc/device-tree-overlays.conf'
+sudo reboot
+```
 
-**Future Support**:
+After the reboot the keyboard works with the custom firmware at the lower bus speed.
+The overlay lives in `/usr/lib/firmware/overlays/100khz-i2c.dtbo`; entries in the
+config file take the name without the `.dtbo` suffix.
 
-Calculinux plans to support the custom firmware with proper I2C speed configuration. Check [GitHub Issues](https://github.com/Calculinux/meta-calculinux/issues) for updates on this compatibility improvement.
+**Alternative**: flash the keyboard back to the original firmware, which runs at
+400 kHz.
 
 ## System Read-Only / Overlayfs Failure
 
@@ -205,7 +225,6 @@ lsblk -o NAME,LABEL,FSTYPE,SIZE,MOUNTPOINT
 # - OVERLAY_DATA (used for persistent storage overlay)
 # - ROOT_A, ROOT_B (used for A/B system updates)
 # - SWAP (used for swap space)
-# - BOOT (used for boot partition)
 ```
 
 **Check system logs**:
@@ -288,7 +307,8 @@ sudo mount -t overlay overlay \
   /etc
 
 # 4. Repeat for other directories as needed:
-# /root, /home, /var, /usr, /opt
+# /home, /var, /usr, /opt
+# (/root is not an overlay - root's home directory is /home/root)
 
 # 5. Test write access
 touch ~/test && rm ~/test
@@ -318,7 +338,7 @@ touch ~/test && rm ~/test
 - `OVERLAY_DATA` (most critical - causes immediate failure)
 - `ROOT_A` and `ROOT_B` (system partition labels - may cause issues with updates)
 - `SWAP` (swap partition)
-- `BOOT` (boot partition)
+- `ubootenv` (U-Boot environment block)
 
 Duplicating any of these labels will prevent proper system function.
 
@@ -337,7 +357,7 @@ If you're experiencing overlayfs failures, this advanced configuration is **not*
 
 See also:
 
-- [Installation Guide - External SD Card Warning](../getting-started/installation.md#step-3-hardware-installation)
+- [Installation Guide - External SD Card Warning](../getting-started/installation.md#hardware-installation)
 
 ## More Troubleshooting Guides
 

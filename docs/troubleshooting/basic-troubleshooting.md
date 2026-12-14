@@ -61,9 +61,11 @@ ls -l /dev/fb0
 # Test display with color pattern
 cat /dev/urandom > /dev/fb0
 
-# Check display driver
-dmesg | grep -i display
-lsmod | grep fb
+# Check display driver - the panel driver is ili9488_drm, and /dev/fb0 comes from
+# DRM fbdev emulation (built in, so it never appears in lsmod)
+dmesg | grep -iE "ili9488|drm"
+lsmod | grep ili9488
+ls -l /dev/fb0
 ```
 
 See [Common Issues](common-issues.md#display-issues) for additional fixes.
@@ -82,8 +84,11 @@ See [Common Issues](common-issues.md#display-issues) for additional fixes.
 # Check input devices
 cat /proc/bus/input/devices
 
-# Test keyboard
-evtest /dev/input/event0
+# Test keyboard with the shipped utility
+picocalc-kbd-test
+
+# Or watch raw events for the keyboard node (evtest is not in the image)
+cat /proc/bus/input/devices
 
 # Check driver
 dmesg | grep -i keyboard

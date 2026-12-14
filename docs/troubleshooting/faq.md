@@ -43,15 +43,15 @@ A: Minimum 8GB, but 16GB,32GB, or larger is recommended for comfortable use.
 
 **Q: Does it work with other SBCs?**
 
-A: Currently only Luckfox Lyra B is officially supported. Milk-V Duo support is planned. Other boards may work with community modifications.
+A: The Luckfox Lyra (128 MB, the board without SPI NAND) is the supported and tested platform - see [SBC compatibility](../hardware/compatibility/sbc-lyra.md). Milk-V Duo support is planned. Other boards may work with community modifications.
 
 **Q: Can I use WiFi?**
 
-A: Not built-in, but USB WiFi adapters should work (requires testing). USB Ethernet adapters are confirmed working.
+A: Not built-in. USB WiFi adapters work with the chipsets listed in [Networking & WiFi](../hardware/compatibility/networking-wifi.md); the RTL8851BU adapter is the recommended choice for Wi-Fi 6 and 5 GHz. USB Ethernet adapters are confirmed working.
 
 **Q: How long does the battery last?**
 
-A: Battery life is less than stock firmware due to running full Linux. Expect 4-6 hours depending on usage. External USB battery packs work well, and you can always swap batteries.
+A: Battery life is less than stock firmware due to running full Linux. Expect 2-4 hours typical, depending on load and WiFi use (see [Specifications](../hardware/specifications.md)). External USB battery packs work well, and you can always swap batteries.
 
 ### Software Questions
 
