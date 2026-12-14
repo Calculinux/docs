@@ -37,7 +37,7 @@ blocks of a functional system:
 | libdrm-tests                     | Test programs for Direct Rendering Manager graphics support.            |
 | libsdl-1.2-0                     | SDL 1.2 runtime library for older multimedia and game software.         |
 | libsdl2-2.0-0                    | SDL 2 runtime library for multimedia, input and graphics applications.  |
-| libfreetype6                     | Font rendering library used by many graphical applications.             |
+| libfreetype6                     | Font rendering library used by graphical applications.                  |
 | links                            | Text-based web browser for terminal use.                                |
 | man-db                           | System for viewing and managing manual (man) pages.                     |
 | mtd-utils                        | Tools for managing raw flash memory devices (MTD).                      |

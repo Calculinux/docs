@@ -200,11 +200,11 @@ sudo cup install --no-prefetch
 ```
 
 !!! warning
-    Without prefetch, packages that need reinstalling wait until the device is online
-and you run `cup reconcile` - the post-reboot service never touches the network
-itself. There is no retry timer: the login notice reminds you, and `cup status`
-lists what is still pending. The bundle metadata will still be validated to ensure
-compatibility.
+    Without prefetch, packages that need reinstalling wait until the device is
+    online and you run `cup reconcile` - the post-reboot service never touches the
+    network itself. No retry timer exists: the login notice reminds you, and
+    `cup status` lists what is still pending. The bundle metadata will still be
+    validated to ensure compatibility.
 
 ## Update Process Flow
 

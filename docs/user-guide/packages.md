@@ -106,7 +106,7 @@ are not built yet. Disk is plentiful, so large extracted trees belong in
 With no display server there is no sensible video sink, so the media set is
 audio-only. `ffmpeg` is in the image for decode/transcode pipelines; `mpg123`
 and `sox` are not built yet. `mpv` was evaluated and rejected: `--vo=drm` can
-render without a display server, but full-frame video on the 320x320
+render without a display server, but full-frame video on the 320×320
 framebuffer and 128 MB RAM is a poor trade.
 
 ## Games & entertainment
