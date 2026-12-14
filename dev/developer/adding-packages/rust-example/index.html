@@ -2174,50 +2174,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#4-add-the-package-to-your-image-or-to-the-feed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4) Add the package to your image or to the feed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-build-and-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5) Build and test
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next steps
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2986,50 +2942,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#4-add-the-package-to-your-image-or-to-the-feed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4) Add the package to your image or to the feed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-build-and-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5) Build and test
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next steps
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -3218,13 +3130,37 @@ parsing:</p>
 example: the recipe carries the <code>require</code> and the generated
 <code>glkcli-crates.inc</code> is committed next to it.</p>
 <h3 id="licensing-workflow">Licensing workflow<a class="headerlink" href="#licensing-workflow" title="Permanent link">&para;</a></h3>
+<h1 id="licensing-workflow_1">Licensing workflow<a class="headerlink" href="#licensing-workflow_1" title="Permanent link">&para;</a></h1>
+<p>BitBake enforces license checksums. Use this workflow to add them correctly:</p>
+<ol>
+<li>Start with the license and a placeholder checksum in your recipe:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">LICENSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span><span class="w">  </span><span class="s">#</span><span class="w"> </span><span class="s">or</span><span class="w"> </span><span class="s">the</span><span class="w"> </span><span class="s">project</span><span class="s1">'s license</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="s1">LIC_FILES_CHKSUM = "file://LICENSE;md5=&lt;fill-after-bitbake&gt;"</span>
+</code></pre></div>
+<ol>
+<li>Trigger a build to get BitBake's suggested checksum:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>bitbake<span class="w"> </span>&lt;recipe_name&gt;
+</code></pre></div>
+<p>BitBake will fail and print the exact <code>LIC_FILES_CHKSUM</code> value to use.</p>
+<ol>
+<li>
+<p>Update your recipe with the suggested md5 and rebuild.</p>
+</li>
+<li>
+<p>Optional: compute manually if needed from the upstream repo:</p>
+</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>md5sum<span class="w"> </span>LICENSE
+</code></pre></div>
 <h2 id="4-add-the-package-to-your-image-or-to-the-feed">4) Add the package to your image or to the feed<a class="headerlink" href="#4-add-the-package-to-your-image-or-to-the-feed" title="Permanent link">&para;</a></h2>
 <p>Two delivery paths exist, and they are different recipes:</p>
 <ul>
 <li>
 <p><strong>Into the image</strong> - append to <code>IMAGE_INSTALL</code> in
   <code>meta-calculinux-distro/recipes-core/image/calculinux-image.bb</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">IMAGE_INSTALL</span><span class="nd">:append</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">" hello-calculinux"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nv">IMAGE_INSTALL</span><span class="nd">:append</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">" hello-calculinux"</span>
 </code></pre></div>
 </li>
 <li>
@@ -3240,16 +3176,58 @@ wrap the finished image into a RAUC update bundle
 installs nothing.</p>
 <h2 id="5-build-and-test">5) Build and test<a class="headerlink" href="#5-build-and-test" title="Permanent link">&para;</a></h2>
 <p>Build the package and the image:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Build just the package (faster for iteration)</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>bitbake<span class="w"> </span>hello-calculinux
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Or build the image that includes it</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>bitbake<span class="w"> </span>calculinux-image
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Build just the package (faster for iteration)</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>bitbake<span class="w"> </span>hello-calculinux
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Or build the image that includes it</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>bitbake<span class="w"> </span>calculinux-image
 </code></pre></div>
 <p>After flashing and booting, verify on the target:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>hello-calculinux
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># Output: hello, Calculinux!</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>hello-calculinux
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Output: hello, Calculinux!</span>
 </code></pre></div>
+<h1 id="install-via-sd-card-ipk-package">Install via SD card (IPK package)<a class="headerlink" href="#install-via-sd-card-ipk-package" title="Permanent link">&para;</a></h1>
+<p>You can test the package without rebuilding an image by copying the
+generated IPK to an SD card and installing it on the device.</p>
+<ol>
+<li>Build the package and locate the IPK on your build host:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Build the package</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>bitbake<span class="w"> </span>hello-calculinux
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Find the generated IPK (architecture folder varies)</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>find<span class="w"> </span><span class="s2">"</span><span class="nv">$BUILDDIR</span><span class="s2">/tmp/deploy/ipk"</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-name<span class="w"> </span><span class="s1">'hello-calculinux_*.ipk'</span>
+</code></pre></div>
+<p>The IPK is typically under a path such as:
+   <code>$BUILDDIR/tmp/deploy/ipk/&lt;arch&gt;/hello-calculinux_&lt;version&gt;-r&lt;rev&gt;_&lt;arch&gt;.ipk</code>.</p>
+<ol>
+<li>Copy the IPK to an SD card on your host (PicoCalc slot SD works fine):</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Replace &lt;CARD_MOUNT&gt; with your SD card mount point</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>cp<span class="w"> </span>/path/to/hello-calculinux_*.ipk<span class="w"> </span>/media/<span class="nv">$USER</span>/&lt;CARD_MOUNT&gt;/
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>sync
+</code></pre></div>
+<ol>
+<li>On the device, mount the SD card and install the package:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Example mount point; adjust device node and path as needed</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/sd
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>sudo<span class="w"> </span>mount<span class="w"> </span>/dev/mmcblk1p1<span class="w"> </span>/mnt/sd
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># Install from the SD card</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>/mnt/sd/hello-calculinux_*.ipk
+</code></pre></div>
+<ol>
+<li>Run the utility to verify:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>hello-calculinux
+</code></pre></div>
+<p>Notes:</p>
+<ul>
+<li>Ensure the IPK architecture matches the target (ARMv7 for Luckfox Lyra).</li>
+<li>Using the PicoCalc SD slot is slower (SPI) but fine for small packages.</li>
+<li>If <code>opkg</code> reports dependency issues, install missing runtime deps first.</li>
+</ul>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <ul>
 <li>If Rust is not available, you do not need an extra layer: this tree takes
@@ -3262,6 +3240,28 @@ installs nothing.</p>
 <li>For crates with dependencies, ensure <code>Cargo.lock</code> is present to avoid
   network fetches during builds.</li>
 </ul>
+<h1 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h1>
+<h2 id="build-or-runtime-dependencies">Build or runtime dependencies<a class="headerlink" href="#build-or-runtime-dependencies" title="Permanent link">&para;</a></h2>
+<p>Put build-time deps in <strong>DEPENDS</strong>, runtime deps in <strong>RDEPENDS:${PN}</strong>.</p>
+<p>This ensures we only install truly required packages. Sometimes build-time packages
+are not necessary at runtime. For example, <strong>valac</strong> (the Vala compiler)
+transpiles Vala code into C, so is not needed
+on the destination system. Other tools such as autotools fall into this
+category as well.</p>
+<h3 id="finding-dependencies">Finding dependencies<a class="headerlink" href="#finding-dependencies" title="Permanent link">&para;</a></h3>
+<p>Check the project's README or build DOCUMENTATION for required libraries.
+Common dependencies include:</p>
+<ul>
+<li><code>sqlite3</code>, <code>curl</code>, <code>libxml2</code>, <code>ncurses</code>, <code>openssl</code></li>
+</ul>
+<p>Most common libraries are available in layers included in <code>kas-base.yaml</code>
+or <code>kas-luckfox-lyra-bundle.yaml</code>. If missing:</p>
+<ol>
+<li>Search your kas-container checkout (after a full build) for the
+   package name</li>
+<li>Check the <a href="https://layers.openembedded.org/layerindex/branch/master/recipes/">Layer Index</a></li>
+<li>If still not found, create a new recipe or add a layer that provides it</li>
+</ol>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Add CLI options with <code>clap</code> or <code>argparse</code> for richer utilities.</li>

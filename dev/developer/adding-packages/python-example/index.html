@@ -2219,28 +2219,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#2-add-to-the-package-group" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Add to the package group
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#3-build-and-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Build and test
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2942,28 +2920,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#2-add-to-the-package-group" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2. Add to the package group
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#3-build-and-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        3. Build and test
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -3080,8 +3036,57 @@
 <li><strong>Custom layout</strong> — <code>inherit python3-dir python3native</code> and use a custom <code>do_install</code> (see <code>calculinux-update</code> in meta-calculinux-distro).</li>
 </ul>
 <h3 id="licensing">Licensing<a class="headerlink" href="#licensing" title="Permanent link">&para;</a></h3>
+<h1 id="licensing-workflow">Licensing workflow<a class="headerlink" href="#licensing-workflow" title="Permanent link">&para;</a></h1>
+<p>BitBake enforces license checksums. Use this workflow to add them correctly:</p>
+<ol>
+<li>Start with the license and a placeholder checksum in your recipe:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">LICENSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span><span class="w">  </span><span class="s">#</span><span class="w"> </span><span class="s">or</span><span class="w"> </span><span class="s">the</span><span class="w"> </span><span class="s">project</span><span class="s1">'s license</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="s1">LIC_FILES_CHKSUM = "file://LICENSE;md5=&lt;fill-after-bitbake&gt;"</span>
+</code></pre></div>
+<ol>
+<li>Trigger a build to get BitBake's suggested checksum:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bitbake<span class="w"> </span>&lt;recipe_name&gt;
+</code></pre></div>
+<p>BitBake will fail and print the exact <code>LIC_FILES_CHKSUM</code> value to use.</p>
+<ol>
+<li>
+<p>Update your recipe with the suggested md5 and rebuild.</p>
+</li>
+<li>
+<p>Optional: compute manually if needed from the upstream repo:</p>
+</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>md5sum<span class="w"> </span>LICENSE
+</code></pre></div>
 <h2 id="2-add-to-the-package-group">2. Add to the package group<a class="headerlink" href="#2-add-to-the-package-group" title="Permanent link">&para;</a></h2>
+<h1 id="add-to-the-package-group">Add to the package group<a class="headerlink" href="#add-to-the-package-group" title="Permanent link">&para;</a></h1>
+<p>To make the package available in the feed (e.g. <code>opkg install &lt;package&gt;</code>), add it to the apps package group. Edit:</p>
+<p><code>meta-calculinux-apps/recipes-core/packagegroups/packagegroup-meta-calculinux-apps.bb</code></p>
+<p>Add your package name to the <code>RDEPENDS:${PN}</code> list in alphabetical order:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">RDEPENDS</span><span class="nd">:${PN}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">" </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="s2">    amfora </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s2">    bluetui </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s2">    ...</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s2">"</span>
+</code></pre></div>
+<p>After the next build, the package will be built as an IPK and available from the feed.</p>
 <h2 id="3-build-and-test">3. Build and test<a class="headerlink" href="#3-build-and-test" title="Permanent link">&para;</a></h2>
+<h1 id="build-and-test">Build and test<a class="headerlink" href="#build-and-test" title="Permanent link">&para;</a></h1>
+<ol>
+<li>Build the package:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>bitbake<span class="w"> </span>&lt;packagename&gt;
+</code></pre></div>
+<ol>
+<li>
+<p>Check that the IPK is produced under <code>tmp/deploy/ipk/</code>.</p>
+</li>
+<li>
+<p>If the package is in <code>packagegroup-meta-calculinux-apps</code>, rebuild the package group or the image and verify the package appears in the feed and installs correctly on device.</p>
+</li>
+</ol>
 
 
 
