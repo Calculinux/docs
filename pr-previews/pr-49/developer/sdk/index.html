@@ -2974,7 +2974,7 @@
 application development. It is built from the same image the device runs and
 contains:</p>
 <ul>
-<li>the cross toolchain (<code>gcc</code>, <code>g++</code>, <code>gdb</code>, binutils, <code>make</code>, <code>pkg-config</code>)</li>
+<li>the cross toolchain (<code>gcc</code>, <code>g++</code>, <code>gdb</code>, binutils, <code>pkg-config</code>)</li>
 <li>the target sysroot with headers and libraries</li>
 <li>CMake, Meson, and Ninja</li>
 <li>kernel headers and source for out-of-tree modules</li>
@@ -3182,7 +3182,11 @@ host binary.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>root@&lt;device-ip&gt;:/tmp/
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ssh<span class="w"> </span>root@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
 </code></pre></div>
-<p>Or deploy it to a running emulator:</p>
+<p>Log in with the credentials from the
+<a href="../../getting-started/first-boot/#initial-login">First Boot guide</a>
+(<code>root</code>/<code>root</code> and <code>pico</code>/<code>calc</code> by default). Change them after the first
+login.</p>
+<p>Or deploy it to a running emulator AppImage:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>root@localhost:/tmp/
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>root@localhost<span class="w"> </span>/tmp/hello
 </code></pre></div>
@@ -3230,6 +3234,8 @@ minimal <code>meson.build</code> is enough:</p>
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="nb">executable</span><span class="p">(</span><span class="s">'hello'</span><span class="p">,</span><span class="w"> </span><span class="s">'hello.c'</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="autotools-and-plain-make">Autotools and plain Make<a class="headerlink" href="#autotools-and-plain-make" title="Permanent link">&para;</a></h3>
+<p>The SDK does not add a host <code>make</code> to your path. Use the <code>make</code> installed on
+your Linux host; the SDK provides the cross compiler and its environment.</p>
 <p>The SDK exports <code>CONFIGURE_FLAGS</code> with the correct <code>--target</code>, <code>--host</code>, and
 <code>--build</code> values:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>./configure<span class="w"> </span><span class="nv">$CONFIGURE_FLAGS</span>
@@ -3249,11 +3255,13 @@ explicitly:</p>
 package instead of copying a file, see
 <a href="../adding-packages/">Adding Packages</a>.</p>
 <h3 id="in-the-emulator">In the emulator<a class="headerlink" href="#in-the-emulator" title="Permanent link">&para;</a></h3>
-<p>Start the emulator with SSH enabled (it is on by default at localhost port
-2222), then copy the binary into the guest:</p>
+<p>Start the emulator AppImage with SSH enabled (the launcher forwards localhost
+port 2222 by default), then copy the binary into the guest:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>root@localhost:/tmp/
 <a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>root@localhost<span class="w"> </span>/tmp/hello
 </code></pre></div>
+<p>A direct <code>runqemu ... slirp</code> session does not add the port 2222 forward; use
+the AppImage, or add a host forward if you started QEMU another way.</p>
 <p>The emulator runs the same <code>cortexa7t2hf-neon-vfpv4</code> packages, so the binary
 does not need a separate build. Hardware-specific behavior still has to be
 tested on a Lyra.</p>
@@ -3275,10 +3283,13 @@ present:</p>
 <p>In a second terminal on the host, open an SSH tunnel and keep it open:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>ssh<span class="w"> </span>-L<span class="w"> </span><span class="m">2345</span>:localhost:2345<span class="w"> </span>root@&lt;device-ip&gt;
 </code></pre></div>
-<p>In a third terminal, source the SDK environment and start the cross debugger:</p>
+<p>In a third terminal, source the SDK environment, go to the directory with the
+host build, and start the cross debugger:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="s2">"</span><span class="nv">$GDB</span><span class="s2">"</span><span class="w"> </span>/tmp/hello
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="s2">"</span><span class="nv">$GDB</span><span class="s2">"</span><span class="w"> </span>./hello
 </code></pre></div>
+<p>The host copy is the <code>hello</code> you built earlier. The <code>/tmp/hello</code> copies are on
+the target and are not visible to the host gdb.</p>
 <p>At the <code>(gdb)</code> prompt:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>target remote localhost:2345
 </code></pre></div>
@@ -3341,7 +3352,8 @@ use the same feed and package architecture.</p>
 <h2 id="build-out-of-tree-kernel-modules">Build out-of-tree kernel modules<a class="headerlink" href="#build-out-of-tree-kernel-modules" title="Permanent link">&para;</a></h2>
 <p>The SDK includes kernel headers and source in <code>usr/src/kernel/</code> for
 out-of-tree module development. They match the kernel shipped in the
-corresponding image, which keeps the module ABI aligned.</p>
+corresponding image, which keeps the module ABI aligned. The build uses the
+host <code>make</code> and the SDK's cross compiler.</p>
 <ol>
 <li>
 <p>Create a simple module:</p>
@@ -3513,7 +3525,7 @@ aarch64 host. Both target the Lyra.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:30:10 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:46:41 UTC">December 14, 2026</span>
   </span>
 
     
