@@ -20,8 +20,8 @@ meta-picocalc-bsp-rockchip/recipes-kernel/linux/files/
 The `.bbappend` collects them with a glob, sorts them, and hands the list to
 `KERNEL_CONFIG_FRAGMENTS`; there is no list to maintain. Two consequences:
 
-- **Order matters.** Files merge alphabetically, so a later file wins for a
-  symbol an earlier one set. That is why `zz-slim.cfg` sits at the end: it
+- **Order matters.** Files merge alphabetically, and a later file wins for a
+  symbol an earlier one set. `zz-slim.cfg` sits at the end for that reason: it
   turns things off after everything else has turned them on.
 - **A fragment is a request, not a result.** Kconfig drops a symbol whose
   dependencies are not met, without a warning. See the pitfall below.

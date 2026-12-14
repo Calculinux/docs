@@ -16,7 +16,7 @@ luckfox-lyra/overlays/   # Lyra-specific: pcm5102a-i2s, neo-m8n-gps, sx1262-lora
 ```
 
 The filename must end in `-overlay.dts`; the recipe strips that to get the name
-you put in `/etc/device-tree-overlays.conf`. So
+you put in `/etc/device-tree-overlays.conf`:
 `luckfox-lyra/overlays/neo-m8n-gps-overlay.dts` becomes the overlay
 `neo-m8n-gps`, shipped as `/lib/firmware/overlays/neo-m8n-gps.dtbo`.
 

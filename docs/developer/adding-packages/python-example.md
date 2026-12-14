@@ -40,7 +40,7 @@ RDEPENDS:${PN} += " \
 
 ### Key points
 
-- **inherit python_flit_core** — For packages that use `pyproject.toml` with the Flit build backend. The class handles setup, install, and packaging.
+- **`inherit python_flit_core`** — For packages that use `pyproject.toml` with the Flit build backend. The class handles setup, install, and packaging.
 - **RDEPENDS** — List Python dependencies (pip package names map to `python3-<name>` in Yocto). Check the project's `pyproject.toml` or `requirements.txt`.
 - **PV** — Set explicitly when the package doesn't have a versioned release; Git-based builds often use `X.Y.Z+git${SRCPV}`.
 

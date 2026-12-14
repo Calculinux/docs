@@ -411,3 +411,17 @@ gpsd
 meshtasticd
 GPIOs
 NMEA
+Kconfig
+TUIs
+configfs
+defconfig
+fbcon
+menuconfig
+pinmux
+pkgconfig
+remoteproc
+scrollback
+wik
+dtc
+dtbo
+initramfs
