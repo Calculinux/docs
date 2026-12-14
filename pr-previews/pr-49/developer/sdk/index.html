@@ -3070,7 +3070,7 @@ Match the SDK to the image before debugging a link or runtime problem.</p>
 <p><code>-y</code> accepts the prompts and <code>-d</code> selects the install directory. No
 <code>sudo</code> is needed when the directory is writable by your user. The
 installer needs <code>python3</code> and <code>xz</code>. The compressed installer is roughly
-800 MB; allow at least 4 GB of free space for the installed sysroot.</p>
+800 MB; allow at least 5 GB of free space for the installed sysroot.</p>
 </li>
 <li>
 <p>Optional: check what the SDK contains:</p>
@@ -3092,7 +3092,7 @@ new shell, set <code>INSTALL_DIR</code> to the directory you used above:</p>
 </code></pre></div>
 <p>After sourcing, check that the cross toolchain is in use:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CC</span><span class="s2">"</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="s2">"</span><span class="nv">$CC</span><span class="s2">"</span><span class="w"> </span>--version
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">$CC</span><span class="w"> </span>--version
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>pkg-config<span class="w"> </span>--modversion<span class="w"> </span>sdl2
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span>
 </code></pre></div>
@@ -3173,22 +3173,23 @@ present rather than typing the name from memory.</p>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p">}</span>
 </code></pre></div>
 <p>Compile it with the SDK environment active:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="s2">"</span><span class="nv">$CC</span><span class="s2">"</span><span class="w"> </span>-O2<span class="w"> </span>-g<span class="w"> </span>hello.c<span class="w"> </span>-o<span class="w"> </span>hello
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$CC</span><span class="w"> </span>-O2<span class="w"> </span>-g<span class="w"> </span>hello.c<span class="w"> </span>-o<span class="w"> </span>hello
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>file<span class="w"> </span>hello
 </code></pre></div>
 <p><code>file</code> should report a 32-bit ARM ELF executable, not an x86_64 or aarch64
 host binary.</p>
 <p>Deploy it to a Lyra over SSH:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>root@&lt;device-ip&gt;:/tmp/
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ssh<span class="w"> </span>root@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
 </code></pre></div>
-<p>Log in with the credentials from the
-<a href="../../getting-started/first-boot/#initial-login">First Boot guide</a>
-(<code>root</code>/<code>root</code> and <code>pico</code>/<code>calc</code> by default). Change them after the first
-login.</p>
+<p>SSH uses the <code>pico</code> account (<code>pico</code>/<code>calc</code> by default); the serial console
+also accepts <code>root</code>/<code>root</code>. The <code>pico</code> user can use <code>sudo</code>. Change the
+passwords after the first login; see the
+<a href="../../getting-started/first-boot/#initial-login">First Boot guide</a> for the
+details.</p>
 <p>Or deploy it to a running emulator AppImage:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>root@localhost:/tmp/
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>root@localhost<span class="w"> </span>/tmp/hello
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>pico@localhost:/tmp/
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>pico@localhost<span class="w"> </span>/tmp/hello
 </code></pre></div>
 <p>The emulator is a separate QEMU machine with the same package architecture,
 so a binary built with the Lyra SDK runs there too. See
@@ -3198,7 +3199,7 @@ for the emulator commands and limitations.</p>
 <h3 id="pkg-config">pkg-config<a class="headerlink" href="#pkg-config" title="Permanent link">&para;</a></h3>
 <p>The SDK sets <code>PKG_CONFIG_SYSROOT_DIR</code> and <code>PKG_CONFIG_PATH</code>, so a normal
 pkg-config lookup resolves headers and libraries inside the target sysroot:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="s2">"</span><span class="nv">$CC</span><span class="s2">"</span><span class="w"> </span>hello-sdl.c<span class="w"> </span>-o<span class="w"> </span>hello-sdl<span class="w"> </span><span class="k">$(</span>pkg-config<span class="w"> </span>--cflags<span class="w"> </span>--libs<span class="w"> </span>sdl2<span class="k">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">$CC</span><span class="w"> </span>hello-sdl.c<span class="w"> </span>-o<span class="w"> </span>hello-sdl<span class="w"> </span><span class="k">$(</span>pkg-config<span class="w"> </span>--cflags<span class="w"> </span>--libs<span class="w"> </span>sdl2<span class="k">)</span>
 </code></pre></div>
 <p>Check a package before building against it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pkg-config<span class="w"> </span>--modversion<span class="w"> </span>sdl2
@@ -3248,8 +3249,8 @@ explicitly:</p>
 <h2 id="deploy-and-run">Deploy and run<a class="headerlink" href="#deploy-and-run" title="Permanent link">&para;</a></h2>
 <h3 id="on-a-lyra">On a Lyra<a class="headerlink" href="#on-a-lyra" title="Permanent link">&para;</a></h3>
 <p>Copy the binary and run it over SSH:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>root@&lt;device-ip&gt;:/tmp/
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ssh<span class="w"> </span>root@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>scp<span class="w"> </span>hello<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span>/tmp/hello
 </code></pre></div>
 <p>The image includes a shell, <code>scp</code>, and <code>ssh</code>. If you want to install it as a
 package instead of copying a file, see
@@ -3257,11 +3258,12 @@ package instead of copying a file, see
 <h3 id="in-the-emulator">In the emulator<a class="headerlink" href="#in-the-emulator" title="Permanent link">&para;</a></h3>
 <p>Start the emulator AppImage with SSH enabled (the launcher forwards localhost
 port 2222 by default), then copy the binary into the guest:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>root@localhost:/tmp/
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>root@localhost<span class="w"> </span>/tmp/hello
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>scp<span class="w"> </span>-P<span class="w"> </span><span class="m">2222</span><span class="w"> </span>hello<span class="w"> </span>pico@localhost:/tmp/
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>pico@localhost<span class="w"> </span>/tmp/hello
 </code></pre></div>
-<p>A direct <code>runqemu ... slirp</code> session does not add the port 2222 forward; use
-the AppImage, or add a host forward if you started QEMU another way.</p>
+<p>The AppImage launcher forwards localhost port 2222 to the guest SSH by
+default. A direct <code>runqemu ... slirp</code> session also forwards 2222 unless
+<code>QB_SLIRP_OPT</code> overrides it.</p>
 <p>The emulator runs the same <code>cortexa7t2hf-neon-vfpv4</code> packages, so the binary
 does not need a separate build. Hardware-specific behavior still has to be
 tested on a Lyra.</p>
@@ -3269,19 +3271,19 @@ tested on a Lyra.</p>
 <p>Build with debug symbols (<code>-g</code>) and keep the unstripped binary on the host.
 The image includes <code>gdb</code>, so you can debug directly on the device or in the
 emulator:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ssh<span class="w"> </span>root@&lt;device-ip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;
 <a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>gdb<span class="w"> </span>/tmp/hello
 </code></pre></div>
 <p>For remote debugging, install <code>gdbserver</code> on the target if it is not already
 present:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>gdbserver
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>update
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>gdbserver
 </code></pre></div>
 <p>Run the program under <code>gdbserver</code> on the target:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>gdbserver<span class="w"> </span>:2345<span class="w"> </span>/tmp/hello
 </code></pre></div>
 <p>In a second terminal on the host, open an SSH tunnel and keep it open:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>ssh<span class="w"> </span>-L<span class="w"> </span><span class="m">2345</span>:localhost:2345<span class="w"> </span>root@&lt;device-ip&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>ssh<span class="w"> </span>-L<span class="w"> </span><span class="m">2345</span>:localhost:2345<span class="w"> </span>pico@&lt;device-ip&gt;
 </code></pre></div>
 <p>In a third terminal, source the SDK environment, go to the directory with the
 host build, and start the cross debugger:</p>
@@ -3295,8 +3297,8 @@ the target and are not visible to the host gdb.</p>
 </code></pre></div>
 <p>For the emulator, start <code>gdbserver</code> through the emulator's SSH port and
 forward the debugger port in the same way:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>root@localhost<span class="w"> </span>gdbserver<span class="w"> </span>:2345<span class="w"> </span>/tmp/hello
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>-L<span class="w"> </span><span class="m">2345</span>:localhost:2345<span class="w"> </span>root@localhost
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>pico@localhost<span class="w"> </span>gdbserver<span class="w"> </span>:2345<span class="w"> </span>/tmp/hello
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>ssh<span class="w"> </span>-p<span class="w"> </span><span class="m">2222</span><span class="w"> </span>-L<span class="w"> </span><span class="m">2345</span>:localhost:2345<span class="w"> </span>pico@localhost
 </code></pre></div>
 <p><code>gdbserver</code> runs on the target, so the binary and its shared libraries must be
 the target versions. Do not point the host <code>gdb</code> at host libraries.</p>
@@ -3324,27 +3326,29 @@ Run it from a temporary directory, with the SDK environment active:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/opt/calculinux-sdk"</span>
 <a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
 <a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="nv">FEED</span><span class="o">=</span>https://opkg.calculinux.org/ipk/walnascar/continuous
-<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d-<span class="w"> </span>-f1-4<span class="k">)</span>
-<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="nv">PKG</span><span class="o">=</span>libsqlite3-dev
-<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="nv">WORK_DIR</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
-<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
-<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>
-<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="nv">IPK</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s2">"</span><span class="nv">$FEED</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PKG</span><span class="si">}</span><span class="s2">_[^\"]*\.ipk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
-<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>curl<span class="w"> </span>-fLO<span class="w"> </span><span class="s2">"</span><span class="nv">$FEED</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/</span><span class="nv">$IPK</span><span class="s2">"</span>
-<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>ar<span class="w"> </span>x<span class="w"> </span><span class="s2">"</span><span class="nv">$IPK</span><span class="s2">"</span>
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>tar<span class="w"> </span>xf<span class="w"> </span>data.tar.*<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span>
-<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="nb">cd</span><span class="w"> </span>/
-<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>rm<span class="w"> </span>-rf<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span><span class="k">)</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="nv">ARCH</span><span class="o">=</span><span class="si">${</span><span class="nv">ARCH</span><span class="p">%-poky-*</span><span class="si">}</span>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="nv">PKG</span><span class="o">=</span>libsqlite3-dev
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="nv">WORK_DIR</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="nv">IPK</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s2">"</span><span class="nv">$FEED</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">PKG</span><span class="si">}</span><span class="s2">_[^\"]*\.ipk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>curl<span class="w"> </span>-fLO<span class="w"> </span><span class="s2">"</span><span class="nv">$FEED</span><span class="s2">/</span><span class="nv">$ARCH</span><span class="s2">/</span><span class="nv">$IPK</span><span class="s2">"</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>ar<span class="w"> </span>x<span class="w"> </span><span class="s2">"</span><span class="nv">$IPK</span><span class="s2">"</span>
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>tar<span class="w"> </span>xf<span class="w"> </span>data.tar.*<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="nb">cd</span><span class="w"> </span>/
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>rm<span class="w"> </span>-rf<span class="w"> </span><span class="s2">"</span><span class="nv">$WORK_DIR</span><span class="s2">"</span>
 </code></pre></div>
 <p>If the package has a runtime dependency that is not in the SDK, install the
 matching runtime package on the target as well. The target and the SDK must
 use the same feed and package architecture.</p>
 <h3 id="find-packages">Find packages<a class="headerlink" href="#find-packages" title="Permanent link">&para;</a></h3>
 <p>Browse the package directory for your architecture:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d-<span class="w"> </span>-f1-4<span class="k">)</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s2">"https://opkg.calculinux.org/ipk/walnascar/continuous/</span><span class="nv">$ARCH</span><span class="s2">/"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">".ipk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nv">ARCH</span><span class="o">=</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">"</span><span class="k">)</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="nv">ARCH</span><span class="o">=</span><span class="si">${</span><span class="nv">ARCH</span><span class="p">%-poky-*</span><span class="si">}</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span><span class="s2">"https://opkg.calculinux.org/ipk/walnascar/continuous/</span><span class="nv">$ARCH</span><span class="s2">/"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">".ipk"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-30
 </code></pre></div>
 <p>Or search from the host, without an SDK:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4/<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"libcurl"</span>
@@ -3388,14 +3392,17 @@ host <code>make</code> and the SDK's cross compiler.</p>
 <a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="nb">source</span><span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/environment-setup-*
 <a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="nv">KERNEL_SRC</span><span class="o">=</span><span class="s2">"</span><span class="nv">$OECORE_TARGET_SYSROOT</span><span class="s2">/usr/src/kernel"</span>
 <a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a><span class="c1"># ARCH and CROSS_COMPILE come from the SDK environment.</span>
-<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="nv">ARCH</span><span class="o">=</span>arm<span class="w"> </span>make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$KERNEL_SRC</span><span class="s2">"</span><span class="w"> </span><span class="nv">M</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>modules
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a><span class="c1"># Generate the headers the external-module build needs.</span>
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="nv">ARCH</span><span class="o">=</span>arm<span class="w"> </span>make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$KERNEL_SRC</span><span class="s2">"</span><span class="w"> </span>modules_prepare
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a><span class="c1"># ARCH and CROSS_COMPILE come from the SDK environment.</span>
+<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a><span class="nv">ARCH</span><span class="o">=</span>arm<span class="w"> </span>make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$KERNEL_SRC</span><span class="s2">"</span><span class="w"> </span><span class="nv">M</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>modules
 </code></pre></div>
 </li>
 <li>
 <p>Copy the resulting <code>hello.ko</code> to the target and load it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>scp<span class="w"> </span>hello.ko<span class="w"> </span>root@&lt;device-ip&gt;:/tmp/
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>ssh<span class="w"> </span>root@&lt;device-ip&gt;<span class="w"> </span><span class="s2">"insmod /tmp/hello.ko &amp;&amp; dmesg | tail"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>scp<span class="w"> </span>hello.ko<span class="w"> </span>pico@&lt;device-ip&gt;:/tmp/
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>ssh<span class="w"> </span>pico@&lt;device-ip&gt;<span class="w"> </span><span class="s2">"sudo insmod /tmp/hello.ko &amp;&amp; sudo dmesg | tail"</span>
 </code></pre></div>
 </li>
 </ol>
@@ -3404,6 +3411,9 @@ host <code>make</code> and the SDK's cross compiler.</p>
 <li>Use an SDK from the same feed and release as the running image. A module
   built against a different kernel or configuration can fail to load or
   crash the system.</li>
+<li>Run <code>modules_prepare</code> once after installing or updating the SDK. It
+  generates the <code>arch/arm/include/generated/</code> headers that the module build
+  needs.</li>
 <li>If headers are missing, confirm that the SDK contains <code>usr/src/kernel</code>
   (<code>kernel-devsrc</code>). If it does not, rebuild the image and SDK with
   <code>kernel-devsrc</code> included.</li>
@@ -3430,7 +3440,7 @@ name so a later release does not silently change the SDK.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="cc-is-empty-or-points-at-the-host-compiler"><code>$CC</code> is empty or points at the host compiler<a class="headerlink" href="#cc-is-empty-or-points-at-the-host-compiler" title="Permanent link">&para;</a></h3>
 <p>Source the environment in the current shell. A new terminal does not inherit
-it. Check <code>echo "$CC"</code> and <code>"$CC" --version</code>.</p>
+it. Check <code>echo "$CC"</code> and <code>$CC --version</code>.</p>
 <h3 id="the-environment-script-refuses-to-activate">The environment script refuses to activate<a class="headerlink" href="#the-environment-script-refuses-to-activate" title="Permanent link">&para;</a></h3>
 <p>Unset <code>LD_LIBRARY_PATH</code> and source the script again:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="nb">unset</span><span class="w"> </span>LD_LIBRARY_PATH
@@ -3525,7 +3535,7 @@ aarch64 host. Both target the Lyra.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:46:41 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:59:17 UTC">December 14, 2026</span>
   </span>
 
     
