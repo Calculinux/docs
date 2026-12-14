@@ -54,14 +54,14 @@ The [Calculinux/m0-example](https://github.com/Calculinux/m0-example) repository
 
 ### Step 1: Clone the repository
 
-```bash
+```shell
 git clone https://github.com/Calculinux/m0-example.git
 cd m0-example
 ```
 
 ### Step 2: Build
 
-```bash
+```shell
 make
 ```
 
@@ -79,7 +79,7 @@ You should see the compiler and linker run and no errors. The Makefile produces:
 
 Check that the program is linked for the correct load address:
 
-```bash
+```shell
 arm-none-eabi-objdump -f m0-gpio1_b1-blink.elf
 ```
 
@@ -95,7 +95,7 @@ Loading is done on the **device** via the Linux remoteproc interface. You first 
 
 From your **host** (in the `m0-example` directory):
 
-```bash
+```shell
 scp m0-gpio1_b1-blink.elf root@<device-ip>:/lib/firmware/
 ```
 
@@ -105,13 +105,13 @@ Replace `<device-ip>` with your board’s IP or hostname. Using `/lib/firmware/`
 
 On the **device** (e.g. over SSH):
 
-```bash
+```shell
 ls /sys/class/remoteproc/
 ```
 
 You should see at least one directory such as `remoteproc0` (or `remoteproc1`). Use that name in the next steps. Set a variable for convenience:
 
-```bash
+```shell
 RPROC=remoteproc0   # or remoteproc1, depending on your system
 ```
 
@@ -119,7 +119,7 @@ RPROC=remoteproc0   # or remoteproc1, depending on your system
 
 Run these commands **on the device**:
 
-```bash
+```shell
 # Stop the M0 if it is already running (required before loading new firmware)
 echo stop > /sys/class/remoteproc/$RPROC/state
 
@@ -134,7 +134,7 @@ If the driver and ELF are correct, the M0 starts executing. With an LED connecte
 
 ### Step 4: Stop the M0 (when you want to unload or change firmware)
 
-```bash
+```shell
 echo stop > /sys/class/remoteproc/$RPROC/state
 ```
 
@@ -153,7 +153,7 @@ echo stop > /sys/class/remoteproc/$RPROC/state
 
 On the device:
 
-```bash
+```shell
 cat /sys/class/remoteproc/$RPROC/state
 ```
 
@@ -164,7 +164,7 @@ cat /sys/class/remoteproc/$RPROC/state
 
 If something fails, check the kernel log:
 
-```bash
+```shell
 dmesg | tail -30
 ```
 

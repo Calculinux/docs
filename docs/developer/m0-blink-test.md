@@ -69,7 +69,7 @@ GPIO1_B1 is an external GPIO on the PicoCalc, located next to a ground pin, so y
 
 Copy the ELF file to the PicoCalc, for example to `/lib/firmware/` so the kernel can find it by name, or to any path you will pass to remoteproc:
 
-```bash
+```shell
 scp m0-gpio1_b1-blink.elf root@<device-ip>:/lib/firmware/
 ```
 
@@ -79,7 +79,7 @@ scp m0-gpio1_b1-blink.elf root@<device-ip>:/lib/firmware/
 
 On the device, check that the M0 remoteproc is available:
 
-```bash
+```shell
 ls /sys/class/remoteproc/
 ```
 
@@ -89,7 +89,7 @@ You should see at least one `remoteprocN` (often `remoteproc0`). Use that name i
 
 Run these commands **on the PicoCalc** (e.g. over SSH):
 
-```bash
+```shell
 # Use the remoteproc node you found (e.g. remoteproc0)
 RPROC=remoteproc0
 
@@ -109,7 +109,7 @@ If the driver and firmware are correct, the M0 starts executing and GPIO1_B1 tog
 
 To stop the firmware and release the M0:
 
-```bash
+```shell
 echo stop > /sys/class/remoteproc/$RPROC/state
 ```
 
