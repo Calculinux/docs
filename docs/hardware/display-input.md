@@ -39,10 +39,10 @@ Clock: 80 MHz (spi-max-frequency = <80000000>)
 
 !!! info "SPI clock"
     The device tree asks the controller for 80 MHz and that is what the shipped
-    image runs; the panel is not driven at a lower "standard" rate. There is a
-    separate opt-in 100 MHz overlay for people who want to push it further. If
-    you see corruption on a long or marginal cable, dropping
-    `spi-max-frequency` is the first thing to try.
+    image runs; the panel is not driven at a lower "standard" rate. A separate
+    opt-in 100 MHz overlay exists for people who want to push it further. If you
+    see corruption on a long or marginal cable, dropping `spi-max-frequency` is
+    the first thing to try.
 
 ### Framerate Limitations
 
