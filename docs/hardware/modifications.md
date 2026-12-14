@@ -44,7 +44,7 @@ Before installation:
 
 ### Step 5: Install Luckfox Lyra
 
-1. Position the Luckfox Lyra in the same orientation as the original RP2030
+1. Position the Luckfox Lyra in the same orientation as the original module
 2. Gently but firmly press the Lyra in to the socket
 
 ### Step 6: Reassembly
@@ -81,16 +81,18 @@ If your Luckfox Lyra has SPI NAND flash, you **must** erase it for the board to 
 
 ### Method 2: Using U-Boot
 
-If you can boot to U-Boot prompt:
+The Lyra's flash is SPI NAND (`mtd0: 10000000 00020000 "spi-nand0"`, 256 MiB),
+not SPI NOR, so the `sf` commands do not apply to it and a 16 MiB erase would
+leave the bootloader in place anyway. If the board's U-Boot offers MTD
+commands, erase the whole device by its MTD id:
 
-```shell
-# Erase entire NAND
-nand erase.chip
-
-# Or erase specific partition
-sf probe 0
-sf erase 0 0x1000000
+```text
+=> mtd list
+=> mtd erase spi-nand0
 ```
+
+If `mtd` is not available in that U-Boot build, use Method 1 (`upgrade_tool`)
+or Method 3 from a running system.
 
 ### Method 3: From Running System
 

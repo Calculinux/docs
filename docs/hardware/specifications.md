@@ -21,9 +21,9 @@ This page provides comprehensive technical specifications for all hardware compo
 | **Interface** | SPI (Serial Peripheral Interface) |
 | **Controller** | ILI9488 |
 | **Resolution** | 320×320 pixels |
-| **Text Mode** | 53 columns × 40 rows (6×8 font) |
+| **Text Mode** | 53 columns × 26 rows (Terminus 6×12 font) |
 | **Color Depth** | 16-bit RGB565 |
-| **Refresh Rate** | ~30 FPS target (60Hz capable) |
+| **Refresh Rate** | 30 fps (`fps = <30>` in the device tree) |
 | **SPI Speed** | 80 MHz (overclocked from 40 MHz standard) |
 | **Backlight** | Controlled by STM32 MCU |
 
@@ -78,15 +78,15 @@ The PicoCalc has **TWO USB-C ports** with different functions:
 | Component | Specification |
 |-----------|--------------|
 | **SoC** | Rockchip RK3506G2 |
-| **CPU** | Triple-core ARM Cortex-A7 @ 1.2GHz + ARM Cortex-M0 |
+| **CPU** | 3 × ARM Cortex-A7 + 1 × ARM Cortex-M0 |
 | **Architecture** | ARMv7-A (32-bit) |
-| **NPU** | 0.5 TOPS AI accelerator |
+| **NPU** | None (the RK3506G2 has no NPU; see the vendor page) |
 
 ### Memory & Storage
 
 | Component | Supported Configurations |
 |-----------|-------------------------|
-| **RAM** | 128MB DDR2 (only tested configuration) |
+| **RAM** | 128 MB DDR3 (only tested configuration) |
 | **Flash Storage** | Optional SPI NAND (128MB-1GB, must be erased for SD boot) |
 | **External Storage** | MicroSD card slot (primary boot device) |
 
@@ -198,16 +198,17 @@ The RK3506G2 boot ROM follows this priority:
 | Parameter | Value |
 |-----------|-------|
 | **Physical Resolution** | 320×320 pixels |
-| **Console Font** | 6×8 pixels per character |
-| **Text Area** | 53 columns × 40 rows |
+| **Console Font** | Terminus 6×12 pixels per character (`CONFIG_FONT_TER6x12`) |
+| **Text Area** | 53 columns × 26 rows (320 ÷ 6 = 53, 320 ÷ 12 = 26) |
 | **Color Support** | 16-bit color (RGB565) |
 | **Frame Rate** | 30 FPS target |
 
 !!! note "Small Text Console"
-    The 53×40 text area is smaller than standard terminals (typically 80×24 or larger). Many applications may require:
+    The 53×26 text area is smaller than standard terminals (typically 80×24 or
+    larger). Software written for 80 columns may need:
 
     - Horizontal scrolling for wide output
-    - Setting `COLUMNS=53 LINES=40` environment variables
+    - Setting `COLUMNS=53 LINES=26` environment variables
     - Using compact display modes when available
     - further customization of the affected app
 

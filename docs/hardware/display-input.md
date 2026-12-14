@@ -14,12 +14,17 @@ This page provides technical implementation details about the PicoCalc display a
 | **Interface** | SPI (Serial Peripheral Interface) |
 | **Controller** | ILI9488 (or similar) |
 | **Resolution** | 320×320 pixels |
-| **Text Mode** | 53 columns × 40 rows (6×8 font) |
+| **Text Mode** | 53 columns × 26 rows (Terminus 6×12 font) |
 | **Color Depth** | 16-bit RGB565 |
-| **Refresh Rate** | ~60Hz |
+| **Refresh Rate** | 30 fps (device-tree `fps = <30>`) |
 
 !!! note "Panel Variations"
-    The PicoCalc uses a 320×320 pixel display with an ILI9488 controller. The small text area (53×40 characters) means that many applications will wrap text lines, but this is manageable with proper terminal configuration.
+    The PicoCalc uses a 320×320 pixel display with an ILI9488 controller. The
+console uses the Terminus 6×12 font (`CONFIG_FONT_TER6x12`), so the text area is
+53×26 characters — the kernel reports exactly that at boot
+(`Console: switching to colour frame buffer device 53x26`). Applications that
+assume 80 columns will wrap; that is manageable with the right terminal
+configuration.
 
 ### SPI Configuration
 
@@ -46,61 +51,75 @@ Standard Speed: 40 MHz
 
 ### Text Display Considerations
 
-The 320×320 pixel display with 6×8 font provides a text area of **53 columns × 40 rows**. This is smaller than most software expects:
+The 320×320 pixel display with the 6×12 console font provides a text area of
+**53 columns × 26 rows**. This is smaller than most software expects:
 
 - Standard terminal: 80×24 or larger
-- Many applications assume at least 80 columns
+- Software written for 80 columns wraps
 - Text lines will often wrap, requiring horizontal scrolling
 - Some TUI applications may have layout issues
 
 **Workarounds**:
 
 - Use applications designed for small terminals
-- Configure `COLUMNS=53` and `LINES=40` environment variables
+- Configure `COLUMNS=53` and `LINES=26` environment variables
 - Use terminal pagers with line wrapping (`less -S` for side-scrolling)
 - Choose compact display options when available in applications
 
 ### Backlight Control
 
-The backlight is controlled by the STM32 MCU, not directly by the Linux system:
-
-**Current Implementation**: Limited display sleep functionality
-**Interface**: Via MFD drivers (experimental)
-**MCU Control**: Brightness managed by keyboard MCU firmware
-
-!!! warning "Backlight Limitations"
-    Current display sleep functionality does not yet control the backlight directly. Full backlight control is intended to be implemented through the experimental MFD drivers that communicate with the keyboard MCU.
-
-**Display Sleep** (without backlight control):
+The backlight is driven by the keyboard MCU, not by a PWM channel on the SoC:
+`picocalc_mfd_bkl.c` writes the brightness value to the STM32 over the same I2C
+bus as the keyboard. The kernel exposes it as a normal backlight device, so
+anything that speaks `/sys/class/backlight` works:
 
 ```shell
-# Turn off display (framebuffer only)
-echo 0 > /sys/class/backlight/picocalc/bl_power
+# The device name carries the I2C address; there is no "picocalc" node
+ls /sys/class/backlight/
+# dummy-backlight  picocalc-mfd-bkl@05
 
-# Turn on display
-echo 1 > /sys/class/backlight/picocalc/bl_power
+# Set brightness (0-255) and read it back
+echo 200 | sudo tee /sys/class/backlight/picocalc-mfd-bkl@05/brightness
+cat /sys/class/backlight/picocalc-mfd-bkl@05/brightness
+cat /sys/class/backlight/picocalc-mfd-bkl@05/max_brightness   # 255
+
+# Panel power on the same device
+echo 0 | sudo tee /sys/class/backlight/picocalc-mfd-bkl@05/bl_power
 ```
+
+`dummy-backlight` is the DRM panel's placeholder and does nothing; use the
+`picocalc-mfd-bkl@05` device.
 
 ### Display Driver
 
-Calculinux uses a custom ILI9488 framebuffer driver:
+Calculinux ships the DRM/KMS driver `ili9488_drm` (a TinyDRM driver on top of
+`drm_mipi_dbi`), not a custom framebuffer driver:
 
-**Driver Name**: `ili9488`
-**Compatible**: `ilitek,ili9488`
+**Driver Name**: `ili9488_drm`
+**Compatible**: `picocalc,spilcd`, `ilitek,ili9488`
 
 **Features**:
 
-- Direct framebuffer access (`/dev/fb0`)
+- DRM/KMS with an emulated fbdev at `/dev/fb0` for console and legacy tools
 - 320×320 pixel resolution
-- 30 FPS target frame rate
+- 30 FPS target frame rate (`fps = <30>` in the device tree)
 - SPI interface at up to 80MHz
-- Hardware-specific optimizations
+- Hardware-specific optimizations through the MIPI DBI helpers
 
-**Driver Location**: Available in the [picocalc-drivers repository](https://github.com/Calculinux/picocalc-drivers)
+On the device the boot log reads
+`ili9488_picocalc spi0.0: [drm] fb0: ili9488_picocal frame buffer device`, and
+`ili9488_drm` + `drm_mipi_dbi` are the loaded modules. The older
+`ili9488_fb` module exists in the same source tree but is not what the
+shipped image loads.
+
+**Driver Location**: [picocalc-drivers](https://github.com/Calculinux/picocalc-drivers)
+(`drivers/picocalc_lcd_drm`)
 
 ### Device Tree Configuration
 
-Actual device tree configuration from `rk3506-luckfox-lyra.dtsi` (installed by `picocalc-devicetree`; source file is `linux-rk3506-luckfox-lyra.dtsi` in picocalc-drivers):
+The panel node as it ships, from `luckfox-lyra/picocalc-luckfox-lyra.dtsi`
+(installed by `picocalc-devicetree`; the properties below are the ones visible
+in `/proc/device-tree/spi@ff120000/ili9488@0/` on a running system):
 
 ```dts
 &spi0 {
@@ -110,7 +129,7 @@ Actual device tree configuration from `rk3506-luckfox-lyra.dtsi` (installed by `
 
     ili9488: ili9488@0 {
         status = "okay";
-        compatible = "ilitek,ili9488";
+        compatible = "picocalc,spilcd", "ilitek,ili9488";
         spi-max-frequency = <80000000>;
         reg = <0>;
         pinctrl-names = "default";
@@ -118,12 +137,17 @@ Actual device tree configuration from `rk3506-luckfox-lyra.dtsi` (installed by `
         fps = <30>;
         width = <320>;
         height = <320>;
-        cs = <&gpio0 RK_PA4 GPIO_ACTIVE_HIGH>;
-        dc = <&gpio0 RK_PA3 GPIO_ACTIVE_HIGH>;
-        rst = <&gpio0 RK_PA2 GPIO_ACTIVE_HIGH>;
+        rotate = <0>;
+        buswidth = <8>;
+        dc-gpios = <&gpio0 RK_PA3 GPIO_ACTIVE_HIGH>;
+        reset-gpios = <&gpio0 RK_PA2 GPIO_ACTIVE_HIGH>;
+        backlight = <&picocalc_mfd_bkl>;
     };
 };
 ```
+
+There is no `cs` property: chip select is the SPI controller's hardware CS0
+(`rm_io4_spi0_csn0`, GPIO0 RK_PA4), configured in the `spi0` pinctrl.
 
 **GPIO Pin Configuration**:
 
@@ -131,7 +155,6 @@ Actual device tree configuration from `rk3506-luckfox-lyra.dtsi` (installed by `
 ili9488 {
     ili9488_pins: ili9488-pins {
         rockchip,pins =
-            <0 RK_PA4 RK_FUNC_GPIO &pcfg_pull_none>,  /* CS */
             <0 RK_PA3 RK_FUNC_GPIO &pcfg_pull_none>,  /* DC */
             <0 RK_PA2 RK_FUNC_GPIO &pcfg_pull_none>;  /* RST */
     };
@@ -143,9 +166,13 @@ ili9488 {
 **Bandwidth Calculation**:
 
 ```text
-320 × 320 pixels × 2 bytes × 60 fps = 12.3 MB/s
-At 80 MHz SPI: ~10 MB/s theoretical maximum
+320 × 320 pixels × 2 bytes × 30 fps = 6.1 MB/s
+At 80 MHz SPI: up to ~10 MB/s (8 bits per clock, no overhead counted)
 ```
+
+The device tree asks for 30 fps, which keeps the panel well inside the SPI
+budget at the default clock; the opt-in 100 MHz overlay is what buys headroom
+for faster full-frame updates.
 
 The driver implements:
 
@@ -153,24 +180,11 @@ The driver implements:
 - Partial updates for efficiency
 - Double buffering to reduce tearing
 
-### Backlight PWM Control
+### Backlight Control Reference
 
-The backlight is controlled via PWM:
-
-**Interface**: `/sys/class/backlight/picocalc/`
-
-**Control**:
-
-```shell
-# Set brightness (0-255)
-echo 200 > /sys/class/backlight/picocalc/brightness
-
-# Get current brightness
-cat /sys/class/backlight/picocalc/brightness
-
-# Get maximum brightness
-cat /sys/class/backlight/picocalc/max_brightness
-```
+The backlight is not a PWM channel; it is an I2C write to the keyboard MCU.
+See [Backlight Control](#backlight-control) above for the device path and the
+commands.
 
 ## Keyboard System
 
@@ -193,9 +207,9 @@ The STM32F103R8T6 microcontroller provides multiple functions:
 |----------|--------|-------|
 | **Keyboard Matrix Scanning** | ✅ Active | Internal matrix handling |
 | **I2C Communication** | ✅ Active | Interface to Luckfox Lyra |
-| **Battery Monitoring** | 🧪 Experimental | Via MFD drivers |
-| **Brightness Control** | 🧪 Experimental | Screen and keyboard backlight |
-| **Power Button Support** | 🧪 Experimental | System shutdown control |
+| **Battery Monitoring** | ✅ Active | `picocalc_mfd_bms`, exposed through the power-supply class |
+| **Brightness Control** | ✅ Active | `picocalc_mfd_bkl`, `/sys/class/backlight/picocalc-mfd-bkl@05` |
+| **Power Button Support** | ⚙️ Partial | Reported by the keyboard driver; shutdown handling follows the driver's default |
 | **RTC (Alternate Firmware)** | 🚧 Future | Custom firmware feature |
 
 ### Firmware Options
@@ -229,41 +243,52 @@ The STM32F103R8T6 microcontroller provides multiple functions:
 
 #### MFD (Multi-Function Device) Drivers
 
-**Status**: 🧪 Experimental - under development
-**Purpose**: Unified driver for all MCU functions
+**Status**: ✅ Shipped - this is what the image loads
+**Purpose**: Unified driver for the MCU's functions
 
-**Driver Components**:
+**Driver Components** (each a module, all loaded on a running device):
 
-- Keyboard input device
-- Battery monitoring
-- Brightness control
-- Power management
-- RTC support (custom firmware)
+- `picocalc_mfd` - the I2C MFD parent
+- `picocalc_mfd_kbd` - keyboard input device
+- `picocalc_mfd_bms` - battery monitoring
+- `picocalc_mfd_bkl` - screen and keyboard backlight
+- `picocalc_mfd_led` - status LEDs
 
-!!! warning "Driver Development Status"
-    The MFD drivers are experimental and not yet complete. They show promise but may not be fully functional in current releases.
+```shell
+lsmod | grep picocalc
+# picocalc_mfd_kbd, picocalc_mfd_led, picocalc_mfd_bms,
+# picocalc_mfd_bkl, picocalc_mfd
+```
 
 ### Keyboard Driver
 
-**Driver Type**: MFD (Multi-Function Device) with I2C communication
-**Driver Name**: `picocalc_mfd` (experimental)
+**Driver Type**: MFD child device (`picocalc_mfd_kbd`) over I2C
+**Input device name**: `picocalc-mfd`
+**Bus type**: `BUS_I2C` (the kernel reports `Bus=0018 Vendor=0001 Product=0001`)
 
 **Features**:
 
-- I2C communication with STM32 MCU
-- Standard Linux input device interface
-- Integration with MCU power management
-- Battery monitoring support
-- Brightness control interface
+- I2C communication with the STM32 MCU
+- Standard Linux input device interface (keyboard + mouse-mode buttons)
+- Integration with the MCU's power management
+- Battery monitoring and brightness control through sibling modules
 
-**Driver Location**: `drivers/mfd/picocalc_mfd.c` (experimental)
+**Driver Location**: `drivers/picocalc_mfd/` in
+[picocalc-drivers](https://github.com/Calculinux/picocalc-drivers) (the tree is
+derived from the community driver by *hisptoot*, credited in the kernel
+configuration).
 
-!!! info "Legacy vs MFD Drivers"
-    Current stable releases may use simpler keyboard-only drivers, while experimental MFD drivers provide full MCU integration. Check your kernel configuration for which driver is active.
+!!! info "No separate `picocalc_kbd` module in the image"
+    The plain keyboard-only driver is not built for the shipped kernel, so
+    `modprobe picocalc_kbd` fails with "Module not found". Everything the
+    keyboard does goes through the MFD stack.
 
 ### Device Tree Configuration (Keyboard MCU)
 
-Actual device tree configuration for I2C keyboard MCU from `rk3506-luckfox-lyra.dtsi` (installed by `picocalc-devicetree`; source file is `linux-rk3506-luckfox-lyra.dtsi` in picocalc-drivers):
+The keyboard MCU node from `luckfox-lyra/picocalc-luckfox-lyra.dtsi`
+(installed by `picocalc-devicetree`). On a running system the node appears as
+`/proc/device-tree/i2c@ff060000/picocalc-mfd@1f`, with the keyboard, battery,
+backlight and LED functions as children:
 
 ```dts
 &i2c2 {
@@ -272,10 +297,15 @@ Actual device tree configuration for I2C keyboard MCU from `rk3506-luckfox-lyra.
     pinctrl-0 = <&rm_io10_i2c2_scl &rm_io11_i2c2_sda>;
     max-frequency = <400000>;
 
-    picocalc_kbd: picocalc_kbd@1f {
-        status = "okay";
-        compatible = "picocalc_kbd";
+    picocalc_mfd: picocalc-mfd@1f {
+        compatible = "picocalc-mfd", "picocalc-kbd";
         reg = <0x1F>;
+        status = "okay";
+
+        picocalc-mfd-kbd@04 { /* keyboard input */ };
+        picocalc-mfd-bms@0b { /* battery monitoring */ };
+        picocalc-mfd-bkl@05 { /* backlight */ };
+        picocalc-mfd-led@0a { /* status LEDs */ };
     };
 };
 ```
@@ -310,11 +340,14 @@ The keyboard appears as a standard Linux input device:
 **Testing Input**:
 
 ```shell
-# List input devices
+# List input devices - look for Name="picocalc-mfd"
 cat /proc/bus/input/devices
 
-# Monitor keyboard events
-evtest /dev/input/event0
+# The image ships its own test tool (evtest is not installed)
+picocalc-kbd-test
+
+# Raw scancodes on a VT
+showkey -k
 ```
 
 ### Custom Key Bindings
@@ -323,35 +356,43 @@ Users can remap keys using standard Linux tools:
 
 **Using udev/hwdb**:
 
+The keyboard enumerates on the I2C bus, so the match has to use `b0018` (and
+the driver's vendor/product ids) — a `b0003…` USB match never fires:
+
 ```text
 # /etc/udev/hwdb.d/90-picocalc-keyboard.hwdb
-evdev:input:b0003v*p*
+evdev:input:b0018v0001p0001*
  KEYBOARD_KEY_1e=leftshift
 ```
+
+Then `sudo systemd-hwdb update` and replug, or reboot.
 
 ## Display Output
 
 ### Console (Text Mode)
 
-**Console Driver**: `fbcon` (framebuffer console)
-**Default Font**: 6×8 pixels
-**Text Area**: **53 columns × 40 rows** (at 320×320 with 6×8 font)
+**Console Driver**: `fbcon` over the DRM framebuffer
+**Default Font**: Terminus 6×12 (`CONFIG_FONT_TER6x12=y`)
+**Text Area**: **53 columns × 26 rows** (320÷6 = 53, 320÷12 = 26)
 
-**Configuration**:
+The kernel builds the console font in, so there is no
+`/etc/default/console-setup` to edit:
 
 ```shell
-# /etc/default/console-setup
-ACTIVE_CONSOLES="/dev/tty[1-6]"
-FONTFACE="Terminus"
-FONTSIZE="6x8"
+# What the kernel actually reports
+dmesg | grep "Console: switching"
+# Console: switching to colour frame buffer device 53x26
+
+stty -F /dev/tty1 size      # 26 53
 ```
 
 **Font Rendering**:
 
-- Character size: 6×8 pixels
-- Text area: 53×40 characters
-- VGA text mode emulation
+- Character size: 6×12 pixels (Terminus)
+- Text area: 53×26 characters
 - UTF-8 support
+- The 6×8 and 8×16 fonts are not built into this kernel
+  (`# CONFIG_FONT_6x8 is not set`)
 
 ### Graphical Display
 
@@ -376,11 +417,11 @@ The display is graphics-capable but no graphical environment is installed by def
 The display can be put to sleep to save power:
 
 ```shell
-# Turn off display
-echo 0 > /sys/class/backlight/picocalc/bl_power
+# Turn off the panel
+echo 0 | sudo tee /sys/class/backlight/picocalc-mfd-bkl@05/bl_power
 
-# Turn on display
-echo 1 > /sys/class/backlight/picocalc/bl_power
+# Turn it back on
+echo 1 | sudo tee /sys/class/backlight/picocalc-mfd-bkl@05/bl_power
 ```
 
 ### Automatic Dimming
@@ -433,16 +474,12 @@ dmesg | grep -i ili9488
 3. Check which keyboard driver is loaded:
 
 ```shell
-# Check for picocalc_kbd driver
-lsmod | grep picocalc_kbd
+# The keyboard comes from the MFD stack; there is no picocalc_kbd module
+lsmod | grep picocalc
 
-# Check for MFD keyboard driver  
-lsmod | grep picocalc_mfd_kbd
-
-# Try loading the alternative driver if needed
-modprobe picocalc_mfd_kbd
-# or
-modprobe picocalc_kbd
+# Load the keyboard child (and its parent) if it is missing
+sudo modprobe picocalc_mfd
+sudo modprobe picocalc_mfd_kbd
 ```
 
 **Additional Checks**:
@@ -454,8 +491,8 @@ ls -l /dev/input/event*
 # Check I2C communication
 i2cdetect -y 2  # MCU is on I2C bus 2
 
-# Test raw input
-evtest /dev/input/event0
+# Test raw input with the shipped tool
+picocalc-kbd-test
 ```
 
 **If Problems Persist**:
@@ -540,10 +577,11 @@ for event in dev.read_loop():
 
 The complete driver source code is available in the Calculinux picocalc-drivers repository:
 
-- **Display Driver (ILI9488)**: [picocalc-drivers repository](https://github.com/Calculinux/picocalc-drivers)
-- **MFD Keyboard Driver**: [picocalc-drivers repository](https://github.com/Calculinux/picocalc-drivers)
-- **Hisptoot Keyboard Driver**: [picocalc-drivers repository](https://github.com/Calculinux/picocalc-drivers)
-- **Device Tree**: [meta-calculinux repository](https://github.com/Calculinux/meta-calculinux)
+- **Display driver** (`ili9488_drm`): [drivers/picocalc_lcd_drm](https://github.com/Calculinux/picocalc-drivers/tree/main/drivers/picocalc_lcd_drm)
+- **MFD stack** (`picocalc_mfd*`, keyboard, battery, backlight, LEDs):
+  [drivers/picocalc_mfd](https://github.com/Calculinux/picocalc-drivers/tree/main/drivers/picocalc_mfd)
+  — derived from the community driver by *hisptoot*
+- **Device tree**: [meta-calculinux](https://github.com/Calculinux/meta-calculinux)
 
 ### MCU Firmware Source Code
 
