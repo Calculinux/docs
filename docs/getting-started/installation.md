@@ -26,7 +26,8 @@ Before starting, ensure you have:
 - ✅ SD card reader
 - ✅ Computer (Linux, macOS, or Windows)
 - ✅ Stable internet connection
-- ✅ 1-2 GB free disk space for image download
+- ✅ About 500 MB free disk space for the download, plus ~7 GB while you
+  extract and write it (the image is 7.01 GiB uncompressed)
 
 ## Step 1: Download Calculinux Image
 
@@ -68,15 +69,19 @@ Compare with the SHA256 hash on the release page.
 
 ### Extract Image
 
-If the image is compressed (`.xz`, `.gz`, `.zip`):
+The release asset is gzip-compressed (`.wic.gz`):
 
 ```shell
-# Linux/macOS with xz
-unxz calculinux-*.wic.gz
+# Linux/macOS
+gunzip calculinux-*.wic.gz
+# or: gzip -d calculinux-*.wic.gz
 
 # Or using 7-Zip on any platform
 7z x calculinux-*.wic.gz
 ```
+
+balenaEtcher and Rufus both write the `.wic.gz` directly, so you only need to
+decompress for `dd`.
 
 ## Step 2: Flash SD Card
 
@@ -94,10 +99,14 @@ unxz calculinux-*.wic.gz
    - Click "Flash!"
 5. **Wait for completion** and verification
 
-### Option B: Using dd (Linux/macOS)
+### Option B: Using dd (Linux)
 
 !!! warning "Dangerous Command"
     Double-check the device name! Using the wrong device will destroy your data.
+
+    This block is GNU `dd` with `lsblk`. On macOS use `diskutil list`, `dd` with
+    `/dev/rdiskN` instead of `/dev/diskN`, and `bs=4m` (BSD `dd` has no
+    `status=progress`); Etcher is the easier path there.
 
 ```shell
 # 1. Insert SD card and identify device
@@ -122,8 +131,9 @@ sync
 4. In Rufus:
    - Device: Select your SD card
    - Boot selection: Click "SELECT" and choose image
-   - Partition scheme: MBR
-   - File system: FAT32 (will be overwritten)
+   - Partition scheme: **GPT**
+   - File system: whatever Rufus picks (the image overwrites it)
+   - Write the image in DD mode if Rufus offers the choice
 5. Click "START" and confirm
 
 ### Option D: Using Win32DiskImager (Windows)
@@ -143,17 +153,20 @@ After flashing:
 
 ```shell
 # Linux/macOS - verify partition table
-sudo fdisk -l /dev/sdX
+sudo fdisk -l /dev/sdX   # or: lsblk -f
 
-# Should show multiple partitions:
-# - Boot partition (FAT32)
-# - Root filesystem (ext4)
+# Should show a GPT table with five partitions:
+# - ubootenv     (~1 MB, no filesystem - raw U-Boot environment)
+# - ROOT_A, ROOT_B (ext4, ~2 GB each)
+# - SWAP          (~1 GB)
+# - OVERLAY_DATA  (ext4)
+# There is no FAT32 boot partition.
 ```
 
 !!! danger "Critical: External SD Card Partition Conflicts"
     **Before booting**, ensure any external SD card inserted in your PicoCalc does **not** contain partition labels that conflict with Calculinux system partitions.
 
-    **Critical labels to avoid**: `OVERLAY_DATA`, `ROOT_A`, `ROOT_B`, `BOOT`, `SWAP`
+    **Critical labels to avoid**: `OVERLAY_DATA`, `ROOT_A`, `ROOT_B`, `SWAP`
     
     **Why this matters**: During boot, the preinit script searches for the `OVERLAY_DATA` partition **by label** to mount persistent storage. If an external SD card has a duplicate label (e.g., from another Calculinux installation), the query returns **multiple partitions**, causing the mount process to fail. The system then boots in **read-only mode** with no ability to save any changes.
     
@@ -164,7 +177,7 @@ sudo fdisk -l /dev/sdX
     - ✅ Never insert SD cards with Calculinux installations as external storage
     - 📖 See [Troubleshooting: System Read-Only / Overlayfs Issues](../troubleshooting/common-issues.md#system-read-only-overlayfs-failure) for recovery
 
-## Step 3: Hardware Installation {#hardware-installation}
+## Step 3: Hardware Installation {#step-3-hardware-installation}
 
 If you haven't already installed the Luckfox Lyra in your PicoCalc, follow the [Hardware Modifications](../hardware/modifications.md) guide.
 
@@ -193,7 +206,7 @@ Quick checklist:
 
 **Initial boot timing**:
 
-- First boot: 30-60 seconds
+- First boot: 2-3 minutes (the overlay partition is grown and checked)
 - Subsequent boots: 15-30 seconds
 
 **Visual indicators**:
@@ -207,17 +220,30 @@ Quick checklist:
 
 You should see:
 
+The kernel is 6.1.99, so the first lines look like this (taken from a real
+boot; timings will differ):
+
 ```text
-[    0.000000] Booting Linux on physical CPU 0x0
-[    0.000000] Linux version 5.10.x-calculinux
+[    4.920968] Booting Linux on physical CPU 0xf00
+[    4.920997] Linux version 6.1.99-rockchip-standard-r5 ...
+[    4.921438] OF: fdt: Machine model: Luckfox Lyra
 ...
-[    5.234567] PicoCalc display initialized
-[    5.345678] PicoCalc keyboard initialized
+[   12.071048] picocalc_mfd 2-001f: PicoCalc MFD initialized at I2C address 0x1f ...
+[   12.433724] picocalc_mfd_bkl ...: LCD backlight registered successfully
+[   12.462834] [drm] Initialized ili9488_picocalc 1.0.0 ... for spi0.0 on minor 0
+[   12.836304] Console: switching to colour frame buffer device 53x26
+```
+
+The login banner is the distribution name and version:
+
+```text
+Calculinux PicoCalc Edition
+====================
+Version : 1.0.0
+Codename: walnascar
+Machine : luckfox-lyra
 ...
-
-Calculinux GNU/Linux 1.0 picocalc ttyS0
-
-picocalc login: _
+luckfox-lyra login:
 ```
 
 !!! success "Success!"
@@ -295,8 +321,8 @@ Calculinux comes with a console-based environment including:
 
 ### System Utilities
 
-- **Shell**: bash, busybox
-- **Editors**: vi, nano (via opkg)
+- **Shell**: bash (also `/bin/sh`, via the `dash` alternative on a current image)
+- **Editors**: vi, nano, vim
 - **Development**: gcc, g++, make, autoconf, git, gdb
 - **Package Management**: opkg with online repositories
 
@@ -310,7 +336,7 @@ Calculinux comes with a console-based environment including:
 
 - **Update System**: RAUC (A/B partition updates)
 - **Storage**: e2fsprogs, mtd-utils, cloud-utils-growpart
-- **Hardware**: i2c-tools, usbutils, android-tools
+- **Hardware**: i2c-tools, usbutils
 
 ### Additional Features
 
@@ -319,10 +345,8 @@ Calculinux comes with a console-based environment including:
 - **Keyboard**: Full keyboard mapping support
 
 !!! info "No GUI/Desktop"
-    Calculinux is currently **console-only** with no graphical desktop environment. All interaction is via text terminal. GUI support may be added in future releases.
-
-- File manager
-- Basic applications
+    Calculinux is **console-only** with no graphical desktop environment. All
+    interaction is via the text terminal.
 
 ## Customization
 
@@ -345,17 +369,17 @@ Instead of using pre-built images, you can build your own:
 
 To update an existing installation:
 
+The system itself is updated by a RAUC A/B bundle, not by `opkg upgrade`:
+
 ```shell
-# Update package database
-opkg update
-
-# Upgrade all packages
-opkg upgrade
-
-# Or see Updates guide
+sudo cup install     # download, verify, prefetch, install the new slot
+sudo reboot
 ```
 
-See [Updates](../user-guide/updates.md) for detailed information.
+`opkg update && opkg upgrade` only refreshes the packages you installed on top
+of the image, and can leave them behind the new image's kernel and libc. See
+[Updates](../user-guide/updates.md) for the full flow and
+[Package Management](../user-guide/package-management.md) for `opkg`.
 
 ## Backup Strategies
 
@@ -367,8 +391,8 @@ Protect your work:
 # Backup entire SD card
 sudo dd if=/dev/sdX of=calculinux-backup.img bs=4M status=progress
 
-# Compress to save space
-gzip calculinux-backup.wic
+# Compress to save space (the file you just wrote is .img)
+gzip calculinux-backup.img
 ```
 
 ### Filesystem Backup

@@ -93,12 +93,14 @@ dmesg  # Kernel messages
 # WiFi (USB adapter required)
 uwific
 
-# Ethernet (DHCP)
-udhcpc -i eth0
-
 # Check connection
 ping 8.8.8.8
 ```
+
+WiFi is the supported network path on the base board. A USB Ethernet adapter
+is not configured out of the box: systemd-networkd has no `.network` file for
+`eth*`, and there is no `udhcpc` in the image (no busybox). If you add one,
+give it a `.network` file in `/etc/systemd/network/`.
 
 See the [WiFi guide](../user-guide/wifi.md) for keys and troubleshooting.
 
