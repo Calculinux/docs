@@ -12,7 +12,7 @@
         <meta name="author" content="Calculinux Project">
       
       
-        <link rel="canonical" href="https://docs.calculinux.org/dev/getting-started/first-boot/">
+        <link rel="canonical" href="https://calculinux.org/dev/getting-started/first-boot/">
       
       
         <link rel="prev" href="../installation/">
@@ -727,10 +727,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-set-system-time" class="md-nav__link">
+  <a href="#2-set-the-time-zone-and-clock" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Set System Time
+        2. Set the Time Zone and Clock
       
     </span>
   </a>
@@ -1559,6 +1559,34 @@
     
   
     Basic Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System Configuration
   
 
     
@@ -2512,10 +2540,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-set-system-time" class="md-nav__link">
+  <a href="#2-set-the-time-zone-and-clock" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Set System Time
+        2. Set the Time Zone and Clock
       
     </span>
   </a>
@@ -2836,30 +2864,38 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>passwd
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Enter new password twice</span>
 </code></pre></div>
-<h3 id="2-set-system-time">2. Set System Time<a class="headerlink" href="#2-set-system-time" title="Permanent link">&para;</a></h3>
-<p>The system clock can be set manually or will sync automatically via NTP when network is available:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Set manually if no network connection</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>date<span class="w"> </span>-s<span class="w"> </span><span class="s2">"2025-10-06 14:30:00"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Verify current time</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>date
+<h3 id="2-set-the-time-zone-and-clock">2. Set the Time Zone and Clock<a class="headerlink" href="#2-set-the-time-zone-and-clock" title="Permanent link">&para;</a></h3>
+<p>Set the time zone with the setup TUI:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>calculinux-config<span class="w">   </span><span class="c1"># System → Timezone → region → zone</span>
 </code></pre></div>
+<p>or from the shell:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>timedatectl<span class="w"> </span>set-timezone<span class="w"> </span>America/New_York
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>timedatectl<span class="w"> </span>list-timezones
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>timedatectl<span class="w">               </span><span class="c1"># verify Time zone, NTP service and synchronisation</span>
+</code></pre></div>
+<p>See <a href="../../user-guide/configuration/">System Configuration</a> for the
+<code>calculinux-config</code> menus and the clock/RTC details.</p>
 <div class="admonition info">
 <p class="admonition-title">Automatic Time Sync</p>
-<p>If you have an active network connection (USB networking or WiFi), <code>ntpd</code> runs automatically in the background and will sync the system time. No manual intervention is needed.</p>
+<p>The image uses <code>systemd-timesyncd</code>. With a network connection (USB
+networking or WiFi), the clock syncs automatically and <code>timedatectl</code>
+reports <code>NTP service: active</code> and <code>System clock synchronized: yes</code>. Without
+a network, the kernel reads the onboard DS3231 RTC at boot when the
+<code>ds3231-rtc</code> overlay is enabled; otherwise set the clock with
+<code>date -s "YYYY-MM-DD HH:MM:SS"</code>.</p>
 </div>
 <h3 id="3-check-system-status">3. Check System Status<a class="headerlink" href="#3-check-system-status" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Check system info</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>uname<span class="w"> </span>-a
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Check memory</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>free<span class="w"> </span>-h
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Check disk space</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>df<span class="w"> </span>-h
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Check running services</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>systemctl<span class="w"> </span>status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Check system info</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>uname<span class="w"> </span>-a
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Check memory</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>free<span class="w"> </span>-h
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Check disk space</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>df<span class="w"> </span>-h
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Check running services</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>systemctl<span class="w"> </span>status
 </code></pre></div>
 <h3 id="4-filesystem-expansion-automatic">4. Filesystem Expansion (Automatic)<a class="headerlink" href="#4-filesystem-expansion-automatic" title="Permanent link">&para;</a></h3>
 <div class="admonition success">
@@ -2867,27 +2903,27 @@
 <p>The overlayfs partition is <strong>automatically expanded</strong> during the pre-init process on first boot. The system uses <code>growpart</code> to expand the overlay partition to fill available disk space, leaving 10% free. No manual intervention is required.</p>
 </div>
 <h3 id="5-update-package-database">5. Update Package Database<a class="headerlink" href="#5-update-package-database" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>opkg<span class="w"> </span>update
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>opkg<span class="w"> </span>update
 </code></pre></div>
 <h2 id="basic-system-check">Basic System Check<a class="headerlink" href="#basic-system-check" title="Permanent link">&para;</a></h2>
 <h3 id="verify-hardware">Verify Hardware<a class="headerlink" href="#verify-hardware" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check display device exists</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>/dev/fb0
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Test display with SDL2 test utility</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>sdl2-test
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># Press SPACE or ENTER to cycle through test patterns</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># Press ESC to exit</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># Check keyboard</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>cat<span class="w"> </span>/proc/bus/input/devices
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># Check CPU</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>cat<span class="w"> </span>/proc/cpuinfo
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="c1"># Check USB WiFi adapter (if connected)</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>lsusb
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>ip<span class="w"> </span>link<span class="w"> </span>show
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check display device exists</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>/dev/fb0
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Test display with SDL2 test utility</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>sdl2-test
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Press SPACE or ENTER to cycle through test patterns</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Press ESC to exit</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Check keyboard</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>cat<span class="w"> </span>/proc/bus/input/devices
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Check CPU</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>cat<span class="w"> </span>/proc/cpuinfo
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># Check USB WiFi adapter (if connected)</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>lsusb
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>ip<span class="w"> </span>link<span class="w"> </span>show
 </code></pre></div>
 <h3 id="supported-peripherals">Supported Peripherals<a class="headerlink" href="#supported-peripherals" title="Permanent link">&para;</a></h3>
 <div class="admonition info">
@@ -2911,11 +2947,11 @@
 <p>Most peripheral support beyond WiFi, display, and keyboard has not been thoroughly tested yet. Community contributions for additional hardware support are welcome!</p>
 </div>
 <h3 id="check-logs">Check Logs<a class="headerlink" href="#check-logs" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Boot messages</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># System journal</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>journalctl<span class="w"> </span>-b
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Boot messages</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>less
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># System journal</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>journalctl<span class="w"> </span>-b
 </code></pre></div>
 <h2 id="network-configuration">Network Configuration<a class="headerlink" href="#network-configuration" title="Permanent link">&para;</a></h2>
 <p>You have two primary options for network connectivity:</p>
@@ -2932,8 +2968,8 @@
 <li>Wait 10-15 seconds for the USB gadget to enumerate</li>
 <li>SSH to the PicoCalc:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ssh<span class="w"> </span>pico@192.168.7.2
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># Password: calc</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ssh<span class="w"> </span>pico@192.168.7.2
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># Password: calc</span>
 </code></pre></div>
 <p>See the <a href="../../user-guide/usb-networking/">USB Networking Guide</a> for complete setup instructions including:</p>
 <ul>
@@ -2965,13 +3001,13 @@
 </div>
 <h4 id="connecting-to-wifi-with-uwific">Connecting to WiFi with uwific<a class="headerlink" href="#connecting-to-wifi-with-uwific" title="Permanent link">&para;</a></h4>
 <p>Calculinux uses <code>iwd</code> for WiFi management. The included TUI is <code>uwific</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>uwific
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>uwific
 </code></pre></div>
 <p>Scan results appear in the TUI. Highlight a network, press <strong>Enter</strong>, and type the passphrase if asked. <strong>D</strong> disconnects, <strong>Q</strong> quits.</p>
 <p>Known networks reconnect on later boots. For keys and the <code>iwctl</code> command-line alternative, see the <a href="../../user-guide/wifi/">WiFi guide</a>.</p>
 <p><strong>Verify Connection:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ip<span class="w"> </span>addr<span class="w"> </span>show<span class="w"> </span>wlan0
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">8</span>.8.8.8
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ip<span class="w"> </span>addr<span class="w"> </span>show<span class="w"> </span>wlan0
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="m">8</span>.8.8.8
 </code></pre></div>
 <h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <p>After initial setup:</p>
@@ -3019,7 +3055,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 30, 2026 16:47:09 UTC">August 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:12:11 UTC">December 14, 2026</span>
   </span>
 
     
