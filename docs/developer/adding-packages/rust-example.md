@@ -5,10 +5,10 @@ packaging it into a Yocto recipe so it ships in Calculinux images.
 
 ## Prerequisites
 
-- Calculinux build environment ready (Yocto Walnascar 4.3)
-- A working layer where you place custom recipes (e.g.,
-  `meta-calculinux-extended` or in `meta-calculinux-apps` if you want
-  to contribute back to us).
+- Calculinux build environment ready (Yocto 5.2, codename `walnascar`)
+- A working layer where you place custom recipes: your own `meta-<name>`
+  layer added to `kas-base.yaml`, or `meta-calculinux-apps` if you want to
+  contribute the recipe back to us.
 
 ## 1) Create the Rust utility
 
@@ -33,7 +33,7 @@ Add a `Cargo.lock` and set a version in `Cargo.toml`:
 [package]
 name = "hello-calculinux"
 version = "0.1.0"
-edition = "2026"
+edition = "2021"
 ```
 
 Commit the project to a Git repo (local or hosted):
@@ -110,20 +110,60 @@ Notes:
 - The `cargo` class handles Rust toolchain configuration for the target.
 - The `do_install()` step copies the compiled binary to `${bindir}`.
 
+### Vendoring the crates (offline builds)
+
+The `cargo` class does not fetch crates from the network during a build.
+Generate the crates include with `cargo-update-recipe-crates`, in this
+order - the generated file must exist before BitBake sees the `require`
+line, because `require` is a hard include and a missing file fails
+parsing:
+
+1. Add the class, but no `require` line yet:
+
+    ```bitbake
+    inherit cargo cargo-update-recipe-crates
+    ```
+
+2. Generate the file (it lands next to the recipe):
+
+    ```shell
+    bitbake -c update_crates hello-calculinux
+    ```
+
+3. Add the include and commit the generated file with the recipe:
+
+    ```bitbake
+    require ${BPN}-crates.inc
+    ```
+
+`glkcli` in `meta-calculinux-apps/recipes-games/glkcli/` is a working
+example: the recipe carries the `require` and the generated
+`glkcli-crates.inc` is committed next to it.
+
 ### Licensing workflow
 
 --8<-- "developer/adding-packages/_snippets/licensing-workflow.md"
 
-## 4) Add the package to your image
+## 4) Add the package to your image or to the feed
 
-Add the utility to your image with an `IMAGE_INSTALL` append. For example,
-in your distribution or image configuration or a bundle:
+Two delivery paths exist, and they are different recipes:
 
-```bitbake
-IMAGE_INSTALL:append = " hello-calculinux"
-```
+- **Into the image** - append to `IMAGE_INSTALL` in
+  `meta-calculinux-distro/recipes-core/image/calculinux-image.bb`:
 
-If you use a bundle (e.g., `calculinux-bundle.bb`), include it there.
+    ```bitbake
+    IMAGE_INSTALL:append = " hello-calculinux"
+    ```
+
+- **Into the package feed** (installable with `opkg` after flashing) - add
+  it to `meta-calculinux-apps/recipes-core/packagegroups/packagegroup-meta-calculinux-apps.bb`.
+  That packagegroup is a kas build target, so the packages it pulls in get
+  published to `opkg.calculinux.org`.
+
+Do **not** add it to `calculinux-bundle.bb`: that recipe does nothing but
+wrap the finished image into a RAUC update bundle
+(`RAUC_SLOT_rootfs = "calculinux-image"`), so an `IMAGE_INSTALL` there
+installs nothing.
 
 ## 5) Build and test
 
@@ -148,8 +188,10 @@ hello-calculinux
 
 ## Troubleshooting
 
-- If Rust is not available, add `meta-rust` and ensure the Rust toolchain
-  is enabled for your target.
+- If Rust is not available, you do not need an extra layer: this tree takes
+  Rust and Cargo from poky and pins `PREFERRED_VERSION_rust = "1.92%"`
+  through the meta-lts-mixins block in `kas-base.yaml`. Adding the archived
+  `meta-rust` layer on top can shadow those pinned recipes.
 - If the binary is not found during `do_install()`, check the
   `B/target/*/release/` path in the build logs and adjust the `find`
   command as needed.

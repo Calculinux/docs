@@ -2,16 +2,12 @@
 #
 # For more information on the vocabulary file format, see:
 # https://vale.sh/docs/keys/vocab#file-format
-#
 # This file supports regex patterns for more advanced matching:
 # https://vale.sh/docs/guides/regex
-#
 # Examples:
 #   (?i)MongoDB       - case-insensitive match
 #   [Oo]bservability  - character class alternative
-#
 # Technical terms, brand names, and project-specific words
-
 # Hardware Terms
 Calculinux
 PicoCalc
@@ -47,7 +43,6 @@ BIOS
 RTC
 MFD
 I²C
-
 # Software & Tools
 QEMU
 (?i)qemuarm
@@ -82,7 +77,6 @@ minicom
 miniterm
 Imager
 Balena
-
 # Commands
 kas-container
 adb
@@ -95,7 +89,6 @@ whoami
 uname
 df
 du
-
 # Packages & Libraries
 Realtek
 Waveshare
@@ -106,12 +99,10 @@ Adafruit
 DS3231
 (?i)WiFi
 Ethernet
-
 # File Systems
 ext4
 FAT32
 fs
-
 # Project Specific
 meta-calculinux
 meta-calculinux-distro
@@ -124,20 +115,17 @@ picocalc-BIOS
 Makefile
 unstripped
 unversioned
-
 # Names
 hisptoot
 johnlaur
 nekocharm
 benklop
 (?i)ClockworkPi
-
 # Locations and Entities
 (?i)GitHub
 CNAME
 Milk-V
 Duo256
-
 # Technical Concepts
 framebuffer
 framebuffer-driver
@@ -162,7 +150,6 @@ dmesg
 journalctl
 upgrade_tool
 luckfox_lyra
-
 # Common abbreviations
 DTB
 DT
@@ -183,7 +170,6 @@ NPU
 TOPS
 FLOPS
 VMs
-
 # Writing/Docs specific
 README
 CONTRIBUTING
@@ -201,7 +187,6 @@ Udemy
 subreddit
 uConsole
 RPi
-
 # Rust packaging examples
 [Nn]ewsboat
 [gG]lk[cC]li
@@ -212,7 +197,6 @@ kas-base.yaml
 kas-luckfox-lyra-bundle.yaml
 Layerindex
 layerindex
-
 # BitBake/Yocto recipe variables and functions
 SRCREV
 LIC_FILES_CHKSUM
@@ -230,7 +214,6 @@ prefetched
 prefetches
 reinstalls
 Async
-
 # Technical terms and jargon
 valac
 transpiles
@@ -290,7 +273,6 @@ PCBs
 distros
 markbirss's
 kapton
-
 # Package Names (from applications.md)
 acpid
 alsa-lib
@@ -311,7 +293,6 @@ hoard-of-bitfonts-commodore
 htop
 i2c-tools
 iwd
-uwific
 kbd-consolefonts
 kbd-keymaps
 kernel-modules
@@ -327,7 +308,6 @@ notcurses-tools
 ntp
 oldschool-console-fonts
 openssh
-opkg
 overlayfs-tools
 packagegroup-core-buildessential
 rauc
@@ -349,12 +329,9 @@ Sed
 scp
 sftp
 sshd
-downloader
 reinstallation
 alsamixer
 aplay
-adb
-fastboot
 pydoc
 lsusb
 CMake
@@ -362,7 +339,6 @@ SDKs
 Subfolder
 sudo
 sysroot
-autotools
 Chipsets
 IPs
 Hostnames
@@ -383,7 +359,6 @@ UUIDs
 soname
 ioctl
 ioctls
-
 # Terms surfaced by the documentation review
 libretro
 IPKs
@@ -405,7 +380,6 @@ picotool
 masscan
 spitools
 spidev-test
-
 # Timezone/configuration tooling
 calculinux-config
 ccfg
@@ -422,3 +396,10 @@ Typer
 unsquashfs
 tarfile
 conffile
+vendored
+Vendoring
+Makefile
+libcurl
+gettext
+Asciidoctor
+packagegroup

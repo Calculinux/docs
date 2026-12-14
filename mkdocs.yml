@@ -121,6 +121,9 @@ nav:
     - Using the Yocto SDK: developer/sdk.md
     - Calculinux Update System: developer/calculinux-update.md
     - Maintaining Feed Packages: developer/package-maintenance.md
+    - Adding Packages: developer/adding-packages.md
+    - Packaging a Rust Utility: developer/adding-packages/rust-example.md
+    - Packaging a Mixed C++/Rust Program: developer/adding-packages/newsboat.md
     - Contributing: developer/contributing.md
     - Project Ideas: developer/project-ideas.md
   
