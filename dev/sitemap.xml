@@ -25,7 +25,27 @@
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
+         <loc>https://calculinux.org/dev/developer/device-tree-overlays/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
          <loc>https://calculinux.org/dev/developer/emulator/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/developer/kernel-driver-config-fragments/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/developer/kernel/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/developer/m0-blink-test/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/developer/m0-core-tutorial/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
@@ -49,7 +69,23 @@
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
+         <loc>https://calculinux.org/dev/developer/adding-packages/cmake-example/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/developer/adding-packages/go-example/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/developer/adding-packages/meson-example/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
          <loc>https://calculinux.org/dev/developer/adding-packages/newsboat/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/developer/adding-packages/python-example/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
