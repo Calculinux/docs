@@ -103,6 +103,12 @@ combination — so **Feeds** sets both together:
 | **Continuous** | `ipk/walnascar/continuous` | `update/walnascar/continuous` |
 | **Testing** | `ipk/walnascar/testing` | `update/walnascar/pr` |
 
+Images ship already aligned to the feed they were built from: a release image
+has **Release** enabled, a continuous image **Continuous**, and a PR/testing
+image **Testing** — the same channel its package feed points at. The menu only
+shows a mismatch when the two files have been edited apart, and selecting a
+channel re-aligns them.
+
 The menu marks which channel is in use and offers to run `opkg update` after
 switching. The Testing channel carries unfinished pull-request builds; use it
 only to try one, and switch back afterwards.
