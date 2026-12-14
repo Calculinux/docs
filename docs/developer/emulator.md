@@ -111,11 +111,12 @@ After the image starts, the guest display opens in a 640x640 window (the
 shown in the terminal that started the AppImage. Press ++ctrl+a++ then ++x++
 to quit QEMU.
 
-Log in as `root` with password `root`, or as `pico` with password `calc`.
-The guest also accepts SSH:
+Log in on the serial console as `root` with password `root`, or as `pico`
+with password `calc`. SSH uses the `pico` account (`pico`/`calc` by
+default); root password login is disabled:
 
 ```shell
-ssh -p 2222 root@localhost
+ssh -p 2222 pico@localhost
 ```
 
 !!! tip "Use the serial console for boot problems"
