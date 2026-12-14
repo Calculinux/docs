@@ -4,7 +4,7 @@ The Calculinux CI publishes a standard Yocto cross-compilation SDK for
 application development. It is built from the same image the device runs and
 contains:
 
-- the cross toolchain (`gcc`, `g++`, `gdb`, binutils, `make`, `pkg-config`)
+- the cross toolchain (`gcc`, `g++`, `gdb`, binutils, `pkg-config`)
 - the target sysroot with headers and libraries
 - CMake, Meson, and Ninja
 - kernel headers and source for out-of-tree modules
@@ -182,7 +182,12 @@ scp hello root@<device-ip>:/tmp/
 ssh root@<device-ip> /tmp/hello
 ```
 
-Or deploy it to a running emulator:
+Log in with the credentials from the
+[First Boot guide](../getting-started/first-boot.md#initial-login)
+(`root`/`root` and `pico`/`calc` by default). Change them after the first
+login.
+
+Or deploy it to a running emulator AppImage:
 
 ```shell
 scp -P 2222 hello root@localhost:/tmp/
@@ -258,6 +263,9 @@ executable('hello', 'hello.c')
 
 ### Autotools and plain Make
 
+The SDK does not add a host `make` to your path. Use the `make` installed on
+your Linux host; the SDK provides the cross compiler and its environment.
+
 The SDK exports `CONFIGURE_FLAGS` with the correct `--target`, `--host`, and
 `--build` values:
 
@@ -290,13 +298,16 @@ package instead of copying a file, see
 
 ### In the emulator
 
-Start the emulator with SSH enabled (it is on by default at localhost port
-2222), then copy the binary into the guest:
+Start the emulator AppImage with SSH enabled (the launcher forwards localhost
+port 2222 by default), then copy the binary into the guest:
 
 ```shell
 scp -P 2222 hello root@localhost:/tmp/
 ssh -p 2222 root@localhost /tmp/hello
 ```
+
+A direct `runqemu ... slirp` session does not add the port 2222 forward; use
+the AppImage, or add a host forward if you started QEMU another way.
 
 The emulator runs the same `cortexa7t2hf-neon-vfpv4` packages, so the binary
 does not need a separate build. Hardware-specific behavior still has to be
@@ -333,12 +344,16 @@ In a second terminal on the host, open an SSH tunnel and keep it open:
 ssh -L 2345:localhost:2345 root@<device-ip>
 ```
 
-In a third terminal, source the SDK environment and start the cross debugger:
+In a third terminal, source the SDK environment, go to the directory with the
+host build, and start the cross debugger:
 
 ```shell
 source "$INSTALL_DIR"/environment-setup-*
-"$GDB" /tmp/hello
+"$GDB" ./hello
 ```
+
+The host copy is the `hello` you built earlier. The `/tmp/hello` copies are on
+the target and are not visible to the host gdb.
 
 At the `(gdb)` prompt:
 
@@ -423,7 +438,8 @@ curl -fsSL https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neo
 
 The SDK includes kernel headers and source in `usr/src/kernel/` for
 out-of-tree module development. They match the kernel shipped in the
-corresponding image, which keeps the module ABI aligned.
+corresponding image, which keeps the module ABI aligned. The build uses the
+host `make` and the SDK's cross compiler.
 
 1. Create a simple module:
 
