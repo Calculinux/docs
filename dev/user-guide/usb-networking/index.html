@@ -4048,23 +4048,31 @@ baud</strong>.</p>
 <p>The serial console is disabled in the image
 (<code>ENABLE_SERIAL_CONSOLE=0</code> in <code>/etc/default/usb-gadget-network</code>), so the
 host does not create <code>/dev/ttyACM0</code> on a stock system. Enable it first:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>sudo<span class="w"> </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/^ENABLE_SERIAL_CONSOLE=.*/ENABLE_SERIAL_CONSOLE=1/'</span><span class="w"> </span>/etc/default/usb-gadget-network
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>usb-gadget-network
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># For this boot only (the override lives in /run and is lost at reboot)</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--serial<span class="w"> </span>on
 </code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="c1"># Persistent: survives reboots</span>
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>sudo<span class="w"> </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/^ENABLE_SERIAL_CONSOLE=.*/ENABLE_SERIAL_CONSOLE=1/'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="w">    </span>/etc/default/usb-gadget-network
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>usb-gadget-network
+</code></pre></div>
+<p><code>usb-modeswitch</code> is explicitly the <em>temporary</em> switch: it writes
+<code>/run/usb-gadget-network.env</code> and <code>--clear</code> removes it. Use the second form
+if you want the console every boot.</p>
 <p>Reconnect the USB cable to your computer afterwards; the ACM function is
 only created when the gadget is assembled.</p>
 </div>
 <h3 id="accessing-the-console">Accessing the Console<a class="headerlink" href="#accessing-the-console" title="Permanent link">&para;</a></h3>
 <p><strong>On Linux/macOS:</strong></p>
 <p>The device appears as <code>/dev/ttyACM0</code> (Linux) or <code>/dev/tty.usbmodem*</code> (macOS):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="c1"># Linux - using screen</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>screen<span class="w"> </span>/dev/ttyACM0<span class="w"> </span><span class="m">1500000</span>
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>
-<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="c1"># Linux - using miniterm</span>
-<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>python3<span class="w"> </span>-m<span class="w"> </span>serial.tools.miniterm<span class="w"> </span>/dev/ttyACM0<span class="w"> </span><span class="m">1500000</span>
-<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>
-<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a><span class="c1"># macOS - using screen</span>
-<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>screen<span class="w"> </span>/dev/tty.usbmodem*<span class="w"> </span><span class="m">1500000</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># Linux - using screen</span>
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>screen<span class="w"> </span>/dev/ttyACM0<span class="w"> </span><span class="m">1500000</span>
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>
+<a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a><span class="c1"># Linux - using miniterm</span>
+<a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a>python3<span class="w"> </span>-m<span class="w"> </span>serial.tools.miniterm<span class="w"> </span>/dev/ttyACM0<span class="w"> </span><span class="m">1500000</span>
+<a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>
+<a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a><span class="c1"># macOS - using screen</span>
+<a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a>screen<span class="w"> </span>/dev/tty.usbmodem*<span class="w"> </span><span class="m">1500000</span>
 </code></pre></div>
 <p><strong>On Windows:</strong></p>
 <p>The device appears as a COM port in Device Manager:</p>
@@ -4077,9 +4085,9 @@ only created when the gadget is assembled.</p>
 </ol>
 <h3 id="login">Login<a class="headerlink" href="#login" title="Permanent link">&para;</a></h3>
 <p>Once connected, you'll see a login prompt:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Calculinux<span class="w"> </span><span class="m">1</span>.0.0-dev+abc1234<span class="w"> </span>luckfox-lyra<span class="w"> </span>ttyGS0
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>
-<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>luckfox-lyra<span class="w"> </span>login:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Calculinux<span class="w"> </span><span class="m">1</span>.0.0-dev+abc1234<span class="w"> </span>luckfox-lyra<span class="w"> </span>ttyGS0
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>
+<a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a>luckfox-lyra<span class="w"> </span>login:
 </code></pre></div>
 <p>Login with:</p>
 <ul>
@@ -4108,7 +4116,7 @@ only created when the gadget is assembled.</p>
 <h3 id="using-usb-modeswitch">Using usb-modeswitch<a class="headerlink" href="#using-usb-modeswitch" title="Permanent link">&para;</a></h3>
 <p>The <code>usb-modeswitch</code> command provides temporary USB configuration changes without editing files. Changes are stored in <code>/run/usb-gadget-network.env</code> and persist until cleared or rebooted.</p>
 <h4 id="switch-to-host-mode">Switch to Host Mode<a class="headerlink" href="#switch-to-host-mode" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--mode<span class="w"> </span>host
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--mode<span class="w"> </span>host
 </code></pre></div>
 <p>After this command:</p>
 <ul>
@@ -4118,91 +4126,91 @@ only created when the gadget is assembled.</p>
 </ul>
 <h4 id="switch-back-to-gadget-mode">Switch Back to Gadget Mode<a class="headerlink" href="#switch-back-to-gadget-mode" title="Permanent link">&para;</a></h4>
 <p>Via WiFi or serial console:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--mode<span class="w"> </span>gadget
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--mode<span class="w"> </span>gadget
 </code></pre></div>
 <h4 id="change-usb-protocol">Change USB Protocol<a class="headerlink" href="#change-usb-protocol" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># RNDIS (default — Windows + Linux)</span>
-<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--protocol<span class="w"> </span>rndis
-<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>
-<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="c1"># ECM (macOS)</span>
-<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--protocol<span class="w"> </span>ecm
-<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a>
-<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="c1"># Both ECM and RNDIS (usually avoid on Linux hosts)</span>
-<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--protocol<span class="w"> </span>both
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># RNDIS (default — Windows + Linux)</span>
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--protocol<span class="w"> </span>rndis
+<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>
+<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="c1"># ECM (macOS)</span>
+<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--protocol<span class="w"> </span>ecm
+<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a>
+<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a><span class="c1"># Both ECM and RNDIS (usually avoid on Linux hosts)</span>
+<a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--protocol<span class="w"> </span>both
 </code></pre></div>
 <h4 id="toggle-additional-functions">Toggle Additional Functions<a class="headerlink" href="#toggle-additional-functions" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># Enable USB serial console</span>
-<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--serial<span class="w"> </span>on
-<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a>
-<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="c1"># Disable USB networking (serial only)</span>
-<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--network<span class="w"> </span>off<span class="w"> </span>--serial<span class="w"> </span>on
+<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="c1"># Enable USB serial console</span>
+<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--serial<span class="w"> </span>on
+<a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>
+<a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a><span class="c1"># Disable USB networking (serial only)</span>
+<a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--network<span class="w"> </span>off<span class="w"> </span>--serial<span class="w"> </span>on
 </code></pre></div>
 <h4 id="clear-temporary-overrides">Clear Temporary Overrides<a class="headerlink" href="#clear-temporary-overrides" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="c1"># Remove all temporary settings and return to defaults</span>
-<a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--clear
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="c1"># Remove all temporary settings and return to defaults</span>
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>sudo<span class="w"> </span>usb-modeswitch<span class="w"> </span>--clear
 </code></pre></div>
 <h4 id="check-current-settings">Check Current Settings<a class="headerlink" href="#check-current-settings" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>usb-modeswitch<span class="w"> </span>--status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>usb-modeswitch<span class="w"> </span>--status
 </code></pre></div>
 <p>Output shows current configuration:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>USB_MODE=gadget
-<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>USB_PROTOCOL=rndis
-<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a>ENABLE_SERIAL_CONSOLE=0
-<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a>ENABLE_NETWORK=1
-<a id="__codelineno-46-5" name="__codelineno-46-5" href="#__codelineno-46-5"></a>ENABLE_ADB=0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>USB_MODE=gadget
+<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a>USB_PROTOCOL=rndis
+<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a>ENABLE_SERIAL_CONSOLE=0
+<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a>ENABLE_NETWORK=1
+<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>ENABLE_ADB=0
 </code></pre></div>
 <p><code>ENABLE_ADB</code> is a leftover field: the ADB function has been removed from the
 gadget, and the service ignores it.</p>
 <h3 id="persistent-configuration">Persistent Configuration<a class="headerlink" href="#persistent-configuration" title="Permanent link">&para;</a></h3>
 <p>To make USB mode changes permanent, edit <code>/etc/default/usb-gadget-network</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/default/usb-gadget-network
+<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/default/usb-gadget-network
 </code></pre></div>
 <p>Available settings:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a><span class="c1"># USB port mode</span>
-<a id="__codelineno-48-2" name="__codelineno-48-2" href="#__codelineno-48-2"></a><span class="nv">USB_MODE</span><span class="o">=</span>gadget<span class="w">  </span><span class="c1"># or "host"</span>
-<a id="__codelineno-48-3" name="__codelineno-48-3" href="#__codelineno-48-3"></a>
-<a id="__codelineno-48-4" name="__codelineno-48-4" href="#__codelineno-48-4"></a><span class="c1"># Network protocol (gadget mode only)</span>
-<a id="__codelineno-48-5" name="__codelineno-48-5" href="#__codelineno-48-5"></a><span class="nv">USB_PROTOCOL</span><span class="o">=</span>rndis<span class="w">  </span><span class="c1"># or "ecm" / "both"</span>
-<a id="__codelineno-48-6" name="__codelineno-48-6" href="#__codelineno-48-6"></a>
-<a id="__codelineno-48-7" name="__codelineno-48-7" href="#__codelineno-48-7"></a><span class="c1"># Optional features</span>
-<a id="__codelineno-48-8" name="__codelineno-48-8" href="#__codelineno-48-8"></a><span class="nv">ENABLE_SERIAL_CONSOLE</span><span class="o">=</span><span class="m">0</span><span class="w">  </span><span class="c1"># 1=enable, 0=disable</span>
-<a id="__codelineno-48-9" name="__codelineno-48-9" href="#__codelineno-48-9"></a><span class="nv">ENABLE_NETWORK</span><span class="o">=</span><span class="m">1</span><span class="w">         </span><span class="c1"># 1=enable, 0=disable</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a><span class="c1"># USB port mode</span>
+<a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a><span class="nv">USB_MODE</span><span class="o">=</span>gadget<span class="w">  </span><span class="c1"># or "host"</span>
+<a id="__codelineno-49-3" name="__codelineno-49-3" href="#__codelineno-49-3"></a>
+<a id="__codelineno-49-4" name="__codelineno-49-4" href="#__codelineno-49-4"></a><span class="c1"># Network protocol (gadget mode only)</span>
+<a id="__codelineno-49-5" name="__codelineno-49-5" href="#__codelineno-49-5"></a><span class="nv">USB_PROTOCOL</span><span class="o">=</span>rndis<span class="w">  </span><span class="c1"># or "ecm" / "both"</span>
+<a id="__codelineno-49-6" name="__codelineno-49-6" href="#__codelineno-49-6"></a>
+<a id="__codelineno-49-7" name="__codelineno-49-7" href="#__codelineno-49-7"></a><span class="c1"># Optional features</span>
+<a id="__codelineno-49-8" name="__codelineno-49-8" href="#__codelineno-49-8"></a><span class="nv">ENABLE_SERIAL_CONSOLE</span><span class="o">=</span><span class="m">0</span><span class="w">  </span><span class="c1"># 1=enable, 0=disable</span>
+<a id="__codelineno-49-9" name="__codelineno-49-9" href="#__codelineno-49-9"></a><span class="nv">ENABLE_NETWORK</span><span class="o">=</span><span class="m">1</span><span class="w">         </span><span class="c1"># 1=enable, 0=disable</span>
 </code></pre></div>
 <p>After editing, restart the service:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>usb-gadget-network
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>usb-gadget-network
 </code></pre></div>
 <h3 id="using-usb-storage-in-host-mode">Using USB Storage in Host Mode<a class="headerlink" href="#using-usb-storage-in-host-mode" title="Permanent link">&para;</a></h3>
 <p>When in host mode, connected USB storage devices appear as block devices:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="c1"># List USB devices</span>
-<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>lsusb
-<a id="__codelineno-50-3" name="__codelineno-50-3" href="#__codelineno-50-3"></a>
-<a id="__codelineno-50-4" name="__codelineno-50-4" href="#__codelineno-50-4"></a><span class="c1"># Check for storage devices</span>
-<a id="__codelineno-50-5" name="__codelineno-50-5" href="#__codelineno-50-5"></a>ls<span class="w"> </span>/dev/sd*
-<a id="__codelineno-50-6" name="__codelineno-50-6" href="#__codelineno-50-6"></a>
-<a id="__codelineno-50-7" name="__codelineno-50-7" href="#__codelineno-50-7"></a><span class="c1"># Mount USB drive</span>
-<a id="__codelineno-50-8" name="__codelineno-50-8" href="#__codelineno-50-8"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/usb
-<a id="__codelineno-50-9" name="__codelineno-50-9" href="#__codelineno-50-9"></a>sudo<span class="w"> </span>mount<span class="w"> </span>/dev/sda1<span class="w"> </span>/mnt/usb
-<a id="__codelineno-50-10" name="__codelineno-50-10" href="#__codelineno-50-10"></a>
-<a id="__codelineno-50-11" name="__codelineno-50-11" href="#__codelineno-50-11"></a><span class="c1"># Access files</span>
-<a id="__codelineno-50-12" name="__codelineno-50-12" href="#__codelineno-50-12"></a>ls<span class="w"> </span>/mnt/usb
-<a id="__codelineno-50-13" name="__codelineno-50-13" href="#__codelineno-50-13"></a>
-<a id="__codelineno-50-14" name="__codelineno-50-14" href="#__codelineno-50-14"></a><span class="c1"># Unmount when done</span>
-<a id="__codelineno-50-15" name="__codelineno-50-15" href="#__codelineno-50-15"></a>sudo<span class="w"> </span>umount<span class="w"> </span>/mnt/usb
+<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a><span class="c1"># List USB devices</span>
+<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>lsusb
+<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>
+<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a><span class="c1"># Check for storage devices</span>
+<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a>ls<span class="w"> </span>/dev/sd*
+<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>
+<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a><span class="c1"># Mount USB drive</span>
+<a id="__codelineno-51-8" name="__codelineno-51-8" href="#__codelineno-51-8"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/mnt/usb
+<a id="__codelineno-51-9" name="__codelineno-51-9" href="#__codelineno-51-9"></a>sudo<span class="w"> </span>mount<span class="w"> </span>/dev/sda1<span class="w"> </span>/mnt/usb
+<a id="__codelineno-51-10" name="__codelineno-51-10" href="#__codelineno-51-10"></a>
+<a id="__codelineno-51-11" name="__codelineno-51-11" href="#__codelineno-51-11"></a><span class="c1"># Access files</span>
+<a id="__codelineno-51-12" name="__codelineno-51-12" href="#__codelineno-51-12"></a>ls<span class="w"> </span>/mnt/usb
+<a id="__codelineno-51-13" name="__codelineno-51-13" href="#__codelineno-51-13"></a>
+<a id="__codelineno-51-14" name="__codelineno-51-14" href="#__codelineno-51-14"></a><span class="c1"># Unmount when done</span>
+<a id="__codelineno-51-15" name="__codelineno-51-15" href="#__codelineno-51-15"></a>sudo<span class="w"> </span>umount<span class="w"> </span>/mnt/usb
 </code></pre></div>
 <h3 id="troubleshooting-mode-switching">Troubleshooting Mode Switching<a class="headerlink" href="#troubleshooting-mode-switching" title="Permanent link">&para;</a></h3>
 <p><strong>USB device not detected in host mode:</strong></p>
 <p>Check current mode:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>cat<span class="w"> </span>/etc/default/usb-gadget-network<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>USB_MODE
-<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a><span class="c1"># Or check runtime override:</span>
-<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>cat<span class="w"> </span>/run/usb-gadget-network.env<span class="w"> </span><span class="m">2</span>&gt;/dev/null
+<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>cat<span class="w"> </span>/etc/default/usb-gadget-network<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>USB_MODE
+<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a><span class="c1"># Or check runtime override:</span>
+<a id="__codelineno-52-3" name="__codelineno-52-3" href="#__codelineno-52-3"></a>cat<span class="w"> </span>/run/usb-gadget-network.env<span class="w"> </span><span class="m">2</span>&gt;/dev/null
 </code></pre></div>
 <p>Verify no gadget is bound:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>ls<span class="w"> </span>/sys/kernel/config/usb_gadget/
-<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a><span class="c1"># Should be empty or g1 should not exist when in host mode</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>ls<span class="w"> </span>/sys/kernel/config/usb_gadget/
+<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a><span class="c1"># Should be empty or g1 should not exist when in host mode</span>
 </code></pre></div>
 <p>Check for connected USB devices:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>lsusb
-<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>usb<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+<div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>lsusb
+<a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>usb<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
 </code></pre></div>
 <p><strong>Can't switch back to gadget mode:</strong></p>
 <p>If you lose all network access and can't switch back:</p>
@@ -4243,7 +4251,7 @@ gadget, and the service ignores it.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:51:22 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 03:04:36 UTC">December 14, 2026</span>
   </span>
 
     
