@@ -70,8 +70,8 @@ Use `develop/continuous` or `walnascar/release` only if the corresponding
 directory contains an AppImage for your architecture; not every feed
 publishes one. Tagged releases may publish a versioned file such as
 `calculinux-emulator-x86_64-<tag>.AppImage`, and may attach the AppImage to
-the GitHub release. Use `--list` and the directory listing to see what is
-currently published.
+the GitHub release. Check the directory listing for the AppImage; `--list`
+shows the system images the launcher can boot.
 
 !!! tip "Check the host architecture"
 
@@ -257,8 +257,8 @@ make qemu-image
 `local/` for that image's overlay, so you can rebuild the image and start
 again with `--reset` without touching downloaded images.
 
-For a direct QEMU run from a kas shell, without the AppImage, see
-[Building Calculinux](building.md) and
+For the image build, see [Building Calculinux](building.md). For a direct
+QEMU run from a kas shell, without the AppImage, see
 [QEMU.md](https://github.com/Calculinux/meta-calculinux/blob/main/docs/QEMU.md)
 in the meta-calculinux repository.
 
