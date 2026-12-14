@@ -3378,8 +3378,8 @@
 </div>
 <p>console uses the Terminus 6×12 font (<code>CONFIG_FONT_TER6x12</code>), so the text area is
 53×26 characters — the kernel reports exactly that at boot
-(<code>Console: switching to colour frame buffer device 53x26</code>). Many applications
-assume 80 columns, so text wraps; that is manageable with the right terminal
+(<code>Console: switching to colour frame buffer device 53x26</code>). Applications that
+assume 80 columns will wrap; that is manageable with the right terminal
 configuration.</p>
 <h3 id="spi-configuration">SPI Configuration<a class="headerlink" href="#spi-configuration" title="Permanent link">&para;</a></h3>
 <p>The display connects via SPI with the following characteristics:</p>
@@ -3421,7 +3421,7 @@ configuration.</p>
 <strong>53 columns × 26 rows</strong>. This is smaller than most software expects:</p>
 <ul>
 <li>Standard terminal: 80×24 or larger</li>
-<li>Many applications assume at least 80 columns</li>
+<li>Software written for 80 columns wraps</li>
 <li>Text lines will often wrap, requiring horizontal scrolling</li>
 <li>Some TUI applications may have layout issues</li>
 </ul>
@@ -3631,9 +3631,10 @@ commands.</p>
 </ul>
 <p><strong>Driver Location</strong>: <code>drivers/picocalc_mfd/</code> in
 <a href="https://github.com/Calculinux/picocalc-drivers">picocalc-drivers</a> (the tree is
-derived from the community driver by <em>hisptoot</em>, credited in the Kconfig).</p>
+derived from the community driver by <em>hisptoot</em>, credited in the kernel
+configuration).</p>
 <div class="admonition info">
-<p class="admonition-title">There is no separate <code>picocalc_kbd</code> module in the image</p>
+<p class="admonition-title">No separate <code>picocalc_kbd</code> module in the image</p>
 <p>The plain keyboard-only driver is not built for the shipped kernel, so
 <code>modprobe picocalc_kbd</code> fails with "Module not found". Everything the
 keyboard does goes through the MFD stack.</p>
@@ -3908,7 +3909,7 @@ File a bug report with:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 02:56:53 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 03:01:46 UTC">December 14, 2026</span>
   </span>
 
     
