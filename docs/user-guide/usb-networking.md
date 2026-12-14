@@ -614,13 +614,20 @@ baud**.
     host does not create `/dev/ttyACM0` on a stock system. Enable it first:
 
     ```shell
+    # For this boot only (the override lives in /run and is lost at reboot)
     sudo usb-modeswitch --serial on
     ```
 
-    `usb-modeswitch` writes the setting and restarts the gadget for you. The
-    equivalent by hand is
-    `sed -i 's/^ENABLE_SERIAL_CONSOLE=.*/ENABLE_SERIAL_CONSOLE=1/' /etc/default/usb-gadget-network`
-    followed by `systemctl restart usb-gadget-network`.
+    ```shell
+    # Persistent: survives reboots
+    sudo sed -i 's/^ENABLE_SERIAL_CONSOLE=.*/ENABLE_SERIAL_CONSOLE=1/' \
+        /etc/default/usb-gadget-network
+    sudo systemctl restart usb-gadget-network
+    ```
+
+    `usb-modeswitch` is explicitly the *temporary* switch: it writes
+    `/run/usb-gadget-network.env` and `--clear` removes it. Use the second form
+    if you want the console every boot.
 
     Reconnect the USB cable to your computer afterwards; the ACM function is
     only created when the gadget is assembled.

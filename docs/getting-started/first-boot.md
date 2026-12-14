@@ -197,10 +197,15 @@ USB networking is the easiest way to get started with Calculinux. Simply connect
     The default USB gadget protocol is **RNDIS**, which works on Windows and Linux. macOS needs **ECM** instead — see [USB Networking](../user-guide/usb-networking.md#switching-protocols).
 
     Switching protocol is a command **on the PicoCalc**, so you need a shell
-    first. On a fresh device that means the [hardware serial console](../hardware/serial/console-access.md)
-    (the onboard CH340 on the PicoCalc's USB-C port, 1500000 8N1) or WiFi; then
-    run `sudo usb-modeswitch --protocol ecm` and reconnect the USB-C data port to
-    the Mac.
+    first. On a fresh device that means WiFi, or the
+    [hardware serial console](../hardware/serial/console-access.md): the onboard
+    CH340 appears as `/dev/ttyUSB0` on Linux and
+    `/dev/tty.usbserial-*` on macOS (`screen /dev/tty.usbserial-XXXX 1500000`).
+
+    Then run `sudo usb-modeswitch --protocol ecm` and reconnect the USB-C data
+    port to the Mac. That switch is **temporary** (it lives in
+    `/run/usb-gadget-network.env`); to keep it, set `USB_PROTOCOL=ecm` in
+    `/etc/default/usb-gadget-network` and restart `usb-gadget-network`.
 
 **What you get with USB networking:**
 
@@ -210,7 +215,9 @@ USB networking is the easiest way to get started with Calculinux. Simply connect
 - ✅ macOS via ECM (`usb-modeswitch --protocol ecm`)
 - ✅ Static IP (`192.168.7.2`) always available
 - ✅ DHCP support for internet sharing
-- ⚙️ USB serial console at 1500000 baud — **opt-in**, `sudo usb-modeswitch --serial on`
+- ⚙️ USB serial console at 1500000 baud — **opt-in**: `sudo usb-modeswitch --serial on`
+  for this boot, or set `ENABLE_SERIAL_CONSOLE=1` in
+  `/etc/default/usb-gadget-network` to keep it
 - ✅ SSH over USB (no ADB required)
 
 ### WiFi Setup (USB Adapter Required)
