@@ -426,3 +426,4 @@ dtc
 dtbo
 initramfs
 sysfs
+armhf

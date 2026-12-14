@@ -48,6 +48,8 @@ update bundle (`RAUC_SLOT_rootfs = "calculinux-image"`), so an
   a recipe with a placeholder checksum; the first failure prints the
   correct value.
 
+--8<-- "developer/adding-packages/_snippets/instruction-set.md"
+
 ## Common mistakes
 
 - **Adding a package to the bundle recipe.** It is the RAUC wrapper, not
