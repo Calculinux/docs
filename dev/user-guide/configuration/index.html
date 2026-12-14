@@ -1358,6 +1358,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#feeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feeds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#other-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2400,6 +2411,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#feeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feeds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#other-settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2484,14 +2506,13 @@
 
 
 <h1 id="system-configuration">System Configuration<a class="headerlink" href="#system-configuration" title="Permanent link">&para;</a></h1>
-<p><code>calculinux-config</code> (<code>ccfg</code>) is a small-screen ncurses setup tool for the
-settings stored in <code>/etc</code> and <code>/etc/default</code>. It fits the PicoCalc display
-(about 40×20 with the unifont, 53×26 with the default cruft font); run it on
-the LCD console or over SSH.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>calculinux-config
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># or</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>ccfg
+<p><code>pico-config</code> is a small-screen ncurses setup tool for the settings stored in
+<code>/etc</code> and <code>/etc/default</code>. It fits the PicoCalc display (about 40×20 with the
+unifont, 53×26 with the default cruft font); run it on the LCD console or over
+SSH.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>pico-config
 </code></pre></div>
+<p><code>calculinux-config</code> and <code>ccfg</code> are kept as aliases, so older notes still work.</p>
 <h2 id="menus">Menus<a class="headerlink" href="#menus" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2526,8 +2547,12 @@ the LCD console or over SSH.</p>
 <td>Launches <a href="../wifi/"><code>uwific</code></a></td>
 </tr>
 <tr>
+<td>Feeds</td>
+<td>Switches both the package and the update feed (see <a href="#feeds">Feeds</a>)</td>
+</tr>
+<tr>
 <td>Updates</td>
-<td>Launches <a href="../updates/"><code>cup</code></a></td>
+<td><a href="../updates/"><code>cup</code></a> install / reconcile / status</td>
 </tr>
 </tbody>
 </table>
@@ -2568,12 +2593,72 @@ up — so <code>dmesg</code> shows something like:</p>
 </code></pre></div>
 <p><code>timedatectl</code> reports the hardware clock as <code>RTC time</code> and keeps it in UTC
 (<code>RTC in local TZ: no</code>), so changing the time zone does not touch it.</p>
-<p>Note that the image masks <code>hwclock.service</code>, so the system time is <strong>not</strong>
-written back to the RTC. A running system with NTP stays accurate, but the
-RTC itself drifts; after a long powered-off period expect the boot clock to
-be off until NTP corrects it.</p>
+<p>The system clock is written back to the RTC by <code>hwclock-save</code>: ten minutes
+after boot, then once a day, and again at shutdown. Without the <code>ds3231-rtc</code>
+overlay there is no <code>/dev/rtc0</code> and the unit does nothing.</p>
+<p>The write uses UTC (<code>--utc</code>) to match <code>RTC in local TZ: no</code>, and it keeps no
+drift-correction file: <code>/etc/adjtime</code> would be a pointless write into the
+overlay on a read-only root filesystem, and the network supplies the accuracy
+anyway. Check it with <code>systemctl status hwclock-save.timer</code> and
+<code>journalctl -u hwclock-save</code>.</p>
 <p>To enable the overlay, add it to <code>/etc/device-tree-overlays.conf</code> (or use
-<strong>Hardware → Overlays</strong> in <code>calculinux-config</code>) and reboot.</p>
+<strong>Hardware → Overlays</strong> in <code>pico-config</code>) and reboot.</p>
+<h2 id="feeds">Feeds<a class="headerlink" href="#feeds" title="Permanent link">&para;</a></h2>
+<p>A Calculinux device reads from two feeds: <code>opkg</code> installs packages from
+<code>/etc/opkg/base-feeds.conf</code>, and <code>cup</code> installs update bundles from the
+channels listed in <code>/etc/calculinux-update/calculinux-update.toml</code>. They have
+to agree — a release bundle on top of continuous packages is not a supported
+combination — so <strong>Feeds</strong> sets both together:</p>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Packages (<code>opkg</code>)</th>
+<th>Update bundles (<code>cup</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Release</strong></td>
+<td><code>ipk/walnascar/release</code></td>
+<td><code>update/walnascar/release</code></td>
+</tr>
+<tr>
+<td><strong>Continuous</strong></td>
+<td><code>ipk/walnascar/continuous</code></td>
+<td><code>update/walnascar/continuous</code></td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td><code>ipk/walnascar/testing</code></td>
+<td><code>update/walnascar/pr</code></td>
+</tr>
+</tbody>
+</table>
+<p>The menu marks which channel is in use and offers to run <code>opkg update</code> after
+switching. The Testing channel carries unfinished pull-request builds; use it
+only to try one, and switch back afterwards.</p>
+<p>Switching changes where <strong>new</strong> packages and bundles come from. It does not
+touch what is already installed: packages you installed while on Continuous
+stay as they are after moving to Release, and <code>cup install</code> for the same
+release and kernel does not reinstall them. If you are returning from Testing,
+check what you installed from it and remove anything you no longer want:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>opkg<span class="w"> </span>list-installed
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>remove<span class="w"> </span>&lt;package&gt;
+</code></pre></div>
+<p>To do the same by hand — this example changes <strong>Continuous to Release</strong>; edit
+the two paths for any other move:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># opkg: rewrite the subfolder in every source line</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s#/ipk/walnascar/continuous/#/ipk/walnascar/release/#g'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>/etc/opkg/base-feeds.conf
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># cup: in /etc/calculinux-update/calculinux-update.toml set</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1">#   enable = true  on the channel you are moving to (its "path" must match</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">#                  the subfolder you used above: /update/walnascar/&lt;channel&gt;,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1">#                  or /update/walnascar/pr for the Testing packages)</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="c1">#   enable = false on every other channel</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>update
+</code></pre></div>
 <h2 id="other-settings">Other settings<a class="headerlink" href="#other-settings" title="Permanent link">&para;</a></h2>
 <p>The remaining menus cover the settings that live in <code>/etc/default</code> and the
 systemd configuration: console font/backend, device-tree overlays, LEDs and
@@ -2602,7 +2687,7 @@ merges into the next boot, as the menu states.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 00:12:11 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 18:16:58 UTC">December 14, 2026</span>
   </span>
 
     
