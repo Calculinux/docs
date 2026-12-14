@@ -80,8 +80,8 @@ gunzip calculinux-*.wic.gz
 7z x calculinux-*.wic.gz
 ```
 
-balenaEtcher and Rufus both write the `.wic.gz` directly, so you only need to
-decompress for `dd`.
+[balenaEtcher](https://www.balena.io/etcher/) and Rufus both write the
+`.wic.gz` directly, so you only need to decompress for `dd`.
 
 ## Step 2: Flash SD Card
 
