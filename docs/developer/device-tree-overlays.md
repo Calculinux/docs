@@ -9,7 +9,7 @@ Overlay sources are part of
 [picocalc-drivers](https://github.com/Calculinux/picocalc-drivers), in one of
 three directories (all are built, you pick the one that fits):
 
-```
+```text
 devicetree-overlays/     # board-generic: ds3231-rtc, 100khz-i2c
 overlays/                # same, older location; overlay-symbols.txt lives here
 luckfox-lyra/overlays/   # Lyra-specific: pcm5102a-i2s, neo-m8n-gps, sx1262-lora

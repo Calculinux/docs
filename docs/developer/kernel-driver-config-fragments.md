@@ -7,7 +7,7 @@ recipe change.
 
 ## Where fragments live
 
-```
+```text
 meta-picocalc-bsp-rockchip/recipes-kernel/linux/files/
 ├── base-configs.cfg      # core options the image needs
 ├── display.cfg           # panel, DRM, backlight
