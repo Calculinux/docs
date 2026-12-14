@@ -46,7 +46,7 @@ the image; the names carry no meaning for you, and only the URLs matter.
 
 The two `cortexa7` feeds are the same CPU.
 `cortexa7t2hf-neon-vfpv4` holds the Thumb-2 packages, and
-`cortexa7hf-neon-vfpv4` holds the few packages whose build is pinned to ARM
+`cortexa7hf-neon-vfpv4` holds packages whose build is pinned to ARM
 (non-Thumb) mode, such as `dosbox-x`, `mosh` and `libmad`.
 Missing one of the two hides those packages from `opkg`.
 
@@ -234,6 +234,11 @@ src/gz uri-cortexa7t2hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/r
 src/gz uri-cortexa7hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/release/cortexa7hf-neon-vfpv4
 src/gz uri-luckfox_lyra-0 https://opkg.calculinux.org/ipk/walnascar/release/luckfox_lyra
 ```
+
+If your file has only three lines, the image predates the ARM-mode feed.
+Add the `uri-cortexa7hf-neon-vfpv4-0` line with the same codename and feed
+type as the others; without it, ARM-mode packages such as `dosbox-x`, `mosh`
+and `libmad` stay hidden from `opkg`.
 
 Then update:
 
