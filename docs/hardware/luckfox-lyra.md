@@ -17,8 +17,11 @@ The Luckfox Lyra provides significant computing power in a small form factor, pe
 | **Luckfox Lyra B (SPI NAND)** | 128MB | 256MB SPI NAND| No | ✅ Supported ([NAND must be erased](../troubleshooting/erase-nand.md)) |
 | **Luckfox Lyra Plus** | 128MB | 256 MB SPI NAND | Yes (10/100) | ❓ Untested (Requires a custom printed backplate) |
 
-!!! tip "Recommended Version"
-    The standard 128MB model with SPI NAND is recommended for better compatibility with future features.
+!!! tip "Which model?"
+    The SD-card-only 128MB model is the simplest: it boots the card and needs no
+    preparation. The SPI NAND variants work too, but the boot ROM tries NAND
+    first, so the NAND must be erased before the board will boot Calculinux from
+    SD card (see the [SPI NAND Erase Guide](../troubleshooting/erase-nand.md)).
 
 !!! warning "SPI NAND Must Be Erased"
     If your board has SPI NAND, you **must erase it** before Calculinux will boot from SD card. The boot ROM always tries NAND first. See the comprehensive [SPI NAND Erase Guide](../troubleshooting/erase-nand.md) for detailed step-by-step instructions.
