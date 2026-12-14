@@ -66,6 +66,9 @@ sha256sum -c "calculinux-emulator-${ARCH}.AppImage.sha256"
 chmod +x "calculinux-emulator-${ARCH}.AppImage"
 ```
 
+The remaining examples use the `x86_64` filename. On an aarch64 host, replace
+`x86_64` with `aarch64` in the commands.
+
 Use `develop/continuous` or `walnascar/release` only if the corresponding
 directory contains an AppImage for your architecture; not every feed
 publishes one. Tagged releases may publish a versioned file such as
@@ -155,7 +158,7 @@ Examples:
 # See what is available and what is already downloaded
 ./calculinux-emulator-x86_64.AppImage --list
 
-# Boot the latest main build without opening the launcher
+# Boot the downloaded main image without opening the launcher
 ./calculinux-emulator-x86_64.AppImage --select continuous-main
 
 # Boot the image used last time
@@ -171,6 +174,10 @@ Examples:
 # Start over from the read-only base image
 ./calculinux-emulator-x86_64.AppImage --reset
 ```
+
+`--select` reuses a downloaded image without checking for a newer build.
+Add `--update-image` to fetch one first; replacing an image discards its saved
+changes.
 
 Use `--` to pass extra arguments to QEMU.
 
@@ -247,12 +254,13 @@ A state directory from an older AppImage layout is converted on first run.
 ## Boot your own build
 
 If you build the `calculinux-qemuarm` image yourself, pass the deployed image
-to `--image`:
+to `--image`. Run this from the workspace root, the directory that contains
+`meta-calculinux` and `build`:
 
 ```shell
-make qemu-image
+make -C meta-calculinux qemu-image
 
-./calculinux-emulator-x86_64.AppImage \
+"$HOME/opt/calculinux-emulator/calculinux-emulator-x86_64.AppImage" \
     --image build/tmp/deploy/images/calculinux-qemuarm/calculinux-image-calculinux-qemuarm.rootfs.wic.qcow2c
 ```
 
@@ -311,7 +319,16 @@ still offered; `--list` shows them. To use a local index, set
 
 ### The download fails or the checksum does not match
 
-Remove the incomplete image and try again:
+Retry the download first; an interrupted download resumes from its `.part`
+files:
+
+```shell
+./calculinux-emulator-x86_64.AppImage --select continuous-main
+```
+
+If the checksum still fails, the launcher discards the partial file and you
+can retry. `--remove continuous-main` deletes the image **and its saved guest
+changes**, so use it only after backing up anything you need from the guest:
 
 ```shell
 ./calculinux-emulator-x86_64.AppImage --remove continuous-main
