@@ -72,7 +72,7 @@ header or library is included.
     `-y` accepts the prompts and `-d` selects the install directory. No
     `sudo` is needed when the directory is writable by your user. The
     installer needs `python3` and `xz`. The compressed installer is roughly
-    800 MB; allow at least 4 GB of free space for the installed sysroot.
+    800 MB; allow at least 5 GB of free space for the installed sysroot.
 
 3. Optional: check what the SDK contains:
 
@@ -104,7 +104,7 @@ After sourcing, check that the cross toolchain is in use:
 
 ```shell
 echo "$CC"
-"$CC" --version
+$CC --version
 pkg-config --modversion sdl2
 echo "$OECORE_TARGET_SYSROOT"
 ```
@@ -168,7 +168,7 @@ int main(void)
 Compile it with the SDK environment active:
 
 ```shell
-"$CC" -O2 -g hello.c -o hello
+$CC -O2 -g hello.c -o hello
 file hello
 ```
 
@@ -178,20 +178,21 @@ host binary.
 Deploy it to a Lyra over SSH:
 
 ```shell
-scp hello root@<device-ip>:/tmp/
-ssh root@<device-ip> /tmp/hello
+scp hello pico@<device-ip>:/tmp/
+ssh pico@<device-ip> /tmp/hello
 ```
 
-Log in with the credentials from the
-[First Boot guide](../getting-started/first-boot.md#initial-login)
-(`root`/`root` and `pico`/`calc` by default). Change them after the first
-login.
+SSH uses the `pico` account (`pico`/`calc` by default); the serial console
+also accepts `root`/`root`. The `pico` user can use `sudo`. Change the
+passwords after the first login; see the
+[First Boot guide](../getting-started/first-boot.md#initial-login) for the
+details.
 
 Or deploy it to a running emulator AppImage:
 
 ```shell
-scp -P 2222 hello root@localhost:/tmp/
-ssh -p 2222 root@localhost /tmp/hello
+scp -P 2222 hello pico@localhost:/tmp/
+ssh -p 2222 pico@localhost /tmp/hello
 ```
 
 The emulator is a separate QEMU machine with the same package architecture,
@@ -207,7 +208,7 @@ The SDK sets `PKG_CONFIG_SYSROOT_DIR` and `PKG_CONFIG_PATH`, so a normal
 pkg-config lookup resolves headers and libraries inside the target sysroot:
 
 ```shell
-"$CC" hello-sdl.c -o hello-sdl $(pkg-config --cflags --libs sdl2)
+$CC hello-sdl.c -o hello-sdl $(pkg-config --cflags --libs sdl2)
 ```
 
 Check a package before building against it:
@@ -288,8 +289,8 @@ make CC="$CC"
 Copy the binary and run it over SSH:
 
 ```shell
-scp hello root@<device-ip>:/tmp/
-ssh root@<device-ip> /tmp/hello
+scp hello pico@<device-ip>:/tmp/
+ssh pico@<device-ip> /tmp/hello
 ```
 
 The image includes a shell, `scp`, and `ssh`. If you want to install it as a
@@ -302,12 +303,13 @@ Start the emulator AppImage with SSH enabled (the launcher forwards localhost
 port 2222 by default), then copy the binary into the guest:
 
 ```shell
-scp -P 2222 hello root@localhost:/tmp/
-ssh -p 2222 root@localhost /tmp/hello
+scp -P 2222 hello pico@localhost:/tmp/
+ssh -p 2222 pico@localhost /tmp/hello
 ```
 
-A direct `runqemu ... slirp` session does not add the port 2222 forward; use
-the AppImage, or add a host forward if you started QEMU another way.
+The AppImage launcher forwards localhost port 2222 to the guest SSH by
+default. A direct `runqemu ... slirp` session also forwards 2222 unless
+`QB_SLIRP_OPT` overrides it.
 
 The emulator runs the same `cortexa7t2hf-neon-vfpv4` packages, so the binary
 does not need a separate build. Hardware-specific behavior still has to be
@@ -320,7 +322,7 @@ The image includes `gdb`, so you can debug directly on the device or in the
 emulator:
 
 ```shell
-ssh root@<device-ip>
+ssh pico@<device-ip>
 gdb /tmp/hello
 ```
 
@@ -328,8 +330,8 @@ For remote debugging, install `gdbserver` on the target if it is not already
 present:
 
 ```shell
-opkg update
-opkg install gdbserver
+sudo opkg update
+sudo opkg install gdbserver
 ```
 
 Run the program under `gdbserver` on the target:
@@ -341,7 +343,7 @@ gdbserver :2345 /tmp/hello
 In a second terminal on the host, open an SSH tunnel and keep it open:
 
 ```shell
-ssh -L 2345:localhost:2345 root@<device-ip>
+ssh -L 2345:localhost:2345 pico@<device-ip>
 ```
 
 In a third terminal, source the SDK environment, go to the directory with the
@@ -365,8 +367,8 @@ For the emulator, start `gdbserver` through the emulator's SSH port and
 forward the debugger port in the same way:
 
 ```shell
-ssh -p 2222 root@localhost gdbserver :2345 /tmp/hello
-ssh -p 2222 -L 2345:localhost:2345 root@localhost
+ssh -p 2222 pico@localhost gdbserver :2345 /tmp/hello
+ssh -p 2222 -L 2345:localhost:2345 pico@localhost
 ```
 
 `gdbserver` runs on the target, so the binary and its shared libraries must be
@@ -400,7 +402,8 @@ Run it from a temporary directory, with the SDK environment active:
 INSTALL_DIR="$HOME/opt/calculinux-sdk"
 source "$INSTALL_DIR"/environment-setup-*
 FEED=https://opkg.calculinux.org/ipk/walnascar/continuous
-ARCH=$(basename "$OECORE_TARGET_SYSROOT" | cut -d- -f1-4)
+ARCH=$(basename "$OECORE_TARGET_SYSROOT")
+ARCH=${ARCH%-poky-*}
 PKG=libsqlite3-dev
 
 WORK_DIR=$(mktemp -d)
@@ -424,7 +427,8 @@ use the same feed and package architecture.
 Browse the package directory for your architecture:
 
 ```shell
-ARCH=$(basename "$OECORE_TARGET_SYSROOT" | cut -d- -f1-4)
+ARCH=$(basename "$OECORE_TARGET_SYSROOT")
+ARCH=${ARCH%-poky-*}
 curl -fsSL "https://opkg.calculinux.org/ipk/walnascar/continuous/$ARCH/" | grep ".ipk" | head -30
 ```
 
@@ -477,6 +481,9 @@ host `make` and the SDK's cross compiler.
     source "$INSTALL_DIR"/environment-setup-*
     KERNEL_SRC="$OECORE_TARGET_SYSROOT/usr/src/kernel"
 
+    # Generate the headers the external-module build needs.
+    ARCH=arm make -C "$KERNEL_SRC" modules_prepare
+
     # ARCH and CROSS_COMPILE come from the SDK environment.
     ARCH=arm make -C "$KERNEL_SRC" M="$PWD" modules
     ```
@@ -484,8 +491,8 @@ host `make` and the SDK's cross compiler.
 4. Copy the resulting `hello.ko` to the target and load it:
 
     ```shell
-    scp hello.ko root@<device-ip>:/tmp/
-    ssh root@<device-ip> "insmod /tmp/hello.ko && dmesg | tail"
+    scp hello.ko pico@<device-ip>:/tmp/
+    ssh pico@<device-ip> "sudo insmod /tmp/hello.ko && sudo dmesg | tail"
     ```
 
 Notes:
@@ -493,6 +500,9 @@ Notes:
 - Use an SDK from the same feed and release as the running image. A module
   built against a different kernel or configuration can fail to load or
   crash the system.
+- Run `modules_prepare` once after installing or updating the SDK. It
+  generates the `arch/arm/include/generated/` headers that the module build
+  needs.
 - If headers are missing, confirm that the SDK contains `usr/src/kernel`
   (`kernel-devsrc`). If it does not, rebuild the image and SDK with
   `kernel-devsrc` included.
@@ -522,7 +532,7 @@ name so a later release does not silently change the SDK.
 ### `$CC` is empty or points at the host compiler
 
 Source the environment in the current shell. A new terminal does not inherit
-it. Check `echo "$CC"` and `"$CC" --version`.
+it. Check `echo "$CC"` and `$CC --version`.
 
 ### The environment script refuses to activate
 
