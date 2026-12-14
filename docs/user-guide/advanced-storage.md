@@ -63,16 +63,16 @@ Before attempting this configuration:
 3. **Relabel the OVERLAY_DATA partition** on the boot card:
 
    ```shell
-   # Find the partition (should be partition 6)
+   # Find the partition (OVERLAY_DATA is partition 5 on current images)
    lsblk -o NAME,PARTLABEL,LABEL,FSTYPE
    # Note: On your computer it will show as /dev/sdX (not mmcblk)
    
    # Change the partition label (not filesystem label) - adjust device name
    # Using sgdisk (for GPT partition tables):
-   sudo sgdisk --change-name=6:"OVERLAY_UNUSED" /dev/sdX
+   sudo sgdisk --change-name=5:"OVERLAY_UNUSED" /dev/sdX
    
    # Or using parted:
-   sudo parted /dev/sdX name 6 "OVERLAY_UNUSED"
+   sudo parted /dev/sdX name 5 "OVERLAY_UNUSED"
    ```
 
 4. **Prepare the external SD card**:
@@ -159,7 +159,7 @@ Before attempting this configuration:
    lsblk -o NAME,PARTLABEL,MOUNTPOINT
    
    # Relabel old partition (adjust partition number as needed)
-   sudo sgdisk --change-name=6:"OVERLAY_OLD" /dev/mmcblk0
+   sudo sgdisk --change-name=5:"OVERLAY_OLD" /dev/mmcblk0
    
    # Relabel new partition
    sudo sgdisk --change-name=1:"OVERLAY_DATA" /dev/mmcblk1
@@ -239,7 +239,7 @@ To move back to standard (overlay on boot card):
 
 1. Boot the system with external overlay
 2. Copy data from external to boot card's partition (reverse of migration steps)
-3. Relabel boot card partition to `OVERLAY_DATA`: `sudo sgdisk --change-name=6:"OVERLAY_DATA" /dev/mmcblk0`
+3. Relabel boot card partition to `OVERLAY_DATA`: `sudo sgdisk --change-name=5:"OVERLAY_DATA" /dev/mmcblk0`
 4. Relabel external partition to something else: `sudo sgdisk --change-name=1:"OVERLAY_OLD" /dev/mmcblk1`
 5. Reboot
 
