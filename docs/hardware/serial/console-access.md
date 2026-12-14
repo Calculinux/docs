@@ -9,6 +9,12 @@ no parity, and 1 stop bit ("1500000 8N1").
 !!! tip "USB Serial Console Alternative"
     For general terminal access over USB (not early boot debugging), see the [USB Serial Console](../../user-guide/usb-networking.md#usb-serial-console) section in the USB Networking guide. The USB serial console runs at the same 1500000 baud and appears as `/dev/ttyACM0` on Linux hosts.
 
+    It is **disabled by default** (`ENABLE_SERIAL_CONSOLE=0` in
+    `/etc/default/usb-gadget-network`), so `/dev/ttyACM0` does not exist on a
+    stock system. You have to enable it first, and that has to happen on the
+    PicoCalc itself - which is why this hardware console is the one to use when
+    you cannot get in at all.
+
 ## Prerequisites
 
 - Linux host with `python3-serial` (for `miniterm.py`) or `minicom`

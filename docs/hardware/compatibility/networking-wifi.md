@@ -63,12 +63,15 @@ Information about built-in networking options, USB gadget networking, and WiFi c
 
     The following WiFi chipsets have drivers enabled in the Calculinux kernel:
 
+    Every entry below was checked against `zcat /proc/config.gz` and the
+    modules on a 1.0.0 image; the out-of-tree drivers are listed separately
+    because they are packages, not kernel options.
+
     **Realtek (in-tree):**
 
-    - **RTL8192CU** - Single-band USB adapter
-    - **R8712U** - Single-band USB adapter
-    - **R8188EU** - Single-band USB adapter
-    - **RTL8723BS** - Dual-band (SDIO/USB)
+    - **RTL8192CU** - Single-band 802.11n, USB
+    - **R8712U** - Single-band 802.11n, USB
+    - **RTL8723BS** - 2.4 GHz only, SDIO (not a USB adapter)
 
     **Realtek (out-of-tree `rtw89`):**
 
@@ -81,20 +84,20 @@ Information about built-in networking options, USB gadget networking, and WiFi c
     fake CD-ROM first are switched by `realtek-usb-modeswitch`, which the
     package pulls in.
 
-    **Ralink/MediaTek:**
+    **MediaTek:**
 
-    - **RT2500USB** - Legacy 802.11b/g
-    - **RT73USB** - Legacy 802.11b/g
-    - **RT2800USB** - 802.11n with variants: RT33XX, RT35XX, RT3572, RT5370, RT5372, RT55XX
     - **MT7601U** - Single-band 802.11n
     - **MT7663U** - Dual-band 802.11ac
-    - **MT7921U** - Dual-band 802.11ax (WiFi 6)
+    - **MT7921U** - Dual-band 802.11ax (Wi-Fi 6)
 
     **Atheros:**
 
     - **AR5523** - Legacy 802.11a/b/g
-    - **ATH9K_USB** - 802.11n
-    - **AR9170_USB** - 802.11n
+
+    **Realtek (out-of-tree `rtl8xxxu`, `rtl8733bu`):**
+
+    - **RTL8188EU / RTL8188FU / RTL8188GU** - 2.4 GHz 802.11n
+    - **RTL8733BU** - 2.4 GHz, USB
 
     **AIC:**
 
@@ -105,6 +108,13 @@ Information about built-in networking options, USB gadget networking, and WiFi c
     - **ZD1211RW** - Zydas 802.11b/g
     - **LIBERTAS_USB** - Marvell 802.11b/g
 
-    The following chipsets have drivers available in the kernel but are not currently enabled. They may be enabled in future releases:
+    The following have a working in-tree driver in this kernel version but are
+    **not** enabled in the Calculinux kernel configuration. They may be enabled
+    in future releases:
 
-    - MT7612U, MT7610U (MediaTek)
+    - **RT2500USB, RT73USB, RT2800USB** (and its RT33xx/RT35xx/RT3572/RT5370/
+      RT5372/RT55xx variants) - the whole `rt2x00` family is off
+      (`# CONFIG_RT2X00 is not set`)
+    - **ATH9K_HTC** (Atheros 802.11n USB) and **CARL9170** (the successor of
+      AR9170) - both off
+    - **MT76x0U** (MT7610U) and **MT76x2U** (MT7612U) - both off
