@@ -182,11 +182,11 @@ scp hello pico@<device-ip>:/tmp/
 ssh pico@<device-ip> /tmp/hello
 ```
 
-SSH uses the `pico` account (`pico`/`calc` by default); the serial console
-also accepts `root`/`root`. The `pico` user can use `sudo`. Change the
-passwords after the first login; see the
-[First Boot guide](../getting-started/first-boot.md#initial-login) for the
-details.
+SSH uses the `pico` account (`pico`/`calc` by default; see the
+[USB Networking example](../getting-started/first-boot.md#usb-networking)).
+The serial console accepts `root`/`root` (see
+[Initial Login](../getting-started/first-boot.md#initial-login)). The `pico`
+user can use `sudo`. Change the passwords after the first login.
 
 Or deploy it to a running emulator AppImage:
 
@@ -327,7 +327,7 @@ gdb /tmp/hello
 ```
 
 For remote debugging, install `gdbserver` on the target if it is not already
-present:
+present. Run these in the target SSH session:
 
 ```shell
 sudo opkg update
@@ -492,7 +492,7 @@ host `make` and the SDK's cross compiler.
 
     ```shell
     scp hello.ko pico@<device-ip>:/tmp/
-    ssh pico@<device-ip> "sudo insmod /tmp/hello.ko && sudo dmesg | tail"
+    ssh -t pico@<device-ip> "sudo insmod /tmp/hello.ko && sudo dmesg | tail"
     ```
 
 Notes:
