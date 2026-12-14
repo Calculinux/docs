@@ -88,8 +88,9 @@ here but are **not built** yet - see [Wanted, but not built yet](#wanted-but-not
 | `tcpdump` | feed | Packet capture (`opkg install tcpdump`) |
 | `socat` | feed | Relay, bridge and transform byte streams |
 | `inetutils-tftp` | feed | TFTP client (`iputils-ping` is in the image) |
+| `mosh` | feed | Session mobility over flapping Wi-Fi; `mosh-server` is the inbound half, the client pulls Perl |
 
-`fping`, `bmon`, `iftop`, `iperf3`, `wavemon`, `mosh`, `openvpn`,
+`fping`, `bmon`, `iftop`, `iperf3`, `wavemon`, `openvpn`,
 `wireguard-tools`, `dnsmasq`, `irssi` and `sshfs-fuse` are not built yet; see
 [Wanted, but not built yet](#wanted-but-not-built-yet).
 
@@ -135,7 +136,7 @@ install` fails for every one of them until a recipe lands.
 - **Serial/hardware**: `minicom`, `ser2net`, `atftp`, `flashrom`, `dfu-util`,
   `openocd`, `parted`, `cryptsetup`, `smartmontools`, `nvme-cli`, `ltrace`,
   `ethtool`, `spitools`, `spidev-test`, `lmsensors-sensors`
-- **Network**: `fping`, `bmon`, `iftop`, `iperf3`, `wavemon`, `mosh`,
+- **Network**: `fping`, `bmon`, `iftop`, `iperf3`, `wavemon`,
   `openvpn`, `wireguard-tools`, `dnsmasq`, `irssi`, `sshfs-fuse`
 - **Firmware/RE**: `python3-binwalk`, `hexedit`
 - **Media**: `mpg123`, `sox`

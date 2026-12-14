@@ -37,11 +37,18 @@ Example output for a continuous build:
 ```text
 src/gz uri-all-0 https://opkg.calculinux.org/ipk/walnascar/continuous/all
 src/gz uri-cortexa7t2hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7t2hf-neon-vfpv4
+src/gz uri-cortexa7hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/continuous/cortexa7hf-neon-vfpv4
 src/gz uri-luckfox_lyra-0 https://opkg.calculinux.org/ipk/walnascar/continuous/luckfox_lyra
 ```
 
 The feed names (`uri-<arch>-<n>`) come from the package manager that builds
 the image; the names carry no meaning for you, and only the URLs matter.
+
+The two `cortexa7` feeds are the same CPU.
+`cortexa7t2hf-neon-vfpv4` holds the Thumb-2 packages, and
+`cortexa7hf-neon-vfpv4` holds the few packages whose build is pinned to ARM
+(non-Thumb) mode, such as `dosbox-x`, `mosh` and `libmad`.
+Missing one of the two hides those packages from `opkg`.
 
 The feed configuration is set during the image build process and matches the image type:
 
@@ -222,9 +229,10 @@ vi /etc/opkg/base-feeds.conf
 Change `continuous` to `release` in all URLs (or vice versa):
 
 ```text
-src/gz all https://opkg.calculinux.org/ipk/walnascar/release/all
-src/gz cortexa7t2hf-neon-vfpv4 https://opkg.calculinux.org/ipk/walnascar/release/cortexa7t2hf-neon-vfpv4
-src/gz luckfox_lyra https://opkg.calculinux.org/ipk/walnascar/release/luckfox_lyra
+src/gz uri-all-0 https://opkg.calculinux.org/ipk/walnascar/release/all
+src/gz uri-cortexa7t2hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/release/cortexa7t2hf-neon-vfpv4
+src/gz uri-cortexa7hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/release/cortexa7hf-neon-vfpv4
+src/gz uri-luckfox_lyra-0 https://opkg.calculinux.org/ipk/walnascar/release/luckfox_lyra
 ```
 
 Then update:
@@ -367,6 +375,7 @@ Calculinux package feeds are organized by architecture:
 
 - **all**: Architecture-independent packages
 - **cortexa7t2hf-neon-vfpv4**: ARM Cortex-A7 optimized packages
+- **cortexa7hf-neon-vfpv4**: Cortex-A7 packages whose build is pinned to ARM (non-Thumb) mode
 - **luckfox_lyra**: Board-specific packages for Luckfox Lyra
 
 Your system automatically uses packages from all relevant feeds.
