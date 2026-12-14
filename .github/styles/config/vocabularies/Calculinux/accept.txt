@@ -418,3 +418,7 @@ unifont
 hostname
 Hostname
 networkd
+Typer
+unsquashfs
+tarfile
+conffile
