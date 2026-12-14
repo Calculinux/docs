@@ -89,7 +89,19 @@
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
+         <loc>https://calculinux.org/dev/hardware/100khz-i2c/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/hardware/device-tree-overlays/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
          <loc>https://calculinux.org/dev/hardware/display-input/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/hardware/ds3231-rtc/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
@@ -101,11 +113,23 @@
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
+         <loc>https://calculinux.org/dev/hardware/neo-m8n-gps/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/hardware/pcm5102a-i2s/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
          <loc>https://calculinux.org/dev/hardware/picocalc/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
          <loc>https://calculinux.org/dev/hardware/specifications/</loc>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://calculinux.org/dev/hardware/sx1262-lora/</loc>
          <lastmod>2026-12-14</lastmod>
     </url>
     <url>
