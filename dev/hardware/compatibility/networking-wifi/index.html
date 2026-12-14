@@ -2520,12 +2520,14 @@ chipset's theoretical maximum.</p>
 </div>
 <div class="tabbed-block">
 <p>The following WiFi chipsets have drivers enabled in the Calculinux kernel:</p>
+<p>Every entry below was checked against <code>zcat /proc/config.gz</code> and the
+modules on a 1.0.0 image; the out-of-tree drivers are listed separately
+because they are packages, not kernel options.</p>
 <p><strong>Realtek (in-tree):</strong></p>
 <ul>
-<li><strong>RTL8192CU</strong> - Single-band USB adapter</li>
-<li><strong>R8712U</strong> - Single-band USB adapter</li>
-<li><strong>R8188EU</strong> - Single-band USB adapter</li>
-<li><strong>RTL8723BS</strong> - Dual-band (SDIO/USB)</li>
+<li><strong>RTL8192CU</strong> - Single-band 802.11n, USB</li>
+<li><strong>R8712U</strong> - Single-band 802.11n, USB</li>
+<li><strong>RTL8723BS</strong> - 2.4 GHz only, SDIO (not a USB adapter)</li>
 </ul>
 <p><strong>Realtek (out-of-tree <code>rtw89</code>):</strong></p>
 <ul>
@@ -2537,20 +2539,20 @@ chipset's theoretical maximum.</p>
 only carries the PCIe half of rtw89. Combo dongles that enumerate as a
 fake CD-ROM first are switched by <code>realtek-usb-modeswitch</code>, which the
 package pulls in.</p>
-<p><strong>Ralink/MediaTek:</strong></p>
+<p><strong>MediaTek:</strong></p>
 <ul>
-<li><strong>RT2500USB</strong> - Legacy 802.11b/g</li>
-<li><strong>RT73USB</strong> - Legacy 802.11b/g</li>
-<li><strong>RT2800USB</strong> - 802.11n with variants: RT33XX, RT35XX, RT3572, RT5370, RT5372, RT55XX</li>
 <li><strong>MT7601U</strong> - Single-band 802.11n</li>
 <li><strong>MT7663U</strong> - Dual-band 802.11ac</li>
-<li><strong>MT7921U</strong> - Dual-band 802.11ax (WiFi 6)</li>
+<li><strong>MT7921U</strong> - Dual-band 802.11ax (Wi-Fi 6)</li>
 </ul>
 <p><strong>Atheros:</strong></p>
 <ul>
 <li><strong>AR5523</strong> - Legacy 802.11a/b/g</li>
-<li><strong>ATH9K_USB</strong> - 802.11n</li>
-<li><strong>AR9170_USB</strong> - 802.11n</li>
+</ul>
+<p><strong>Realtek (out-of-tree <code>rtl8xxxu</code>, <code>rtl8733bu</code>):</strong></p>
+<ul>
+<li><strong>RTL8188EU / RTL8188FU / RTL8188GU</strong> - 2.4 GHz 802.11n</li>
+<li><strong>RTL8733BU</strong> - 2.4 GHz, USB</li>
 </ul>
 <p><strong>AIC:</strong></p>
 <ul>
@@ -2561,9 +2563,16 @@ package pulls in.</p>
 <li><strong>ZD1211RW</strong> - Zydas 802.11b/g</li>
 <li><strong>LIBERTAS_USB</strong> - Marvell 802.11b/g</li>
 </ul>
-<p>The following chipsets have drivers available in the kernel but are not currently enabled. They may be enabled in future releases:</p>
+<p>The following have a working in-tree driver in this kernel version but are
+<strong>not</strong> enabled in the Calculinux kernel configuration. They may be enabled
+in future releases:</p>
 <ul>
-<li>MT7612U, MT7610U (MediaTek)</li>
+<li><strong>RT2500USB, RT73USB, RT2800USB</strong> (and its RT33xx/RT35xx/RT3572/RT5370/
+  RT5372/RT55xx variants) - the whole <code>rt2x00</code> family is off
+  (<code># CONFIG_RT2X00 is not set</code>)</li>
+<li><strong>ATH9K_HTC</strong> (Atheros 802.11n USB) and <strong>CARL9170</strong> (the successor of
+  AR9170) - both off</li>
+<li><strong>MT76x0U</strong> (MT7610U) and <strong>MT76x2U</strong> (MT7612U) - both off</li>
 </ul>
 </div>
 </div>
@@ -2590,7 +2599,7 @@ package pulls in.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 02:27:30 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 03:04:46 UTC">December 14, 2026</span>
   </span>
 
     

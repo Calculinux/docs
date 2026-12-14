@@ -715,10 +715,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#option-b-using-dd-linuxmacos" class="md-nav__link">
+  <a href="#option-b-using-dd-linux" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option B: Using dd (Linux/macOS)
+        Option B: Using dd (Linux)
       
     </span>
   </a>
@@ -764,7 +764,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardware-installation" class="md-nav__link">
+  <a href="#step-3-hardware-installation" class="md-nav__link">
     <span class="md-ellipsis">
       
         Step 3: Hardware Installation
@@ -2838,10 +2838,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#option-b-using-dd-linuxmacos" class="md-nav__link">
+  <a href="#option-b-using-dd-linux" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Option B: Using dd (Linux/macOS)
+        Option B: Using dd (Linux)
       
     </span>
   </a>
@@ -2887,7 +2887,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hardware-installation" class="md-nav__link">
+  <a href="#step-3-hardware-installation" class="md-nav__link">
     <span class="md-ellipsis">
       
         Step 3: Hardware Installation
@@ -3293,7 +3293,8 @@ to try the system and its packages first.</p>
 <li>✅ SD card reader</li>
 <li>✅ Computer (Linux, macOS, or Windows)</li>
 <li>✅ Stable internet connection</li>
-<li>✅ 1-2 GB free disk space for image download</li>
+<li>✅ About 500 MB free disk space for the download, plus ~7 GB while you
+  extract and write it (the image is 7.01 GiB uncompressed)</li>
 </ul>
 <h2 id="step-1-download-calculinux-image">Step 1: Download Calculinux Image<a class="headerlink" href="#step-1-download-calculinux-image" title="Permanent link">&para;</a></h2>
 <h3 id="official-releases">Official Releases<a class="headerlink" href="#official-releases" title="Permanent link">&para;</a></h3>
@@ -3347,13 +3348,16 @@ to try the system and its packages first.</p>
 </code></pre></div>
 <p>Compare with the SHA256 hash on the release page.</p>
 <h3 id="extract-image">Extract Image<a class="headerlink" href="#extract-image" title="Permanent link">&para;</a></h3>
-<p>If the image is compressed (<code>.xz</code>, <code>.gz</code>, <code>.zip</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Linux/macOS with xz</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>unxz<span class="w"> </span>calculinux-*.wic.gz
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Or using 7-Zip on any platform</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>7z<span class="w"> </span>x<span class="w"> </span>calculinux-*.wic.gz
+<p>The release asset is gzip-compressed (<code>.wic.gz</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Linux/macOS</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gunzip<span class="w"> </span>calculinux-*.wic.gz
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># or: gzip -d calculinux-*.wic.gz</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Or using 7-Zip on any platform</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>7z<span class="w"> </span>x<span class="w"> </span>calculinux-*.wic.gz
 </code></pre></div>
+<p><a href="https://www.balena.io/etcher/">balenaEtcher</a> and Rufus both write the
+<code>.wic.gz</code> directly, so you only need to decompress for <code>dd</code>.</p>
 <h2 id="step-2-flash-sd-card">Step 2: Flash SD Card<a class="headerlink" href="#step-2-flash-sd-card" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
 <p class="admonition-title">Data Loss Warning</p>
@@ -3370,10 +3374,13 @@ to try the system and its packages first.</p>
 <li>Click "Flash!"</li>
 <li><strong>Wait for completion</strong> and verification</li>
 </ol>
-<h3 id="option-b-using-dd-linuxmacos">Option B: Using dd (Linux/macOS)<a class="headerlink" href="#option-b-using-dd-linuxmacos" title="Permanent link">&para;</a></h3>
+<h3 id="option-b-using-dd-linux">Option B: Using dd (Linux)<a class="headerlink" href="#option-b-using-dd-linux" title="Permanent link">&para;</a></h3>
 <div class="admonition warning">
 <p class="admonition-title">Dangerous Command</p>
 <p>Double-check the device name! Using the wrong device will destroy your data.</p>
+<p>This block is GNU <code>dd</code> with <code>lsblk</code>. On macOS use <code>diskutil list</code>, <code>dd</code> with
+<code>/dev/rdiskN</code> instead of <code>/dev/diskN</code>, and <code>bs=4m</code> (BSD <code>dd</code> has no
+<code>status=progress</code>); Etcher is the easier path there.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 1. Insert SD card and identify device</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>lsblk
@@ -3396,8 +3403,9 @@ to try the system and its packages first.</p>
 <li>In Rufus:</li>
 <li>Device: Select your SD card</li>
 <li>Boot selection: Click "SELECT" and choose image</li>
-<li>Partition scheme: MBR</li>
-<li>File system: FAT32 (will be overwritten)</li>
+<li>Partition scheme: <strong>GPT</strong></li>
+<li>File system: whatever Rufus picks (the image overwrites it)</li>
+<li>Write the image in DD mode if Rufus offers the choice</li>
 <li>Click "START" and confirm</li>
 </ol>
 <h3 id="option-d-using-win32diskimager-windows">Option D: Using Win32DiskImager (Windows)<a class="headerlink" href="#option-d-using-win32diskimager-windows" title="Permanent link">&para;</a></h3>
@@ -3414,16 +3422,19 @@ to try the system and its packages first.</p>
 <h3 id="verify-flashing">Verify Flashing<a class="headerlink" href="#verify-flashing" title="Permanent link">&para;</a></h3>
 <p>After flashing:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Linux/macOS - verify partition table</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>fdisk<span class="w"> </span>-l<span class="w"> </span>/dev/sdX
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>fdisk<span class="w"> </span>-l<span class="w"> </span>/dev/sdX<span class="w">   </span><span class="c1"># or: lsblk -f</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Should show multiple partitions:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># - Boot partition (FAT32)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># - Root filesystem (ext4)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Should show a GPT table with five partitions:</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># - ubootenv     (~1 MB, no filesystem - raw U-Boot environment)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># - ROOT_A, ROOT_B (ext4, ~2 GB each)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># - SWAP          (~1 GB)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># - OVERLAY_DATA  (ext4)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># There is no FAT32 boot partition.</span>
 </code></pre></div>
 <div class="admonition danger">
 <p class="admonition-title">Critical: External SD Card Partition Conflicts</p>
 <p><strong>Before booting</strong>, ensure any external SD card inserted in your PicoCalc does <strong>not</strong> contain partition labels that conflict with Calculinux system partitions.</p>
-<p><strong>Critical labels to avoid</strong>: <code>OVERLAY_DATA</code>, <code>ROOT_A</code>, <code>ROOT_B</code>, <code>BOOT</code>, <code>SWAP</code></p>
+<p><strong>Critical labels to avoid</strong>: <code>OVERLAY_DATA</code>, <code>ROOT_A</code>, <code>ROOT_B</code>, <code>SWAP</code></p>
 <p><strong>Why this matters</strong>: During boot, the preinit script searches for the <code>OVERLAY_DATA</code> partition <strong>by label</strong> to mount persistent storage. If an external SD card has a duplicate label (e.g., from another Calculinux installation), the query returns <strong>multiple partitions</strong>, causing the mount process to fail. The system then boots in <strong>read-only mode</strong> with no ability to save any changes.</p>
 <p><strong>Solutions</strong>:</p>
 <ul>
@@ -3433,7 +3444,7 @@ to try the system and its packages first.</p>
 <li>📖 See <a href="../../troubleshooting/common-issues/#system-read-only-overlayfs-failure">Troubleshooting: System Read-Only / Overlayfs Issues</a> for recovery</li>
 </ul>
 </div>
-<h2 id="hardware-installation">Step 3: Hardware Installation<a class="headerlink" href="#hardware-installation" title="Permanent link">&para;</a></h2>
+<h2 id="step-3-hardware-installation">Step 3: Hardware Installation<a class="headerlink" href="#step-3-hardware-installation" title="Permanent link">&para;</a></h2>
 <p>If you haven't already installed the Luckfox Lyra in your PicoCalc, follow the <a href="../../hardware/modifications/">Hardware Modifications</a> guide.</p>
 <p>If your Luckfox Lyra has SPI NAND, you <strong>must</strong> erase it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># See Hardware Modifications guide for detailed instructions</span>
@@ -3456,7 +3467,7 @@ to try the system and its packages first.</p>
 <h3 id="what-to-expect">What to Expect<a class="headerlink" href="#what-to-expect" title="Permanent link">&para;</a></h3>
 <p><strong>Initial boot timing</strong>:</p>
 <ul>
-<li>First boot: 30-60 seconds</li>
+<li>First boot: 2-3 minutes (the overlay partition is grown and checked)</li>
 <li>Subsequent boots: 15-30 seconds</li>
 </ul>
 <p><strong>Visual indicators</strong>:</p>
@@ -3468,16 +3479,25 @@ to try the system and its packages first.</p>
 </ul>
 <h3 id="boot-messages">Boot Messages<a class="headerlink" href="#boot-messages" title="Permanent link">&para;</a></h3>
 <p>You should see:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[    0.000000] Booting Linux on physical CPU 0x0
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>[    0.000000] Linux version 5.10.x-calculinux
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>...
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>[    5.234567] PicoCalc display initialized
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>[    5.345678] PicoCalc keyboard initialized
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>...
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Calculinux GNU/Linux 1.0 picocalc ttyS0
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>picocalc login: _
+<p>The kernel is 6.1.99, so the first lines look like this (taken from a real
+boot; timings will differ):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[    4.920968] Booting Linux on physical CPU 0xf00
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>[    4.920997] Linux version 6.1.99-rockchip-standard-r5 ...
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>[    4.921438] OF: fdt: Machine model: Luckfox Lyra
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>...
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>[   12.071048] picocalc_mfd 2-001f: PicoCalc MFD initialized at I2C address 0x1f ...
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>[   12.433724] picocalc_mfd_bkl ...: LCD backlight registered successfully
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>[   12.462834] [drm] Initialized ili9488_picocalc 1.0.0 ... for spi0.0 on minor 0
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>[   12.836304] Console: switching to colour frame buffer device 53x26
+</code></pre></div>
+<p>The login banner is the distribution name and version:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Calculinux PicoCalc Edition
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>====================
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Version : 1.0.0
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>Codename: walnascar
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Machine : luckfox-lyra
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>...
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>luckfox-lyra login:
 </code></pre></div>
 <div class="admonition success">
 <p class="admonition-title">Success!</p>
@@ -3536,18 +3556,18 @@ to try the system and its packages first.</p>
 <li><strong>Backup</strong>: Stable known-good configuration</li>
 </ul>
 <p>Just flash different images or clone a working card:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Clone a working SD card</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">of</span><span class="o">=</span>backup.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Later, restore it</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>sudo<span class="w"> </span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>backup.img<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Clone a working SD card</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">of</span><span class="o">=</span>backup.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Later, restore it</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>sudo<span class="w"> </span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>backup.img<span class="w"> </span><span class="nv">of</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress
 </code></pre></div>
 <h2 id="pre-installed-software">Pre-Installed Software<a class="headerlink" href="#pre-installed-software" title="Permanent link">&para;</a></h2>
 <p>Calculinux comes with a console-based environment including:</p>
 <h3 id="system-utilities">System Utilities<a class="headerlink" href="#system-utilities" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Shell</strong>: bash, busybox</li>
-<li><strong>Editors</strong>: vi, nano (via opkg)</li>
+<li><strong>Shell</strong>: bash (also <code>/bin/sh</code>, via the <code>dash</code> alternative on a current image)</li>
+<li><strong>Editors</strong>: vi, nano, vim</li>
 <li><strong>Development</strong>: gcc, g++, make, autoconf, git, gdb</li>
 <li><strong>Package Management</strong>: opkg with online repositories</li>
 </ul>
@@ -3561,7 +3581,7 @@ to try the system and its packages first.</p>
 <ul>
 <li><strong>Update System</strong>: RAUC (A/B partition updates)</li>
 <li><strong>Storage</strong>: e2fsprogs, mtd-utils, cloud-utils-growpart</li>
-<li><strong>Hardware</strong>: i2c-tools, usbutils, android-tools</li>
+<li><strong>Hardware</strong>: i2c-tools, usbutils</li>
 </ul>
 <h3 id="additional-features">Additional Features<a class="headerlink" href="#additional-features" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3571,12 +3591,9 @@ to try the system and its packages first.</p>
 </ul>
 <div class="admonition info">
 <p class="admonition-title">No GUI/Desktop</p>
-<p>Calculinux is currently <strong>console-only</strong> with no graphical desktop environment. All interaction is via text terminal. GUI support may be added in future releases.</p>
+<p>Calculinux is <strong>console-only</strong> with no graphical desktop environment. All
+interaction is via the text terminal.</p>
 </div>
-<ul>
-<li>File manager</li>
-<li>Basic applications</li>
-</ul>
 <h2 id="customization">Customization<a class="headerlink" href="#customization" title="Permanent link">&para;</a></h2>
 <p>After installation, you can customize your system:</p>
 <ul>
@@ -3594,30 +3611,29 @@ to try the system and its packages first.</p>
 </ol>
 <h2 id="updating-calculinux">Updating Calculinux<a class="headerlink" href="#updating-calculinux" title="Permanent link">&para;</a></h2>
 <p>To update an existing installation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Update package database</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Upgrade all packages</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>opkg<span class="w"> </span>upgrade
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Or see Updates guide</span>
+<p>The system itself is updated by a RAUC A/B bundle, not by <code>opkg upgrade</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>cup<span class="w"> </span>install<span class="w">     </span><span class="c1"># download, verify, prefetch, install the new slot</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>reboot
 </code></pre></div>
-<p>See <a href="../../user-guide/updates/">Updates</a> for detailed information.</p>
+<p><code>opkg update &amp;&amp; opkg upgrade</code> only refreshes the packages you installed on top
+of the image, and can leave them behind the new image's kernel and libc. See
+<a href="../../user-guide/updates/">Updates</a> for the full flow and
+<a href="../../user-guide/package-management/">Package Management</a> for <code>opkg</code>.</p>
 <h2 id="backup-strategies">Backup Strategies<a class="headerlink" href="#backup-strategies" title="Permanent link">&para;</a></h2>
 <p>Protect your work:</p>
 <h3 id="full-sd-card-backup">Full SD Card Backup<a class="headerlink" href="#full-sd-card-backup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Backup entire SD card</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">of</span><span class="o">=</span>calculinux-backup.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Compress to save space</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>gzip<span class="w"> </span>calculinux-backup.wic
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Backup entire SD card</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sudo<span class="w"> </span>dd<span class="w"> </span><span class="k">if</span><span class="o">=</span>/dev/sdX<span class="w"> </span><span class="nv">of</span><span class="o">=</span>calculinux-backup.img<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>4M<span class="w"> </span><span class="nv">status</span><span class="o">=</span>progress
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Compress to save space (the file you just wrote is .img)</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>gzip<span class="w"> </span>calculinux-backup.img
 </code></pre></div>
 <h3 id="filesystem-backup">Filesystem Backup<a class="headerlink" href="#filesystem-backup" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Backup home directory</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>tar<span class="w"> </span>czf<span class="w"> </span>home-backup.tar.gz<span class="w"> </span>/home
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Backup configuration</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>tar<span class="w"> </span>czf<span class="w"> </span>etc-backup.tar.gz<span class="w"> </span>/etc
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Backup home directory</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>tar<span class="w"> </span>czf<span class="w"> </span>home-backup.tar.gz<span class="w"> </span>/home
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># Backup configuration</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>tar<span class="w"> </span>czf<span class="w"> </span>etc-backup.tar.gz<span class="w"> </span>/etc
 </code></pre></div>
 <h2 id="common-installation-issues">Common Installation Issues<a class="headerlink" href="#common-installation-issues" title="Permanent link">&para;</a></h2>
 <h3 id="sd-card-not-recognized">SD Card Not Recognized<a class="headerlink" href="#sd-card-not-recognized" title="Permanent link">&para;</a></h3>
@@ -3685,7 +3701,7 @@ to try the system and its packages first.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:26:53 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 03:05:07 UTC">December 14, 2026</span>
   </span>
 
     

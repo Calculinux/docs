@@ -2885,7 +2885,7 @@
 </tr>
 <tr>
 <td><strong>Text Mode</strong></td>
-<td>53 columns × 40 rows (6×8 font)</td>
+<td>53 columns × 26 rows (Terminus 6×12 font)</td>
 </tr>
 <tr>
 <td><strong>Color Depth</strong></td>
@@ -2893,7 +2893,7 @@
 </tr>
 <tr>
 <td><strong>Refresh Rate</strong></td>
-<td>~30 FPS target (60Hz capable)</td>
+<td>30 fps (<code>fps = &lt;30&gt;</code> in the device tree)</td>
 </tr>
 <tr>
 <td><strong>SPI Speed</strong></td>
@@ -2920,7 +2920,7 @@
 </tr>
 <tr>
 <td><strong>MCU</strong></td>
-<td>STM32F103R8T6 (keyboard controller/southbridge)</td>
+<td>STM32F103R8T6 (keyboard controller/southbridge, per the <a href="https://github.com/clockworkpi/PicoCalc/tree/master/Code/picocalc_keyboard">upstream keyboard firmware</a>)</td>
 </tr>
 <tr>
 <td><strong>Interface</strong></td>
@@ -2997,15 +2997,15 @@
 </tr>
 <tr>
 <td><strong>Power Consumption (Idle)</strong></td>
-<td>~0.5-0.52W</td>
+<td>≈0.5 W</td>
 </tr>
 <tr>
 <td><strong>Power Consumption (Active)</strong></td>
-<td>~0.59-0.60W</td>
+<td>≈0.6 W</td>
 </tr>
 <tr>
 <td><strong>Power Consumption (WiFi)</strong></td>
-<td>~0.63-1.1W</td>
+<td>≈0.6-1.1 W</td>
 </tr>
 <tr>
 <td><strong>Battery Life</strong></td>
@@ -3013,6 +3013,14 @@
 </tr>
 </tbody>
 </table>
+<div class="admonition note">
+<p class="admonition-title">Power figures are rough</p>
+<p>These are ballpark figures for the stock battery and a typical image, not
+datasheet values: they move with the display brightness, the USB WiFi
+adapter and what is running. The driver exposes charge state only
+(<code>/sys/class/power_supply/picocalc/capacity</code> and <code>status</code>), not voltage or
+current, so measuring draw needs external hardware.</p>
+</div>
 <h3 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3051,7 +3059,7 @@
 </tr>
 <tr>
 <td><strong>CPU</strong></td>
-<td>Triple-core ARM Cortex-A7 @ 1.2GHz + ARM Cortex-M0</td>
+<td>3 × ARM Cortex-A7 + 1 × ARM Cortex-M0</td>
 </tr>
 <tr>
 <td><strong>Architecture</strong></td>
@@ -3059,7 +3067,7 @@
 </tr>
 <tr>
 <td><strong>NPU</strong></td>
-<td>0.5 TOPS AI accelerator</td>
+<td>None (the RK3506G2 has no NPU; see the vendor page)</td>
 </tr>
 </tbody>
 </table>
@@ -3074,7 +3082,7 @@
 <tbody>
 <tr>
 <td><strong>RAM</strong></td>
-<td>128MB DDR2 (only tested configuration)</td>
+<td>128 MB DDR3 (only tested configuration)</td>
 </tr>
 <tr>
 <td><strong>Flash Storage</strong></td>
@@ -3355,11 +3363,11 @@
 </tr>
 <tr>
 <td><strong>Console Font</strong></td>
-<td>6×8 pixels per character</td>
+<td>Terminus 6×12 pixels per character (<code>CONFIG_FONT_TER6x12</code>)</td>
 </tr>
 <tr>
 <td><strong>Text Area</strong></td>
-<td>53 columns × 40 rows</td>
+<td>53 columns × 26 rows (320 ÷ 6 = 53, 320 ÷ 12 = 26)</td>
 </tr>
 <tr>
 <td><strong>Color Support</strong></td>
@@ -3373,10 +3381,11 @@
 </table>
 <div class="admonition note">
 <p class="admonition-title">Small Text Console</p>
-<p>The 53×40 text area is smaller than standard terminals (typically 80×24 or larger). Many applications may require:</p>
+<p>The 53×26 text area is smaller than standard terminals (typically 80×24 or
+larger). Software written for 80 columns may need:</p>
 <ul>
 <li>Horizontal scrolling for wide output</li>
-<li>Setting <code>COLUMNS=53 LINES=40</code> environment variables</li>
+<li>Setting <code>COLUMNS=53 LINES=26</code> environment variables</li>
 <li>Using compact display modes when available</li>
 <li>further customization of the affected app</li>
 </ul>
@@ -3413,7 +3422,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 9, 2026 20:27:37 UTC">February 9, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 03:11:15 UTC">December 14, 2026</span>
   </span>
 
     
