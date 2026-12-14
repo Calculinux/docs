@@ -10,8 +10,8 @@ has none: it captures exactly what the panel is showing, console, TUI or game.
 sudo kmsgrab shot.png
 ```
 
-That is the whole command. The result is a 320×320 RGB PNG a few kilobytes in
-size:
+That is the whole command. The result is a 320×320 RGB PNG of a couple of
+kilobytes:
 
 ```shell
 file shot.png
@@ -62,8 +62,8 @@ timing honest.
 !!! note "Why not `ffmpeg -f kmsgrab` directly?"
     ffmpeg's own kmsgrab input does find the display
     (`Template framebuffer is 36: 320x320`), but downloading the captured
-    frames fails on this build with `Function not implemented`
-    (Calculinux/meta-calculinux#292), and the same report covers the missing
+    frames fails on this build with `Function not implemented` — see issue 292
+    in the meta-calculinux repository, which also covers the missing
     `libx264`. Until that is resolved, the two-step path above is the one that
     works.
 
@@ -77,8 +77,8 @@ get:
 - the boot sequence — start `kmsgrab` from a serial console or over SSH while
   the panel is still booting.
 
-There is no way to capture a window or an off-screen surface: everything here
-draws to the one framebuffer.
+Nothing here can capture a window or an off-screen surface: everything draws
+to the one framebuffer.
 
 ## Related
 
