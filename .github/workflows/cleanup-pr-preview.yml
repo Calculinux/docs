@@ -7,6 +7,13 @@ on:
 permissions:
   contents: write
 
+# Same group as the main deploy and the PR preview deploy: all three push the
+# gh-pages branch, and a cleanup landing between a deploy's fetch and push is
+# exactly what made the main deploy fail on 2026-12-14.
+concurrency:
+  group: docs-gh-pages
+  cancel-in-progress: false
+
 jobs:
   cleanup-preview:
     runs-on: ubuntu-latest
