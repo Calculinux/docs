@@ -30,7 +30,7 @@ Built on the robust **Yocto Project** framework, Calculinux provides:
 
 <div class="grid cards" markdown>
 
--   :material-rocket-launch:{ .lg .middle } **Getting Started**
+- :material-rocket-launch:{ .lg .middle } **Getting Started**
 
     ---
 
@@ -38,7 +38,7 @@ Built on the robust **Yocto Project** framework, Calculinux provides:
 
     [:octicons-arrow-right-24: Installation Guide](getting-started/installation.md)
 
--   :material-chip:{ .lg .middle } **Hardware**
+- :material-chip:{ .lg .middle } **Hardware**
 
     ---
 
@@ -46,7 +46,7 @@ Built on the robust **Yocto Project** framework, Calculinux provides:
 
     [:octicons-arrow-right-24: Hardware Guide](hardware/luckfox-lyra.md)
 
--   :material-book-open-variant:{ .lg .middle } **User Guide**
+- :material-book-open-variant:{ .lg .middle } **User Guide**
 
     ---
 
@@ -54,7 +54,7 @@ Built on the robust **Yocto Project** framework, Calculinux provides:
 
     [:octicons-arrow-right-24: User Guide](user-guide/basic-usage.md)
 
--   :material-code-braces:{ .lg .middle } **Developer Guide**
+- :material-code-braces:{ .lg .middle } **Developer Guide**
 
     ---
 
