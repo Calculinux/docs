@@ -267,7 +267,9 @@ A minimal base system without desktop environment.
 bitbake calculinux-image -c populate_sdk
 ```
 
-Generates a cross-compilation SDK for application development.
+Generates a cross-compilation SDK for application development. See
+[Using the Yocto SDK](sdk.md) for installing a published SDK, cross-compiling
+an application, and deploying it to a device or the emulator.
 
 ## Build Options
 

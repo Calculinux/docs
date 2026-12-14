@@ -120,6 +120,11 @@ picocalc-kbd
 picocalc-mfd
 picocalc-BIOS
 
+# Development Terms
+Makefile
+unstripped
+unversioned
+
 # Names
 hisptoot
 johnlaur
