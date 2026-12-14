@@ -84,7 +84,7 @@ opkg remove <package-name>
 Configuration files you have edited are kept: `opkg` prints "Not deleting
 modified conffile" and leaves them in place, so a reinstall picks up your
 changes again. Unmodified configuration files are deleted with the package.
-There is no purge option.
+`opkg` has no purge option.
 
 !!! warning "`--force-removal-of-dependent-packages` is not a purge"
     That flag means "remove the package **and every package that depends on
