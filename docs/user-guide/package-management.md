@@ -235,7 +235,7 @@ src/gz uri-cortexa7hf-neon-vfpv4-0 https://opkg.calculinux.org/ipk/walnascar/rel
 src/gz uri-luckfox_lyra-0 https://opkg.calculinux.org/ipk/walnascar/release/luckfox_lyra
 ```
 
-If your file has only three lines, the image predates the ARM-mode feed.
+If no line points at the ARM-mode feed, the image predates it.
 Add the `uri-cortexa7hf-neon-vfpv4-0` line with the same codename and feed
 type as the others; without it, ARM-mode packages such as `dosbox-x`, `mosh`
 and `libmad` stay hidden from `opkg`.
