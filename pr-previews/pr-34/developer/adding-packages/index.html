@@ -3044,8 +3044,8 @@ so every recipe compiles to Thumb-2 by default (work directories are named
 <code>cortexa7t2hf-*</code>). The Cortex-A7 also runs full ARM (A32) code, and a recipe can
 choose either.</p>
 <p>Thumb-2 is the distro-wide default: code is roughly 25–30% smaller and usually
-within a few percent of ARM mode's speed, which matters on the RAM-limited Lyra.
-Other armhf distributions build the same way.</p>
+close to ARM mode's speed, which matters on the RAM-limited Lyra. Other armhf
+distributions build the same way.</p>
 <p>A recipe can opt out:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">ARM_INSTRUCTION_SET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"arm"</span>
 </code></pre></div>
@@ -3060,6 +3060,18 @@ Other armhf distributions build the same way.</p>
 <p>Add a comment to the recipe explaining why. <code>dosbox-x</code> in <code>meta-calculinux-apps</code>
 is an example; <code>picoarch</code> deliberately stays in Thumb mode and passes
 <code>-Wa,-mimplicit-it=thumb</code> instead.</p>
+<div class="admonition warning">
+<p class="admonition-title">An ARM-mode recipe publishes to a different feed directory</p>
+<p>The package architecture loses the Thumb suffix: an ARM-mode recipe's IPKs
+land in <code>cortexa7hf-neon-vfpv4</code>, not the default's
+<code>cortexa7t2hf-neon-vfpv4</code>. The distro lists both in <code>PACKAGE_FEED_ARCHS</code>
+(<code>CALCULINUX_ARM_ISA_ARCH</code> in <code>calculinux-distro.conf</code>), so current images
+query both directories and <code>opkg install</code> works as usual.</p>
+<p>Images built before that entry existed only queried the Thumb directory:
+the package is in the feed but <code>opkg</code> cannot find it. Update or rebuild
+such an image, or add <code>cortexa7hf-neon-vfpv4</code> to <code>PACKAGE_FEED_ARCHS</code> in
+its configuration.</p>
+</div>
 <h2 id="common-mistakes">Common mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Adding a package to the bundle recipe.</strong> It is the RAUC wrapper, not
