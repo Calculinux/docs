@@ -2169,17 +2169,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#tips" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tips
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2887,17 +2876,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#tips" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tips
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -3050,6 +3028,52 @@ covers what changes when the upstream build system is the real driver.</p>
   <code>bitbake -s | grep -w stfl</code> before you start.</li>
 </ul>
 <h3 id="licensing-workflow">Licensing workflow<a class="headerlink" href="#licensing-workflow" title="Permanent link">&para;</a></h3>
+<h1 id="licensing-workflow_1">Licensing workflow<a class="headerlink" href="#licensing-workflow_1" title="Permanent link">&para;</a></h1>
+<p>BitBake enforces license checksums. Use this workflow to add them correctly:</p>
+<ol>
+<li>Start with the license and a placeholder checksum in your recipe:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">LICENSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span><span class="w">  </span><span class="s">#</span><span class="w"> </span><span class="s">or</span><span class="w"> </span><span class="s">the</span><span class="w"> </span><span class="s">project</span><span class="s1">'s license</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="s1">LIC_FILES_CHKSUM = "file://LICENSE;md5=&lt;fill-after-bitbake&gt;"</span>
+</code></pre></div>
+<ol>
+<li>Trigger a build to get BitBake's suggested checksum:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bitbake<span class="w"> </span>&lt;recipe_name&gt;
+</code></pre></div>
+<p>BitBake will fail and print the exact <code>LIC_FILES_CHKSUM</code> value to use.</p>
+<ol>
+<li>
+<p>Update your recipe with the suggested md5 and rebuild.</p>
+</li>
+<li>
+<p>Optional: compute manually if needed from the upstream repo:</p>
+</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>md5sum<span class="w"> </span>LICENSE
+</code></pre></div>
+<h1 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h1>
+<h2 id="build-or-runtime-dependencies">Build or runtime dependencies<a class="headerlink" href="#build-or-runtime-dependencies" title="Permanent link">&para;</a></h2>
+<p>Put build-time deps in <strong>DEPENDS</strong>, runtime deps in <strong>RDEPENDS:${PN}</strong>.</p>
+<p>This ensures we only install truly required packages. Sometimes build-time packages
+are not necessary at runtime. For example, <strong>valac</strong> (the Vala compiler)
+transpiles Vala code into C, so is not needed
+on the destination system. Other tools such as autotools fall into this
+category as well.</p>
+<h3 id="finding-dependencies">Finding dependencies<a class="headerlink" href="#finding-dependencies" title="Permanent link">&para;</a></h3>
+<p>Check the project's README or build DOCUMENTATION for required libraries.
+Common dependencies include:</p>
+<ul>
+<li><code>sqlite3</code>, <code>curl</code>, <code>libxml2</code>, <code>ncurses</code>, <code>openssl</code></li>
+</ul>
+<p>Most common libraries are available in layers included in <code>kas-base.yaml</code>
+or <code>kas-luckfox-lyra-bundle.yaml</code>. If missing:</p>
+<ol>
+<li>Search your kas-container checkout (after a full build) for the
+   package name</li>
+<li>Check the <a href="https://layers.openembedded.org/layerindex/branch/master/recipes/">Layer Index</a></li>
+<li>If still not found, create a new recipe or add a layer that provides it</li>
+</ol>
 <h2 id="tips">Tips<a class="headerlink" href="#tips" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Keep <code>SRCREV</code> pinned to a commit for reproducibility; use <code>${AUTOREV}</code>

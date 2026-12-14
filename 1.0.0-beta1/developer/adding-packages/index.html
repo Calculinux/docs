@@ -2108,6 +2108,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#arm-vs-thumb-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ARM vs Thumb-2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#common-mistakes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2876,6 +2887,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#arm-vs-thumb-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ARM vs Thumb-2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#common-mistakes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3016,6 +3038,40 @@ update bundle (<code>RAUC_SLOT_rootfs = "calculinux-image"</code>), so an
   a recipe with a placeholder checksum; the first failure prints the
   correct value.</li>
 </ul>
+<h2 id="arm-vs-thumb-2">ARM vs Thumb-2<a class="headerlink" href="#arm-vs-thumb-2" title="Permanent link">&para;</a></h2>
+<p>Calculinux builds for the Luckfox Lyra with <code>DEFAULTTUNE = "cortexa7thf-neon-vfpv4"</code>,
+so every recipe compiles to Thumb-2 by default (work directories are named
+<code>cortexa7t2hf-*</code>). The Cortex-A7 also runs full ARM (A32) code, and a recipe can
+choose either.</p>
+<p>Thumb-2 is the distro-wide default: code is roughly 25–30% smaller and usually
+close to ARM mode's speed, which matters on the RAM-limited Lyra. Other armhf
+distributions build the same way.</p>
+<p>A recipe can opt out:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">ARM_INSTRUCTION_SET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"arm"</span>
+</code></pre></div>
+<p>Do this when:</p>
+<ul>
+<li>the package has CPU-bound hot loops (emulators, codecs) and benchmarking shows
+  ARM mode is faster, or</li>
+<li>ARM inline assembly fails to build in Thumb mode with
+  <code>'asm' operand has impossible constraints</code> (Thumb reserves <code>r7</code> as the frame
+  pointer, leaving fewer free registers).</li>
+</ul>
+<p>Add a comment to the recipe explaining why. <code>dosbox-x</code> in <code>meta-calculinux-apps</code>
+is an example; <code>picoarch</code> deliberately stays in Thumb mode and passes
+<code>-Wa,-mimplicit-it=thumb</code> instead.</p>
+<div class="admonition warning">
+<p class="admonition-title">An ARM-mode recipe publishes to a different feed directory</p>
+<p>The package architecture loses the Thumb suffix: an ARM-mode recipe's IPKs
+land in <code>cortexa7hf-neon-vfpv4</code>, not the default's
+<code>cortexa7t2hf-neon-vfpv4</code>. The distro lists both in <code>PACKAGE_FEED_ARCHS</code>
+(<code>CALCULINUX_ARM_ISA_ARCH</code> in <code>calculinux-distro.conf</code>), so current images
+query both directories and <code>opkg install</code> works as usual.</p>
+<p>Images built before that entry existed only queried the Thumb directory:
+the package is in the feed but <code>opkg</code> cannot find it. Update or rebuild
+such an image, or add <code>cortexa7hf-neon-vfpv4</code> to <code>PACKAGE_FEED_ARCHS</code> in
+its configuration.</p>
+</div>
 <h2 id="common-mistakes">Common mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Adding a package to the bundle recipe.</strong> It is the RAUC wrapper, not
@@ -3051,7 +3107,7 @@ update bundle (<code>RAUC_SLOT_rootfs = "calculinux-image"</code>), so an
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 19:37:23 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 23:38:55 UTC">December 14, 2026</span>
   </span>
 
     
