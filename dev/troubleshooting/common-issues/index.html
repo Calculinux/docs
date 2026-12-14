@@ -2903,15 +2903,24 @@ You must erase the SPI NAND flash. See the comprehensive <strong><a href="../era
 <p><strong>Other causes</strong>:</p>
 <ul>
 <li><strong>SPI NAND not erased</strong>: Most common issue on NAND-equipped boards</li>
-<li><strong>Corrupt SD card</strong>: Test with <code>sudo fsck /dev/mmcblk0p1</code> after booting</li>
+<li><strong>Corrupt SD card</strong>: Check the real filesystems. <code>lsblk -o NAME,SIZE,PARTLABEL,FSTYPE</code>
+  shows <code>mmcblk0p2</code>/<code>p3</code> (ROOT_A/ROOT_B, ext4) and <code>mmcblk0p5</code> (OVERLAY_DATA, ext4);
+  <code>mmcblk0p1</code> is the U-Boot environment and holds no filesystem, so <code>fsck</code> on it proves
+  nothing</li>
 <li><strong>Insufficient power</strong>: Ensure 5V/2A power supply or check battery charge</li>
 <li><strong>External SD card conflicts</strong>: Remove external SD cards during first boot</li>
 </ul>
 <h3 id="sd-card-issues">SD Card Issues<a class="headerlink" href="#sd-card-issues" title="Permanent link">&para;</a></h3>
 <p><strong>Corrupted card</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Test filesystem integrity</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>fsck<span class="w"> </span>/dev/mmcblk0p1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Find the filesystems first - p1 is the U-Boot environment, not a filesystem</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,SIZE,PARTLABEL,FSTYPE
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Check the root slot you are NOT booted from, e.g. ROOT_B while running ROOT_A</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>sudo<span class="w"> </span>fsck<span class="w"> </span>-n<span class="w"> </span>/dev/mmcblk0p3
 </code></pre></div>
+<p><code>fsck</code> on the mounted root partition reports "filesystem is mounted" and refuses to
+check it. Boot the other slot (RAUC A/B) or a rescue system to check the slot you are
+trying to repair.</p>
 <p><strong>Write protection</strong>: Check physical write-protect switch on SD card</p>
 <p><strong>Incompatible card</strong>: Use Class 10 or UHS-I cards, avoid cheap/counterfeit cards</p>
 <p><strong>Wrong slot</strong>: Ensure SD card is in the <strong>Lyra's</strong> slot, not the PicoCalc's external slot</p>
@@ -2986,11 +2995,20 @@ You must erase the SPI NAND flash. See the comprehensive <strong><a href="../era
 </ul>
 <h3 id="custom-keyboard-firmware-not-working">Custom Keyboard Firmware Not Working<a class="headerlink" href="#custom-keyboard-firmware-not-working" title="Permanent link">&para;</a></h3>
 <p><strong>Symptoms</strong>: Keyboard doesn't respond when using the <a href="https://forum.clockworkpi.com/t/custom-picocalc-bios-keyboard-firmware/17292">custom PicoCalc keyboard firmware</a></p>
-<p><strong>Cause</strong>: The custom firmware by JackCarterSmith reduces the I2C bus frequency for more efficient power consumption, limiting it to 100 kHz. Calculinux currently attempts to use the I2C bus at 400 kHz, which is incompatible with the custom firmware.</p>
-<p><strong>Short-term Solution</strong>:</p>
-<p>Flash the keyboard back to the original firmware. The custom firmware is not yet officially supported.</p>
-<p><strong>Future Support</strong>:</p>
-<p>Calculinux plans to support the custom firmware with proper I2C speed configuration. Check <a href="https://github.com/Calculinux/meta-calculinux/issues">GitHub Issues</a> for updates on this compatibility improvement.</p>
+<p><strong>Cause</strong>: The custom firmware by JackCarterSmith reduces the I2C bus frequency for more efficient power consumption, limiting it to 100 kHz. By default the kernel configures I2C bus 2 for 400 kHz, which the custom firmware does not tolerate.</p>
+<p><strong>Solution</strong>: enable the <code>100khz-i2c</code> device tree overlay, which lowers <code>i2c2</code> to
+100 kHz. Overlays are listed in <code>/etc/device-tree-overlays.conf</code> and merged into the
+boot image by <code>merge-dt-overlays-boot.service</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># add the overlay name once, then reboot</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'grep -qx 100khz-i2c /etc/device-tree-overlays.conf || \</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s1">  echo 100khz-i2c &gt;&gt; /etc/device-tree-overlays.conf'</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>sudo<span class="w"> </span>reboot
+</code></pre></div>
+<p>After the reboot the keyboard works with the custom firmware at the lower bus speed.
+The overlay lives in <code>/usr/lib/firmware/overlays/100khz-i2c.dtbo</code>; entries in the
+config file take the name without the <code>.dtbo</code> suffix.</p>
+<p><strong>Alternative</strong>: flash the keyboard back to the original firmware, which runs at
+400 kHz.</p>
 <h2 id="system-read-only-overlayfs-failure">System Read-Only / Overlayfs Failure<a class="headerlink" href="#system-read-only-overlayfs-failure" title="Permanent link">&para;</a></h2>
 <h3 id="symptoms">Symptoms<a class="headerlink" href="#symptoms" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3018,33 +3036,32 @@ You must erase the SPI NAND flash. See the comprehensive <strong><a href="../era
 </ol>
 <h3 id="diagnosing-the-issue">Diagnosing the Issue<a class="headerlink" href="#diagnosing-the-issue" title="Permanent link">&para;</a></h3>
 <p><strong>Check for read-only filesystem</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Try creating a test file</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>touch<span class="w"> </span>~/test
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># If you get "Read-only file system" error, overlayfs failed to load</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Check mount status</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>overlay
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Should show overlayfs mounted on root</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># If missing, overlayfs failed to mount</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Check available block devices</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>lsblk
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="c1"># Look for multiple SD cards (mmcblk0, mmcblk1)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Try creating a test file</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>touch<span class="w"> </span>~/test
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># If you get "Read-only file system" error, overlayfs failed to load</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Check mount status</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>mount<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>overlay
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Should show overlayfs mounted on root</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># If missing, overlayfs failed to mount</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Check available block devices</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>lsblk
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="c1"># Look for multiple SD cards (mmcblk0, mmcblk1)</span>
 </code></pre></div>
 <p><strong>Check partition labels</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># List all partition labels</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,LABEL,FSTYPE,SIZE,MOUNTPOINT
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Look for duplicate labels - each should only appear ONCE:</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># - OVERLAY_DATA (used for persistent storage overlay)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># - ROOT_A, ROOT_B (used for A/B system updates)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># - SWAP (used for swap space)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># - BOOT (used for boot partition)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># List all partition labels</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,LABEL,FSTYPE,SIZE,MOUNTPOINT
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Look for duplicate labels - each should only appear ONCE:</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># - OVERLAY_DATA (used for persistent storage overlay)</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># - ROOT_A, ROOT_B (used for A/B system updates)</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># - SWAP (used for swap space)</span>
 </code></pre></div>
 <p><strong>Check system logs</strong>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Check for mount errors</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"overlay\|mount\|fail"</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>journalctl<span class="w"> </span>-b<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"overlay\|mount"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Check for mount errors</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"overlay\|mount\|fail"</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>journalctl<span class="w"> </span>-b<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"overlay\|mount"</span>
 </code></pre></div>
 <h3 id="solution-1-remove-external-sd-card">Solution 1: Remove External SD Card<a class="headerlink" href="#solution-1-remove-external-sd-card" title="Permanent link">&para;</a></h3>
 <p><strong>Immediate fix</strong>:</p>
@@ -3057,59 +3074,60 @@ You must erase the SPI NAND flash. See the comprehensive <strong><a href="../era
 <h3 id="solution-2-relabel-external-sd-card-partitions">Solution 2: Relabel External SD Card Partitions<a class="headerlink" href="#solution-2-relabel-external-sd-card-partitions" title="Permanent link">&para;</a></h3>
 <p>If you need to keep the external SD card inserted:</p>
 <p><strong>Option A: Change partition labels</strong> (preserves data):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Install sgdisk if not available (built in on 1.0.0 Alpha 8 ans later)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>opkg<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>gptfdisk
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># List current partition labels</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,LABEL
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Change partition labels to unique names</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># (adjust partition numbers as needed for your card)</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>--change-name<span class="o">=</span><span class="m">1</span>:<span class="s2">"external-storage"</span><span class="w"> </span>/dev/mmcblk1
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>--change-name<span class="o">=</span><span class="m">2</span>:<span class="s2">"external-backup"</span><span class="w"> </span>/dev/mmcblk1
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Verify changes</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,LABEL
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Install sgdisk if not available (built in on 1.0.0 Alpha 8 ans later)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>opkg<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>gptfdisk
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># List current partition labels</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,LABEL
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Change partition labels to unique names</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># (adjust partition numbers as needed for your card)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>--change-name<span class="o">=</span><span class="m">1</span>:<span class="s2">"external-storage"</span><span class="w"> </span>/dev/mmcblk1
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>--change-name<span class="o">=</span><span class="m">2</span>:<span class="s2">"external-backup"</span><span class="w"> </span>/dev/mmcblk1
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="c1"># Verify changes</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,LABEL
 </code></pre></div>
 <p><strong>Option B: Reformat the external card</strong> (destroys all data):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Identify the external card (mmcblk1)</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>lsblk
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Unmount all partitions</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>sudo<span class="w"> </span>umount<span class="w"> </span>/dev/mmcblk1*
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Create new partition table with unique partition label</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>-o<span class="w"> </span>/dev/mmcblk1<span class="w">  </span><span class="c1"># Create new GPT table</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span>:0:0<span class="w"> </span>-t<span class="w"> </span><span class="m">1</span>:8300<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span>:<span class="s2">"external-data"</span><span class="w"> </span>/dev/mmcblk1
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Format the partition</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>sudo<span class="w"> </span>mkfs.ext4<span class="w"> </span>-L<span class="w"> </span><span class="s2">"external-data"</span><span class="w"> </span>/dev/mmcblk1p1
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="c1"># Verify</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,LABEL
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Identify the external card (mmcblk1)</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>lsblk
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Unmount all partitions</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>sudo<span class="w"> </span>umount<span class="w"> </span>/dev/mmcblk1*
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Create new partition table with unique partition label</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>-o<span class="w"> </span>/dev/mmcblk1<span class="w">  </span><span class="c1"># Create new GPT table</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>sudo<span class="w"> </span>sgdisk<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span>:0:0<span class="w"> </span>-t<span class="w"> </span><span class="m">1</span>:8300<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span>:<span class="s2">"external-data"</span><span class="w"> </span>/dev/mmcblk1
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1"># Format the partition</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>sudo<span class="w"> </span>mkfs.ext4<span class="w"> </span>-L<span class="w"> </span><span class="s2">"external-data"</span><span class="w"> </span>/dev/mmcblk1p1
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="c1"># Verify</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,LABEL
 </code></pre></div>
 <h3 id="solution-3-recovery-after-boot">Solution 3: Recovery After Boot<a class="headerlink" href="#solution-3-recovery-after-boot" title="Permanent link">&para;</a></h3>
 <p>If already booted into read-only mode, you can attempt a manual overlay mount:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 1. Identify and mount the correct OVERLAY_DATA partition</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,MOUNTPOINT
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="c1"># Find the partition with PARTLABEL "OVERLAY_DATA" on boot card (mmcblk0)</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># 2. Mount the overlay data partition if not already mounted</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/data
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>sudo<span class="w"> </span>mount<span class="w"> </span>/dev/disk/by-partlabel/OVERLAY_DATA<span class="w"> </span>/data
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># 3. Manually create overlay for /etc (example for one directory)</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/data/overlay/etc/upper
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/data/overlay/etc/work
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>sudo<span class="w"> </span>mount<span class="w"> </span>-t<span class="w"> </span>overlay<span class="w"> </span>overlay<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">  </span>-o<span class="w"> </span><span class="nv">lowerdir</span><span class="o">=</span>/etc,upperdir<span class="o">=</span>/data/overlay/etc/upper,workdir<span class="o">=</span>/data/overlay/etc/work<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">  </span>/etc
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># 4. Repeat for other directories as needed:</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="c1"># /root, /home, /var, /usr, /opt</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="c1"># 5. Test write access</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>touch<span class="w"> </span>~/test<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>~/test
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># 1. Identify and mount the correct OVERLAY_DATA partition</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>lsblk<span class="w"> </span>-o<span class="w"> </span>NAME,PARTLABEL,MOUNTPOINT
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Find the partition with PARTLABEL "OVERLAY_DATA" on boot card (mmcblk0)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="c1"># 2. Mount the overlay data partition if not already mounted</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/data
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>sudo<span class="w"> </span>mount<span class="w"> </span>/dev/disk/by-partlabel/OVERLAY_DATA<span class="w"> </span>/data
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="c1"># 3. Manually create overlay for /etc (example for one directory)</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/data/overlay/etc/upper
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/data/overlay/etc/work
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>sudo<span class="w"> </span>mount<span class="w"> </span>-t<span class="w"> </span>overlay<span class="w"> </span>overlay<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">  </span>-o<span class="w"> </span><span class="nv">lowerdir</span><span class="o">=</span>/etc,upperdir<span class="o">=</span>/data/overlay/etc/upper,workdir<span class="o">=</span>/data/overlay/etc/work<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">  </span>/etc
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="c1"># 4. Repeat for other directories as needed:</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="c1"># /home, /var, /usr, /opt</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="c1"># (/root is not an overlay - root's home directory is /home/root)</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="c1"># 5. Test write access</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>touch<span class="w"> </span>~/test<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>~/test
 </code></pre></div>
 <p><strong>Note</strong>: Manual overlay mounting is complex and error-prone. The better solution is to fix the partition label conflict and reboot cleanly.</p>
 <h3 id="prevention">Prevention<a class="headerlink" href="#prevention" title="Permanent link">&para;</a></h3>
@@ -3133,7 +3151,7 @@ You must erase the SPI NAND flash. See the comprehensive <strong><a href="../era
 <li><code>OVERLAY_DATA</code> (most critical - causes immediate failure)</li>
 <li><code>ROOT_A</code> and <code>ROOT_B</code> (system partition labels - may cause issues with updates)</li>
 <li><code>SWAP</code> (swap partition)</li>
-<li><code>BOOT</code> (boot partition)</li>
+<li><code>ubootenv</code> (U-Boot environment block)</li>
 </ul>
 <p>Duplicating any of these labels will prevent proper system function.</p>
 <h3 id="advanced-external-overlay-storage">Advanced: External Overlay Storage<a class="headerlink" href="#advanced-external-overlay-storage" title="Permanent link">&para;</a></h3>
@@ -3147,7 +3165,7 @@ You must erase the SPI NAND flash. See the comprehensive <strong><a href="../era
 <h3 id="related-issues">Related Issues<a class="headerlink" href="#related-issues" title="Permanent link">&para;</a></h3>
 <p>See also:</p>
 <ul>
-<li><a href="../../getting-started/installation/#step-3-hardware-installation">Installation Guide - External SD Card Warning</a></li>
+<li><a href="../../getting-started/installation/#hardware-installation">Installation Guide - External SD Card Warning</a></li>
 </ul>
 <h2 id="more-troubleshooting-guides">More Troubleshooting Guides<a class="headerlink" href="#more-troubleshooting-guides" title="Permanent link">&para;</a></h2>
 <p>Use these specialized guides for deeper troubleshooting:</p>
@@ -3180,7 +3198,7 @@ You must erase the SPI NAND flash. See the comprehensive <strong><a href="../era
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 10, 2026 15:23:02 UTC">February 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 01:51:10 UTC">December 14, 2026</span>
   </span>
 
     
