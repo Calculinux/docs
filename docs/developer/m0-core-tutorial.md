@@ -181,7 +181,7 @@ Understanding the example helps you adapt it for your own code.
 | File | Purpose |
 |------|---------|
 | **`main.c`** | Application code: configures GPIO1_B1 as output and toggles it in a loop with a software delay. |
-| **`startup.c`** | C runtime and interrupt setup: vector table, Reset_Handler (copies .data, zeros .bss, calls `main()`), and weak default handlers for exceptions. |
+| **`startup.c`** | C runtime and interrupt setup: vector table, `Reset_Handler` (copies `.data`, zeros `.bss`, calls `main()`), and weak default handlers for exceptions. |
 | **`linker.ld`** | Linker script: places code and data in the 64 KB M0 SRAM at 0xFFF84000, defines stack top and symbols used by startup. |
 | **`Makefile`** | Builds with `arm-none-eabi-gcc`, produces `.elf` and `.bin`. |
 
@@ -192,8 +192,8 @@ Understanding the example helps you adapt it for your own code.
 
 ### Startup flow (startup.c)
 
-1. On reset, the CPU uses the vector table (first word = initial stack pointer, second = Reset_Handler).
-2. **Reset_Handler** copies `.data` from its load address to RAM, zeros `.bss`, then calls `main()`.
+1. On reset, the CPU uses the vector table (first word = initial stack pointer, second = `Reset_Handler`).
+2. **`Reset_Handler`** copies `.data` from its load address to RAM, zeros `.bss`, then calls `main()`.
 3. **main()** never returns in this example; if it did, the startup code would spin in an infinite loop.
 4. Exceptions (NMI, HardFault, SVC, PendSV, SysTick) have weak default handlers that spin forever; you can override them in your code for interrupts or fault handling.
 
@@ -243,10 +243,10 @@ If you create a different application (e.g. a different blink pin or a new proje
 | Item | Value |
 |------|--------|
 | **Example pin** | GPIO1_B1 (global GPIO #41: bank 1, group B, pin 1) |
-| **GPIO1 base** | 0xFF870000 |
-| **M0 SRAM (load address)** | 0xFFF84000, 64 KB |
-| **Direction register offset** | 0x04 (GPIO_SWPORT_DDR): 1 = output, 0 = input |
-| **Data register offset** | 0x00 (GPIO_SWPORT_DR): read/write pin level |
+| **GPIO1 base** | `0xFF870000` |
+| **M0 SRAM (load address)** | `0xFFF84000`, 64 KB |
+| **Direction register offset** | `0x04` (GPIO_SWPORT_DDR): 1 = output, 0 = input |
+| **Data register offset** | `0x00` (GPIO_SWPORT_DR): read/write pin level |
 
 Other GPIO banks have different base addresses; consult the RK3506 TRM or your board’s device tree.
 

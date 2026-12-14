@@ -425,3 +425,4 @@ wik
 dtc
 dtbo
 initramfs
+sysfs
