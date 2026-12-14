@@ -14,7 +14,7 @@ blocks of a functional system:
 | alsa-utils                       | Common ALSA utilities like `alsamixer` and `aplay`.                     |
 | autoconf                         | Tool for generating portable `configure` scripts for building software. |
 | bash                             | Primary interactive shell for command-line use and scripting.           |
-| bash-completion                  | Tab-completion support for many shell commands.                         |
+| bash-completion                  | Tab-completion for common shell commands and their options.             |
 | btrfs-tools                      | Utilities for managing and maintaining Btrfs filesystems.               |
 | calculinux-update                | Calculinux-specific system update tooling.                              |
 | cloud-utils-growpart             | Tool to automatically expand disk partitions in cloud images.           |
@@ -123,7 +123,7 @@ the author's opinion. Everything in it is installed in the image:
 | vim     | Modal text editor widely used for code and config editing on UNIX-like systems.         | Project site (vim.org) and `:help` inside Vim.      |
 | nano    | Simple, beginner-friendly terminal text editor.                                         | `man nano` and nano-editor.org.                     |
 | wget    | Noninteractive command-line downloader supporting HTTP, HTTPS, and FTP.                 | `man wget` and GNU Wget manual (gnu.org).           |
-| curl    | Versatile tool to transfer data with URLs over many protocols (HTTP, HTTPS, FTP, etc.). | `man curl` and curl.se/docs.                        |
+| curl    | Transfer data with URLs over HTTP, HTTPS, FTP and other protocols.      | `man curl` and curl.se/docs.                        |
 | git     | Distributed version control system for tracking changes in source code.                 | `git help <command>` and git-scm.com/docs.          |
 | bash    | Widely used Unix shell and command language.                                            | `man bash` and GNU Bash Reference Manual.           |
 | htop    | Interactive process viewer and system monitor for the terminal.                         | `man htop` and htop.dev documentation.              |
