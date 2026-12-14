@@ -325,7 +325,7 @@ journalctl -u rauc | grep -E "duplicate|reinstall|release change|kernel"
 ls -l /var/lib/calculinux-update/
 ```
 
-`cup-hook` and `cup-postreboot` log at INFO to stderr with a `cup-hook: `
+`cup-hook` and `cup-postreboot` log at INFO to stderr with a `cup-hook:`
 prefix. The logging level is set in code, not from the environment — the
 `LOGLEVEL` mentioned in the old man page does nothing. Add `LOG.debug` calls
 and rebuild the recipe when you need more detail.
