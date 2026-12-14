@@ -18,7 +18,7 @@ documents the 0.9.x design, which is what ships in 1.0.0.
 | `/usr/bin/cup` | User-facing CLI: browse, download, install, inspect, reconcile |
 | `/usr/lib/calculinux-update/cup-hook` | Runs *during* the RAUC install, on the old system |
 | `/usr/lib/calculinux-update/cup-postreboot` | Runs at the first boot of the new slot |
-| `/usr/lib/systemd/system/cup-postreboot.service` | Oneshot unit that runs `cup-postreboot` |
+| `/usr/lib/systemd/system/cup-postreboot.service` | `Type=oneshot` unit that runs `cup-postreboot` |
 | `/usr/lib/rauc/post-install-handler.sh` | RAUC `post-install` handler; extracts bundle extras, then calls `cup-hook` |
 | `/etc/profile.d/cup-pending.sh` | Login notice while package work still waits |
 
@@ -102,7 +102,7 @@ What cannot be done offline stays queued: `cup-postreboot` never runs
 ### 4. After the network is up (`cup reconcile`)
 
 The login notice tells the user to run `cup reconcile`, which finishes the
-queued reinstalls from the feed. There is no retry timer: older releases had
+queued reinstalls from the feed. No retry timer exists: older releases had
 `cup-reconcile.timer`, and `cup-postreboot` deletes leftover enablement for
 it. `cup status` shows what is still waiting, and what failed with a reason.
 
@@ -155,8 +155,8 @@ All under `/var/lib/calculinux-update/`:
 | `.lock` | both | `flock` lock so two runs cannot interleave |
 
 `cup-postreboot` is guarded by `ConditionPathExists=|...updated-slot` and the
-`pending-*` files (OR'ed), so a no-package update still gets its conffile
-pass and a normally-booted system does nothing.
+`pending-*` files, OR-combined, so an update that ships no changed packages
+still gets its conffile pass and a system that boots normally does nothing.
 
 Prefetch state lives outside that directory:
 `/var/lib/calculinux-update/prefetch.json`, the cached IPKs under
@@ -253,7 +253,7 @@ enable = false
 
 Each channel is a directory on the mirror with an `index.json` that lists the
 bundles, sizes, timestamps, SHA-256 sums and the version metadata. Channels
-without `index.json` are skipped with a warning; there is no `bundles.txt`.
+without `index.json` are skipped with a warning; no `bundles.txt` exists.
 
 ## CLI
 
