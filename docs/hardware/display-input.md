@@ -34,12 +34,15 @@ The display connects via SPI with the following characteristics:
 SPI Bus: spi0
 Mode: 0 (CPOL=0, CPHA=0)
 Bits per word: 8
-Max Speed: 80 MHz (overclocked for better performance)
-Standard Speed: 40 MHz
+Clock: 80 MHz (spi-max-frequency = <80000000>)
 ```
 
-!!! info "SPI Overclocking"
-    Community testing shows the display SPI can be safely overclocked to 80MHz for improved performance, though this may be limited by SPI bandwidth for full framerate applications.
+!!! info "SPI clock"
+    The device tree asks the controller for 80 MHz and that is what the shipped
+    image runs; the panel is not driven at a lower "standard" rate. There is a
+    separate opt-in 100 MHz overlay for people who want to push it further. If
+    you see corruption on a long or marginal cable, dropping
+    `spi-max-frequency` is the first thing to try.
 
 ### Framerate Limitations
 
