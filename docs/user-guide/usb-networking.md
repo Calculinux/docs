@@ -614,9 +614,13 @@ baud**.
     host does not create `/dev/ttyACM0` on a stock system. Enable it first:
 
     ```shell
-    sudo sed -i 's/^ENABLE_SERIAL_CONSOLE=.*/ENABLE_SERIAL_CONSOLE=1/' /etc/default/usb-gadget-network
-    sudo systemctl restart usb-gadget-network
+    sudo usb-modeswitch --serial on
     ```
+
+    `usb-modeswitch` writes the setting and restarts the gadget for you. The
+    equivalent by hand is
+    `sed -i 's/^ENABLE_SERIAL_CONSOLE=.*/ENABLE_SERIAL_CONSOLE=1/' /etc/default/usb-gadget-network`
+    followed by `systemctl restart usb-gadget-network`.
 
     Reconnect the USB cable to your computer afterwards; the ACM function is
     only created when the gadget is assembled.

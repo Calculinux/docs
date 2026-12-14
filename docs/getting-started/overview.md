@@ -75,7 +75,8 @@ Once Calculinux is running, you'll have:
 - Development tools (gcc, g++, make, git, gdb, etc.)
 - USB networking for fast connection to your computer
 - Network connectivity via WiFi or Ethernet (USB adapters required)
-- USB serial console for remote access
+- USB networking (RNDIS by default); the USB serial console is opt-in with
+  `usb-modeswitch --serial on`
 - Access to thousands of open-source command-line applications
 
 ### Limitations
