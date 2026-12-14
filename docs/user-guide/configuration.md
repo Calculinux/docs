@@ -107,15 +107,28 @@ The menu marks which channel is in use and offers to run `opkg update` after
 switching. The Testing channel carries unfinished pull-request builds; use it
 only to try one, and switch back afterwards.
 
-To do the same by hand:
+Switching changes where **new** packages and bundles come from. It does not
+touch what is already installed: packages you installed while on Continuous
+stay as they are after moving to Release, and `cup install` for the same
+release and kernel does not reinstall them. If you are returning from Testing,
+check what you installed from it and remove anything you no longer want:
 
 ```shell
-# opkg: change the subfolder in every source line
+opkg list-installed
+sudo opkg remove <package>
+```
+
+To do the same by hand — this example changes **Continuous to Release**; edit
+the two paths for any other move:
+
+```shell
+# opkg: rewrite the subfolder in every source line
 sudo sed -i 's#/ipk/walnascar/continuous/#/ipk/walnascar/release/#g' \
     /etc/opkg/base-feeds.conf
 
-# cup: one enable = true, the others false, in
-# /etc/calculinux-update/calculinux-update.toml
+# cup: in /etc/calculinux-update/calculinux-update.toml set
+#   enable = true  for the "Release" channel (path "/update/walnascar/release")
+#   enable = false for "Continuous" and "Builds"
 sudo opkg update
 ```
 
