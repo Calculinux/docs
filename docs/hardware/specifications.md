@@ -106,7 +106,7 @@ The PicoCalc has **TWO USB-C ports** with different functions:
 |-----------|--------------|-------|
 | **WiFi** | External USB adapter required | See supported chipsets below |
 | **Ethernet** | Lyra Plus model only | 10/100 Mbps, untested with Calculinux |
-| **Bluetooth** | Not supported | No Bluetooth hardware |
+| **Bluetooth** | External USB adapter required | No built-in Bluetooth hardware; experimental |
 
 ### Expansion Interfaces
 

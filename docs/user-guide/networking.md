@@ -30,12 +30,21 @@ This section covers network connectivity options for your PicoCalc.
 
     [:octicons-arrow-right-24: Selecting a WiFi Adapter](../hardware/compatibility/networking-wifi.md)
 
+- :material-bluetooth:{ .lg .middle } **Bluetooth**
+
+    ---
+
+    Pair devices and stream audio to Bluetooth headphones with a USB Bluetooth adapter (not built-in, must be installed separately).
+
+    [:octicons-arrow-right-24: Bluetooth Setup](bluetooth.md)
+
 </div>
 
 ## Quick Links
 
 - **USB Networking**: Direct USB connection to your computer - [Setup Guide](usb-networking.md)
 - **WiFi Setup**: Wireless connectivity with USB WiFi adapter (not built-in) - See [WiFi](wifi.md)
+- **Bluetooth Setup**: Pairing and Bluetooth audio with a USB adapter - See [Bluetooth](bluetooth.md)
 - **WiFi Adapter Selection**: Choosing a compatible adapter - See [Networking & WiFi](../hardware/compatibility/networking-wifi.md)
 - **Troubleshooting**: Network issues - See [Network Troubleshooting](../troubleshooting/network.md)
 
