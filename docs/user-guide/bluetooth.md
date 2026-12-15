@@ -73,8 +73,8 @@ The interface has three panels: **Adapter**, **Paired Devices**, and **New Devic
 3. Press **s** to scan, and put your headphones in pairing mode.
 4. Move to **New Devices**, select the headphones, and press **Enter** or **Space** to pair.
 5. Confirm the passkey or PIN on the headphones and in any bluetui prompt that appears.
-6. In **Paired Devices**, select the headphones and press **Enter** or **Space** to connect.
-7. Press **t** to trust the device so it can reconnect later.
+6. After pairing, bluetui connects the headphones automatically. In **Paired Devices**, check the connection state; if they are disconnected, select them and press **Enter** or **Space** to connect.
+7. Check whether the headphones are trusted. Press **t** only if trust is off, since **t** toggles the state and pairing may already enable trust.
 8. Press **q** or **Ctrl+C** to quit.
 
 ### bluetui controls
