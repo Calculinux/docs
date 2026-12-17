@@ -996,45 +996,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Erasing SPI NAND">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#method-1-using-luckfox-tools" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Method 1: Using Luckfox Tools
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#method-2-using-u-boot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Method 2: Using U-Boot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#method-3-from-running-system" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Method 3: From Running System
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -3369,45 +3330,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Erasing SPI NAND">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#method-1-using-luckfox-tools" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Method 1: Using Luckfox Tools
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#method-2-using-u-boot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Method 2: Using U-Boot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#method-3-from-running-system" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Method 3: From Running System
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -3744,37 +3666,20 @@
 <p>You may want to tape the screen in place using kapton tape or similar. this will prevent it from moving around as you open and close the picocalc in the future.</p>
 </div>
 <h2 id="erasing-spi-nand">Erasing SPI NAND<a class="headerlink" href="#erasing-spi-nand" title="Permanent link">&para;</a></h2>
-<p>If your Luckfox Lyra has SPI NAND flash, you <strong>must</strong> erase it for the board to boot from SD card.</p>
-<h3 id="method-1-using-luckfox-tools">Method 1: Using Luckfox Tools<a class="headerlink" href="#method-1-using-luckfox-tools" title="Permanent link">&para;</a></h3>
-<ol>
-<li>Download Luckfox SDK and tools from <a href="https://github.com/LuckfoxTECH/luckfox-pico">GitHub</a></li>
-<li>Connect Luckfox Lyra via USB while holding boot button</li>
-<li>Use <code>upgrade_tool</code> to erase NAND:</li>
-</ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>upgrade_tool<span class="w"> </span>ef
+<p>If your Luckfox Lyra has SPI NAND flash, you <strong>must</strong> erase it for the board to boot from SD card. See the <a href="../../troubleshooting/erase-nand/">SPI NAND Erase Guide</a> for full steps, tools, and troubleshooting.</p>
+<p>Quick options:</p>
+<ul>
+<li><strong>From a booted Linux prompt</strong> (<code>mtd-utils</code> is included in the base image; if <code>/proc/mtd</code> shows <code>spi-nand0</code>):</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>flash_erase<span class="w"> </span>/dev/mtd0<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sync
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>reboot
 </code></pre></div>
-<ol>
-<li>Wait for confirmation message</li>
-<li>Disconnect and reconnect power</li>
-</ol>
-<h3 id="method-2-using-u-boot">Method 2: Using U-Boot<a class="headerlink" href="#method-2-using-u-boot" title="Permanent link">&para;</a></h3>
-<p>The Lyra's flash is SPI NAND (<code>mtd0: 10000000 00020000 "spi-nand0"</code>, 256 MiB),
-not SPI NOR, so the <code>sf</code> commands do not apply to it and a 16 MiB erase would
-leave the bootloader in place anyway. If the board's U-Boot offers MTD
-commands, erase the whole device by its MTD id:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>=&gt; mtd list
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>=&gt; mtd erase spi-nand0
-</code></pre></div>
-<p>If <code>mtd</code> is not available in that U-Boot build, use Method 1 (<code>upgrade_tool</code>)
-or Method 3 from a running system.</p>
-<h3 id="method-3-from-running-system">Method 3: From Running System<a class="headerlink" href="#method-3-from-running-system" title="Permanent link">&para;</a></h3>
-<p>If you have a working Linux system on the board:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Identify NAND device</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cat<span class="w"> </span>/proc/mtd
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Erase NAND (assuming mtd0)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>flash_erase<span class="w"> </span>/dev/mtd0<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-</code></pre></div>
+<ul>
+<li><strong>From Windows</strong>: use standalone RKDevTool and Driver Assistant from the <a href="https://github.com/Calculinux/Luckfox-Lyra-docs/tree/main/Tools">Calculinux Luckfox-Lyra-docs fork</a>; no Luckfox SDK or firmware image is required. Enter Loader mode and use <strong>Advanced Function</strong> → <strong>Erase Flash</strong>.</li>
+<li><strong>From Linux or macOS</strong>: use <code>rkdeveloptool</code> in Loader mode (<code>sudo rkdeveloptool ef</code>, then <code>sudo rkdeveloptool rd</code>). See the <a href="../../troubleshooting/erase-nand/#method-3-linux-or-macos-rkdeveloptool">SPI NAND Erase Guide</a> for installation and MaskROM notes.</li>
+<li><strong>From U-Boot</strong>: if the U-Boot build includes the <code>mtd</code> command, run <code>mtd list</code> and <code>mtd erase spi-nand0</code>.</li>
+</ul>
 <div class="admonition tip">
 <p class="admonition-title">One-Time Operation</p>
 <p>You only need to erase the NAND once. After erasing, the board will always boot from SD card (unless you reprogram the NAND).</p>
@@ -3902,7 +3807,7 @@ A future page needs to be written detailing this.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 03:04:57 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 23:03:19 UTC">December 17, 2026</span>
   </span>
 
     
