@@ -3182,7 +3182,7 @@ but do not leave RESET floating or tied to GND.</p>
 module appears as a spidev node.</p>
 <div class="admonition note">
 <p class="admonition-title">Pins to keep free</p>
-<p>GPIO3_B1 (Pin 31) is left spare. GPIO3_B3/B4 stay free for the
+<p><code>GPIO3_B1</code> (Pin 31) is left spare. <code>GPIO3_B3</code> and <code>GPIO3_B4</code> stay free for the
 <a href="../neo-m8n-gps/">NEO-M8N overlay</a>, which can be enabled at the same time.
 GPIO3_A7/B0/B1 are also used by the optional PCM5102A I2S DAC overlay, so
 do not enable both the SX1262 and I2S overlays together.</p>
@@ -3192,25 +3192,32 @@ do not enable both the SX1262 and I2S overlays together.</p>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="s1">    echo sx1262-lora &gt;&gt; /etc/device-tree-overlays.conf'</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>reboot
 </code></pre></div>
-<p><code>ls /dev/spidev*</code> should then list <code>/dev/spidev3.0</code> (read the actual number
-rather than assuming it).</p>
+<p><code>ls /dev/spidev*</code> should then list <code>/dev/spidev3.0</code>, which is the node the
+shipped PicoCalc SX1262 profile uses (<code>spidev: spidev3.0</code>). If other SPI
+overlays change the bus numbering and <code>ls /dev/spidev*</code> shows a different
+node, update <code>spidev:</code> in the copied profile to match and restart the daemon.</p>
 <h2 id="meshtastic-setup">Meshtastic setup<a class="headerlink" href="#meshtastic-setup" title="Permanent link">&para;</a></h2>
 <p>Copy the PicoCalc SX1262 profile from <code>available.d</code> into <code>config.d</code>, then start
 the daemon (it ships disabled):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/etc/meshtasticd/available.d/lora-lyra-picocalc-waveshare-sx1262.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">        </span>/etc/meshtasticd/config.d/
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>meshtasticd
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>meshtasticd<span class="w"> </span>-f
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>meshtasticd
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>meshtasticd
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>meshtasticd<span class="w"> </span>-f
 </code></pre></div>
 <p>Successful init logs <code>SX126x init result 0</code>, <code>sx1262 init success</code>, and
 <code>API server listen on TCP port 4403</code>. Check with:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--info
 </code></pre></div>
+<p>Set your radio region before using the radio (replace <code>US</code> with your region
+code):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--set<span class="w"> </span>lora.region<span class="w"> </span>US
+</code></pre></div>
 <h3 id="contact-terminal-ui">Contact terminal UI<a class="headerlink" href="#contact-terminal-ui" title="Permanent link">&para;</a></h3>
 <p>Install the Contact TUI from the feed and connect it to the local daemon:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>update
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>contact
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>contact<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>update
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>contact
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>contact<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1
 </code></pre></div>
 <p>For the PicoCalc's small screen, enable <strong>single-pane mode</strong> in the UI:
 Settings (<code>`</code> or F12) → App Settings → <strong>Single pane mode</strong> → <code>True</code> (also
@@ -3219,16 +3226,16 @@ with <code>python3 -c 'import contact.ui.default_config as c; print(c.json_file_
 <h3 id="mqtt-gateway">MQTT gateway<a class="headerlink" href="#mqtt-gateway" title="Permanent link">&para;</a></h3>
 <p>meshtasticd connects directly to <code>mqtt.meshtastic.org</code>; leave client-proxy off
 (proxy mode waits for a phone app to relay MQTT, which Contact does not do).
-The firmware also requires a channel with downlink or uplink enabled, or map
-reporting enabled, otherwise it disables MQTT:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--set<span class="w"> </span>mqtt.enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--set<span class="w"> </span>mqtt.proxy_to_client_enabled<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--ch-index<span class="w"> </span><span class="m">0</span><span class="w"> </span>--ch-set<span class="w"> </span>downlink_enabled<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Optional: publish your local LongFast traffic to the public broker</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># meshtastic --host 127.0.0.1 --ch-index 0 --ch-set uplink_enabled true</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>meshtasticd
+The firmware also requires a channel with <code>downlink</code> or <code>uplink</code> enabled, or
+map reporting enabled, otherwise it disables MQTT:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--set<span class="w"> </span>mqtt.enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--set<span class="w"> </span>mqtt.proxy_to_client_enabled<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>meshtastic<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--ch-index<span class="w"> </span><span class="m">0</span><span class="w"> </span>--ch-set<span class="w"> </span>downlink_enabled<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Optional: publish your local LongFast traffic to the public broker</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># meshtastic --host 127.0.0.1 --ch-index 0 --ch-set uplink_enabled true</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>meshtasticd
 </code></pre></div>
-<p>With downlink enabled, nodes heard over MQTT are added to the local NodeDB and
+<p>With <code>downlink</code> enabled, nodes heard over MQTT are added to the local NodeDB and
 show up in Contact; restart Contact if it was already open. Verify with
 <code>journalctl -u meshtasticd -f | grep -i mqtt</code> and
 <code>meshtastic --host 127.0.0.1 --info</code> (<code>nodedbCount</code> grows). Region must be set
@@ -3259,8 +3266,8 @@ public-broker chatter logs <code>No suitable channel found for decoding, hash wa
 <td>A GPIO entry in the YAML is missing <code>pin:</code>; every map entry needs it</td>
 </tr>
 <tr>
-<td><code>SX126x init result -2</code></td>
-<td>CS not toggling (must not be tied to GND), RESET wiring, or MQTT/spi pin mapping</td>
+<td><code>SX126x init result -2</code> or cannot open SPI</td>
+<td>CS tied to GND instead of toggling, RESET wiring, or <code>/dev/spidev3.0</code> not matching the profile's <code>spidev:</code></td>
 </tr>
 <tr>
 <td>spidev exists, <code>meshtasticd</code> sees nothing</td>
@@ -3268,7 +3275,7 @@ public-broker chatter logs <code>No suitable channel found for decoding, hash wa
 </tr>
 <tr>
 <td>Contact shows only own node</td>
-<td>MQTT proxy mode left on, or no channel downlink/uplink enabled</td>
+<td>MQTT proxy mode left on, or no channel <code>downlink</code>/<code>uplink</code> enabled</td>
 </tr>
 <tr>
 <td>Transmit works, no receive</td>
@@ -3308,7 +3315,7 @@ public-broker chatter logs <code>No suitable channel found for decoding, hash wa
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 04:11:57 UTC">December 17, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 04:21:18 UTC">December 17, 2026</span>
   </span>
 
     
