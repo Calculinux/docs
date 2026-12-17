@@ -2,7 +2,7 @@
 
 The SX1262 overlay gives the Waveshare SX1262HF module a bit-banged SPI port
 plus the control lines Meshtastic needs, on the RMII1 test pads. It is aimed at
-[Meshtastic](https://meshtastic.org/) — `meshtasticd` is in the image — but
+[Meshtastic](https://meshtastic.org/) — `meshtasticd` is in the opkg feed — but
 anything that speaks the SX1262 over spidev can use it.
 
 ## Hardware
@@ -49,10 +49,13 @@ node, update `spidev:` in the copied profile to match and restart the daemon.
 
 ## Meshtastic setup
 
-Copy the PicoCalc SX1262 profile from `available.d` into `config.d`, then start
-the daemon (it ships disabled):
+Install `meshtasticd` and the CLI from the feed (they are not baked into the
+image); the service ships disabled and the PicoCalc SX1262 profile lives under
+`available.d`. Copy the profile into `config.d`, then start the daemon:
 
 ```shell
+sudo opkg update
+sudo opkg install meshtasticd meshtastic-cli
 sudo cp /etc/meshtasticd/available.d/lora-lyra-picocalc-waveshare-sx1262.yaml \
         /etc/meshtasticd/config.d/
 sudo systemctl enable meshtasticd
