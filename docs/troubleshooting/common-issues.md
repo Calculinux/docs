@@ -20,9 +20,10 @@ Some Luckfox Lyra boards include SPI NAND flash memory. The RK3506G2 boot ROM **
 **Solution:**
 You must erase the SPI NAND flash. See the comprehensive **[SPI NAND Erase Guide](erase-nand.md)** for detailed step-by-step instructions covering:
 
-- Windows method (RKDevTool)
-- Linux method (upgrade_tool)
-- MaskRom mode recovery
+- On-device Linux shell (`flash_erase` from `mtd-utils`, when installed and MTD is exposed)
+- Windows standalone RKDevTool (no Luckfox SDK or firmware image required)
+- Linux or macOS `rkdeveloptool` in Loader mode
+- U-Boot `mtd` command and MaskROM recovery
 - Troubleshooting failed erases
 
 !!! danger "Critical: Data Loss"
