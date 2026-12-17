@@ -29,7 +29,7 @@ The SPI is done in software (`spi-gpio`), so it runs at up to 2 MHz and the
 module appears as a spidev node.
 
 !!! note "Pins to keep free"
-    GPIO3_B1 (Pin 31) is left spare. GPIO3_B3/B4 stay free for the
+    `GPIO3_B1` (Pin 31) is left spare. `GPIO3_B3` and `GPIO3_B4` stay free for the
     [NEO-M8N overlay](neo-m8n-gps.md), which can be enabled at the same time.
     GPIO3_A7/B0/B1 are also used by the optional PCM5102A I2S DAC overlay, so
     do not enable both the SX1262 and I2S overlays together.
@@ -42,8 +42,10 @@ sudo sh -c 'grep -qx sx1262-lora /etc/device-tree-overlays.conf || \
 sudo reboot
 ```
 
-`ls /dev/spidev*` should then list `/dev/spidev3.0` (read the actual number
-rather than assuming it).
+`ls /dev/spidev*` should then list `/dev/spidev3.0`, which is the node the
+shipped PicoCalc SX1262 profile uses (`spidev: spidev3.0`). If other SPI
+overlays change the bus numbering and `ls /dev/spidev*` shows a different
+node, update `spidev:` in the copied profile to match and restart the daemon.
 
 ## Meshtastic setup
 
@@ -53,7 +55,8 @@ the daemon (it ships disabled):
 ```shell
 sudo cp /etc/meshtasticd/available.d/lora-lyra-picocalc-waveshare-sx1262.yaml \
         /etc/meshtasticd/config.d/
-sudo systemctl enable --now meshtasticd
+sudo systemctl enable meshtasticd
+sudo systemctl restart meshtasticd
 journalctl -u meshtasticd -f
 ```
 
@@ -62,6 +65,13 @@ Successful init logs `SX126x init result 0`, `sx1262 init success`, and
 
 ```shell
 meshtastic --host 127.0.0.1 --info
+```
+
+Set your radio region before using the radio (replace `US` with your region
+code):
+
+```shell
+meshtastic --host 127.0.0.1 --set lora.region US
 ```
 
 ### Contact terminal UI
@@ -83,8 +93,8 @@ with `python3 -c 'import contact.ui.default_config as c; print(c.json_file_path)
 
 meshtasticd connects directly to `mqtt.meshtastic.org`; leave client-proxy off
 (proxy mode waits for a phone app to relay MQTT, which Contact does not do).
-The firmware also requires a channel with downlink or uplink enabled, or map
-reporting enabled, otherwise it disables MQTT:
+The firmware also requires a channel with `downlink` or `uplink` enabled, or
+map reporting enabled, otherwise it disables MQTT:
 
 ```shell
 meshtastic --host 127.0.0.1 --set mqtt.enabled true
@@ -95,7 +105,7 @@ meshtastic --host 127.0.0.1 --ch-index 0 --ch-set downlink_enabled true
 sudo systemctl restart meshtasticd
 ```
 
-With downlink enabled, nodes heard over MQTT are added to the local NodeDB and
+With `downlink` enabled, nodes heard over MQTT are added to the local NodeDB and
 show up in Contact; restart Contact if it was already open. Verify with
 `journalctl -u meshtasticd -f | grep -i mqtt` and
 `meshtastic --host 127.0.0.1 --info` (`nodedbCount` grows). Region must be set
@@ -115,9 +125,9 @@ public-broker chatter logs `No suitable channel found for decoding, hash was
 |---|---|
 | No `/dev/spidev*` | Overlay not in the merged tree: `journalctl -u merge-dt-overlays-boot.service`, then `dmesg \| grep -i "spi-gpio"` |
 | `getPinNum 255 isn't smaller than max` | A GPIO entry in the YAML is missing `pin:`; every map entry needs it |
-| `SX126x init result -2` | CS not toggling (must not be tied to GND), RESET wiring, or MQTT/spi pin mapping |
+| `SX126x init result -2` or cannot open SPI | CS tied to GND instead of toggling, RESET wiring, or `/dev/spidev3.0` not matching the profile's `spidev:` |
 | spidev exists, `meshtasticd` sees nothing | DIO1/BUSY wiring and GPIO numbers in the YAML |
-| Contact shows only own node | MQTT proxy mode left on, or no channel downlink/uplink enabled |
+| Contact shows only own node | MQTT proxy mode left on, or no channel `downlink`/`uplink` enabled |
 | Transmit works, no receive | Antenna, and the LoRa region/frequency set in the config |
 | Random failures under load | Bit-banged SPI shares the CPU with everything else; check `journalctl` for timeouts |
 
