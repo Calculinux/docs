@@ -64,47 +64,21 @@ Before installation:
 
 ## Erasing SPI NAND
 
-If your Luckfox Lyra has SPI NAND flash, you **must** erase it for the board to boot from SD card.
+If your Luckfox Lyra has SPI NAND flash, you **must** erase it for the board to boot from SD card. See the [SPI NAND Erase Guide](../troubleshooting/erase-nand.md) for full steps, tools, and troubleshooting.
 
-### Method 1: Using Luckfox Tools
+Quick options:
 
-1. Download Luckfox SDK and tools from [GitHub](https://github.com/LuckfoxTECH/luckfox-pico)
-2. Connect Luckfox Lyra via USB while holding boot button
-3. Use `upgrade_tool` to erase NAND:
+- **From a booted Linux prompt** (`mtd-utils` is included in the base image; if `/proc/mtd` shows `spi-nand0`):
 
-   ```shell
-   upgrade_tool ef
-   ```
+  ```shell
+  sudo flash_erase /dev/mtd0 0 0
+  sync
+  sudo reboot
+  ```
 
-4. Wait for confirmation message
-5. Disconnect and reconnect power
-
-### Method 2: Using U-Boot
-
-The Lyra's flash is SPI NAND (`mtd0: 10000000 00020000 "spi-nand0"`, 256 MiB),
-not SPI NOR, so the `sf` commands do not apply to it and a 16 MiB erase would
-leave the bootloader in place anyway. If the board's U-Boot offers MTD
-commands, erase the whole device by its MTD id:
-
-```text
-=> mtd list
-=> mtd erase spi-nand0
-```
-
-If `mtd` is not available in that U-Boot build, use Method 1 (`upgrade_tool`)
-or Method 3 from a running system.
-
-### Method 3: From Running System
-
-If you have a working Linux system on the board:
-
-```shell
-# Identify NAND device
-cat /proc/mtd
-
-# Erase NAND (assuming mtd0)
-flash_erase /dev/mtd0 0 0
-```
+- **From Windows**: use standalone RKDevTool and Driver Assistant from the [Calculinux Luckfox-Lyra-docs fork](https://github.com/Calculinux/Luckfox-Lyra-docs/tree/main/Tools); no Luckfox SDK or firmware image is required. Enter Loader mode and use **Advanced Function** → **Erase Flash**.
+- **From Linux or macOS**: use `rkdeveloptool` in Loader mode (`sudo rkdeveloptool ef`, then `sudo rkdeveloptool rd`). See the [SPI NAND Erase Guide](../troubleshooting/erase-nand.md#method-3-linux-or-macos-rkdeveloptool) for installation and MaskROM notes.
+- **From U-Boot**: if the U-Boot build includes the `mtd` command, run `mtd list` and `mtd erase spi-nand0`.
 
 !!! tip "One-Time Operation"
     You only need to erase the NAND once. After erasing, the board will always boot from SD card (unless you reprogram the NAND).
