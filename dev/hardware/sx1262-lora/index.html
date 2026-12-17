@@ -3114,7 +3114,7 @@
 <h1 id="sx1262-lora-waveshare">SX1262 LoRa (Waveshare)<a class="headerlink" href="#sx1262-lora-waveshare" title="Permanent link">&para;</a></h1>
 <p>The SX1262 overlay gives the Waveshare SX1262HF module a bit-banged SPI port
 plus the control lines Meshtastic needs, on the RMII1 test pads. It is aimed at
-<a href="https://meshtastic.org/">Meshtastic</a> — <code>meshtasticd</code> is in the image — but
+<a href="https://meshtastic.org/">Meshtastic</a> — <code>meshtasticd</code> is in the opkg feed — but
 anything that speaks the SX1262 over spidev can use it.</p>
 <h2 id="hardware">Hardware<a class="headerlink" href="#hardware" title="Permanent link">&para;</a></h2>
 <table>
@@ -3197,13 +3197,16 @@ shipped PicoCalc SX1262 profile uses (<code>spidev: spidev3.0</code>). If other 
 overlays change the bus numbering and <code>ls /dev/spidev*</code> shows a different
 node, update <code>spidev:</code> in the copied profile to match and restart the daemon.</p>
 <h2 id="meshtastic-setup">Meshtastic setup<a class="headerlink" href="#meshtastic-setup" title="Permanent link">&para;</a></h2>
-<p>Copy the PicoCalc SX1262 profile from <code>available.d</code> into <code>config.d</code>, then start
-the daemon (it ships disabled):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/etc/meshtasticd/available.d/lora-lyra-picocalc-waveshare-sx1262.yaml<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">        </span>/etc/meshtasticd/config.d/
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>meshtasticd
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>meshtasticd
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>meshtasticd<span class="w"> </span>-f
+<p>Install <code>meshtasticd</code> and the CLI from the feed (they are not baked into the
+image); the service ships disabled and the PicoCalc SX1262 profile lives under
+<code>available.d</code>. Copy the profile into <code>config.d</code>, then start the daemon:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>update
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sudo<span class="w"> </span>opkg<span class="w"> </span>install<span class="w"> </span>meshtasticd<span class="w"> </span>meshtastic-cli
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>sudo<span class="w"> </span>cp<span class="w"> </span>/etc/meshtasticd/available.d/lora-lyra-picocalc-waveshare-sx1262.yaml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span>/etc/meshtasticd/config.d/
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>meshtasticd
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>meshtasticd
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>meshtasticd<span class="w"> </span>-f
 </code></pre></div>
 <p>Successful init logs <code>SX126x init result 0</code>, <code>sx1262 init success</code>, and
 <code>API server listen on TCP port 4403</code>. Check with:</p>
@@ -3315,7 +3318,7 @@ public-broker chatter logs <code>No suitable channel found for decoding, hash wa
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 04:24:50 UTC">December 17, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 14:35:03 UTC">December 17, 2026</span>
   </span>
 
     
