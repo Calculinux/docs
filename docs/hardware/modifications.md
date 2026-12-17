@@ -68,12 +68,12 @@ If your Luckfox Lyra has SPI NAND flash, you **must** erase it for the board to 
 
 Quick options:
 
-- **From a booted Linux prompt with `mtd-utils` installed** (if `/proc/mtd` shows `spi-nand0`; install with `opkg update && opkg install mtd-utils` when the writable overlay is working):
+- **From a booted Linux prompt** (`mtd-utils` is included in the base image; if `/proc/mtd` shows `spi-nand0`):
 
-  ```bash
-  flash_erase /dev/mtd0 0 0
+  ```shell
+  sudo flash_erase /dev/mtd0 0 0
   sync
-  reboot
+  sudo reboot
   ```
 
 - **From Windows**: use standalone RKDevTool and Driver Assistant from the [Calculinux Luckfox-Lyra-docs fork](https://github.com/Calculinux/Luckfox-Lyra-docs/tree/main/Tools); no Luckfox SDK or firmware image is required. Enter Loader mode and use **Advanced Function** → **Erase Flash**.

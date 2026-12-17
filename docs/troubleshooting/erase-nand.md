@@ -55,42 +55,35 @@ Use whichever method matches the board state and computer you have available. No
 
 | Situation | Method |
 |-----------|--------|
-| Board boots Linux with `/dev/mtd0` and `flash_erase` installed | [Erase from the device](#method-1-erase-from-the-device-linux-shell) |
+| Board boots Linux with `/dev/mtd0` and `mtd-utils` | [Erase from the device](#method-1-erase-from-the-device-linux-shell) |
 | Windows PC | [RKDevTool standalone](#method-2-windows-standalone-rkdevtool) |
 | Linux or macOS PC | [rkdeveloptool in Loader mode](#method-3-linux-or-macos-rkdeveloptool) |
 | U-Boot prompt with MTD commands | [U-Boot `mtd`](#method-4-u-boot-mtd-command) |
 
 ### Method 1: Erase From the Device (Linux shell)
 
-If the board boots **any** Linux system, it may expose the SPI NAND as an MTD device. This works even when the booted kernel is an old vendor kernel, provided that the kernel exposes an MTD device and `flash_erase` is available on the rootfs.
+If the board boots **any** Linux system, it may expose the SPI NAND as an MTD device. This works even when the booted kernel is an old vendor kernel, provided that the kernel exposes an MTD device and `mtd-utils` is available on the rootfs. Calculinux includes `mtd-utils` in the base image, with `flash_erase` at `/usr/sbin/flash_erase`.
 
 On the device, check for the MTD device and `flash_erase`:
 
 ```shell
 cat /proc/mtd
 ls -l /dev/mtd*
-command -v flash_erase
+ls -l /usr/sbin/flash_erase
 ```
 
-`flash_erase` is part of `mtd-utils`, which is not installed in the base Calculinux image. If the writable overlay is working and `/dev/mtd0` exists, install it first:
+If `cat /proc/mtd` shows `spi-nand0` (normally `/dev/mtd0`) and `/usr/sbin/flash_erase` exists, erase the whole device:
 
 ```shell
-opkg update
-opkg install mtd-utils
-```
-
-If `cat /proc/mtd` shows `spi-nand0` (normally `/dev/mtd0`) and `flash_erase` is now available, erase the whole device:
-
-```shell
-flash_erase /dev/mtd0 0 0
+sudo flash_erase /dev/mtd0 0 0
 sync
-reboot
+sudo reboot
 ```
 
 Replace `/dev/mtd0` with the MTD node for `spi-nand0` if it has a different number. The arguments `0 0` mean "start at block 0 and erase to the end of the device." Wait for the command to finish without interrupting power, check that it exits without an error, then reboot.
 
 !!! note "If the device does not expose MTD or lacks flash_erase"
-    If `/proc/mtd` is empty or `/dev/mtd0` is missing, the booted kernel does not provide access to the NAND. If the rootfs is read-only (for example, booted by the stale vendor kernel with `/data` not mounted), `opkg install mtd-utils` cannot persist and on-device erase is unavailable. In either case, use a PC method below.
+    If `/proc/mtd` is empty or `/dev/mtd0` is missing, the booted kernel does not provide access to the NAND. On a non-Calculinux system without `mtd-utils`, install your distribution's `mtd-utils` package. In either case, use a PC method below.
 
 ### Method 2: Windows (Standalone RKDevTool)
 
