@@ -77,6 +77,7 @@ Calculinux is an open-source community project. Join us!
   [contribution guidelines](developer/contributing.md)
 - 📚 **Source Code**:
   [GitHub Repository](https://github.com/Calculinux/meta-calculinux)
+- ☕ **Support Calculinux**: [Buy me a coffee](https://buymeacoffee.com/benklop)
 
 ## System Requirements
 

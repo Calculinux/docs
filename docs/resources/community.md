@@ -275,11 +275,11 @@ Full code of conduct: (To be added)
 
 ### Sponsorship
 
-(To be determined as project matures)
+If you find Calculinux useful and want to support its development and infrastructure costs, you can buy the maintainer a coffee:
 
-- Infrastructure costs
-- Development hardware
-- Community initiatives
+- ☕ **Buy Me a Coffee**: [buymeacoffee.com/benklop](https://buymeacoffee.com/benklop)
+
+Thank you for your support!
 
 ## Stay Connected
 
