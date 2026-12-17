@@ -76,7 +76,7 @@ Quick options:
   reboot
   ```
 
-- **From Windows**: use standalone RKDevTool and Driver Assistant from the [Luckfox Lyra Tools](https://github.com/LuckfoxTECH/Luckfox-Lyra-docs/tree/main/Tools) directory; no Luckfox SDK or firmware image is required. Enter Loader mode and use **Advanced Function** → **Erase Flash**.
+- **From Windows**: use standalone RKDevTool and Driver Assistant from the [Calculinux Luckfox-Lyra-docs fork](https://github.com/Calculinux/Luckfox-Lyra-docs/tree/main/Tools); no Luckfox SDK or firmware image is required. Enter Loader mode and use **Advanced Function** → **Erase Flash**.
 - **From Linux or macOS**: use `rkdeveloptool` in Loader mode (`sudo rkdeveloptool ef`, then `sudo rkdeveloptool rd`). See the [SPI NAND Erase Guide](../troubleshooting/erase-nand.md#method-3-linux-or-macos-rkdeveloptool) for installation and MaskROM notes.
 - **From U-Boot**: if the U-Boot build includes the `mtd` command, run `mtd list` and `mtd erase spi-nand0`.
 

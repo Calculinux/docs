@@ -98,7 +98,7 @@ These are the standalone Rockchip tools. You do **not** need the Luckfox SDK or 
 
 #### Step 1: Download the tools
 
-Download both archives from the maintained [Luckfox Lyra Tools](https://github.com/LuckfoxTECH/Luckfox-Lyra-docs/tree/main/Tools) directory:
+Download both archives from the [Calculinux Luckfox-Lyra-docs fork](https://github.com/Calculinux/Luckfox-Lyra-docs/tree/main/Tools), which keeps the Luckfox tools available even if upstream removes them:
 
 - `DriverAssitant_v5.13.zip`
 - `RKDevTool_Release_v3.31.zip`
@@ -200,7 +200,7 @@ If `rkdeveloptool ld` reports `MaskROM` instead of `Loader`, the ROM needs a boa
 
 #### Alternative: Luckfox upgrade_tool
 
-Standalone builds are also available in the [Luckfox Lyra Tools](https://github.com/LuckfoxTECH/Luckfox-Lyra-docs/tree/main/Tools) directory:
+Standalone builds are also available in the same [Calculinux Luckfox-Lyra-docs fork](https://github.com/Calculinux/Luckfox-Lyra-docs/tree/main/Tools):
 
 - `upgrade_tool_v2.17.zip` (Linux x86_64)
 - `upgrade_tool_v2.44_for_mac.zip` (macOS)
@@ -313,7 +313,7 @@ To restore the original Luckfox firmware to SPI NAND:
 
 ## Additional Resources
 
-- **Luckfox Lyra docs and tools**: [github.com/LuckfoxTECH/Luckfox-Lyra-docs](https://github.com/LuckfoxTECH/Luckfox-Lyra-docs)
+- **Luckfox Lyra docs and tools (Calculinux fork)**: [github.com/Calculinux/Luckfox-Lyra-docs](https://github.com/Calculinux/Luckfox-Lyra-docs)
 - **Official Luckfox flashing guide**: [wiki.luckfox.com/Luckfox-Lyra/Image-flashing](https://wiki.luckfox.com/Luckfox-Lyra/Image-flashing/)
 - **rkdeveloptool**: [github.com/rockchip-linux/rkdeveloptool](https://github.com/rockchip-linux/rkdeveloptool)
 - **Luckfox firmware downloads**: [wiki.luckfox.com/Luckfox-Lyra/Download](https://wiki.luckfox.com/Luckfox-Lyra/Download/)
