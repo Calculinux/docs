@@ -3625,7 +3625,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Board boots Linux with <code>/dev/mtd0</code> and <code>flash_erase</code> installed</td>
+<td>Board boots Linux with <code>/dev/mtd0</code> and <code>mtd-utils</code></td>
 <td><a href="#method-1-erase-from-the-device-linux-shell">Erase from the device</a></td>
 </tr>
 <tr>
@@ -3643,25 +3643,21 @@
 </tbody>
 </table>
 <h3 id="method-1-erase-from-the-device-linux-shell">Method 1: Erase From the Device (Linux shell)<a class="headerlink" href="#method-1-erase-from-the-device-linux-shell" title="Permanent link">&para;</a></h3>
-<p>If the board boots <strong>any</strong> Linux system, it may expose the SPI NAND as an MTD device. This works even when the booted kernel is an old vendor kernel, provided that the kernel exposes an MTD device and <code>flash_erase</code> is available on the rootfs.</p>
+<p>If the board boots <strong>any</strong> Linux system, it may expose the SPI NAND as an MTD device. This works even when the booted kernel is an old vendor kernel, provided that the kernel exposes an MTD device and <code>mtd-utils</code> is available on the rootfs. Calculinux includes <code>mtd-utils</code> in the base image, with <code>flash_erase</code> at <code>/usr/sbin/flash_erase</code>.</p>
 <p>On the device, check for the MTD device and <code>flash_erase</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cat<span class="w"> </span>/proc/mtd
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ls<span class="w"> </span>-l<span class="w"> </span>/dev/mtd*
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>flash_erase
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>ls<span class="w"> </span>-l<span class="w"> </span>/usr/sbin/flash_erase
 </code></pre></div>
-<p><code>flash_erase</code> is part of <code>mtd-utils</code>, which is not installed in the base Calculinux image. If the writable overlay is working and <code>/dev/mtd0</code> exists, install it first:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>opkg<span class="w"> </span>update
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>opkg<span class="w"> </span>install<span class="w"> </span>mtd-utils
-</code></pre></div>
-<p>If <code>cat /proc/mtd</code> shows <code>spi-nand0</code> (normally <code>/dev/mtd0</code>) and <code>flash_erase</code> is now available, erase the whole device:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>flash_erase<span class="w"> </span>/dev/mtd0<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sync
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>reboot
+<p>If <code>cat /proc/mtd</code> shows <code>spi-nand0</code> (normally <code>/dev/mtd0</code>) and <code>/usr/sbin/flash_erase</code> exists, erase the whole device:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>flash_erase<span class="w"> </span>/dev/mtd0<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sync
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>reboot
 </code></pre></div>
 <p>Replace <code>/dev/mtd0</code> with the MTD node for <code>spi-nand0</code> if it has a different number. The arguments <code>0 0</code> mean "start at block 0 and erase to the end of the device." Wait for the command to finish without interrupting power, check that it exits without an error, then reboot.</p>
 <div class="admonition note">
 <p class="admonition-title">If the device does not expose MTD or lacks flash_erase</p>
-<p>If <code>/proc/mtd</code> is empty or <code>/dev/mtd0</code> is missing, the booted kernel does not provide access to the NAND. If the rootfs is read-only (for example, booted by the stale vendor kernel with <code>/data</code> not mounted), <code>opkg install mtd-utils</code> cannot persist and on-device erase is unavailable. In either case, use a PC method below.</p>
+<p>If <code>/proc/mtd</code> is empty or <code>/dev/mtd0</code> is missing, the booted kernel does not provide access to the NAND. On a non-Calculinux system without <code>mtd-utils</code>, install your distribution's <code>mtd-utils</code> package. In either case, use a PC method below.</p>
 </div>
 <h3 id="method-2-windows-standalone-rkdevtool">Method 2: Windows (Standalone RKDevTool)<a class="headerlink" href="#method-2-windows-standalone-rkdevtool" title="Permanent link">&para;</a></h3>
 <p>These are the standalone Rockchip tools. You do <strong>not</strong> need the Luckfox SDK or a Luckfox firmware image to erase the flash.</p>
@@ -3712,22 +3708,22 @@
 <p><a href="https://github.com/rockchip-linux/rkdeveloptool">rkdeveloptool</a> is the open-source Rockchip USB flashing tool. In <strong>Loader mode</strong> it can erase the flash without a separate loader file.</p>
 <h4 id="install-rkdeveloptool">Install rkdeveloptool<a class="headerlink" href="#install-rkdeveloptool" title="Permanent link">&para;</a></h4>
 <p>On Linux:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Debian/Ubuntu</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>rkdeveloptool
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Fedora</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>rkdeveloptool
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Debian/Ubuntu</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>rkdeveloptool
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Fedora</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>rkdeveloptool
 </code></pre></div>
 <p>Or build it from source on Linux or macOS:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Linux build dependencies</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>build-essential<span class="w"> </span>pkg-config<span class="w"> </span>libudev-dev<span class="w"> </span>libusb-1.0-0-dev<span class="w"> </span>dh-autoreconf
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/rockchip-linux/rkdeveloptool.git
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="nb">cd</span><span class="w"> </span>rkdeveloptool
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>./autogen.sh
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>./configure
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>make
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>sudo<span class="w"> </span>make<span class="w"> </span>install
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Linux build dependencies</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>git<span class="w"> </span>build-essential<span class="w"> </span>pkg-config<span class="w"> </span>libudev-dev<span class="w"> </span>libusb-1.0-0-dev<span class="w"> </span>dh-autoreconf
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/rockchip-linux/rkdeveloptool.git
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">cd</span><span class="w"> </span>rkdeveloptool
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>./autogen.sh
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>./configure
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>make
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>sudo<span class="w"> </span>make<span class="w"> </span>install
 </code></pre></div>
 <p>On macOS, install the build dependencies with Homebrew (<code>brew install libusb pkg-config autoconf automake libtool</code>) before running <code>./autogen.sh</code>.</p>
 <h4 id="enter-loader-mode-and-erase">Enter Loader mode and erase<a class="headerlink" href="#enter-loader-mode-and-erase" title="Permanent link">&para;</a></h4>
@@ -3738,13 +3734,13 @@
 <li>Wait 2-3 seconds, then release BOOT</li>
 <li>Find the device and confirm it reports <code>Loader</code> mode:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>rkdeveloptool<span class="w"> </span>ld
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>rkdeveloptool<span class="w"> </span>ld
 </code></pre></div>
 <ol>
 <li>Erase the flash and reset the board:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>rkdeveloptool<span class="w"> </span>ef
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>rkdeveloptool<span class="w"> </span>rd
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>rkdeveloptool<span class="w"> </span>ef
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>rkdeveloptool<span class="w"> </span>rd
 </code></pre></div>
 <p><code>rkdeveloptool ef</code> prints <code>Erasing flash complete.</code> when finished. Wait for it to complete before running <code>rd</code>.</p>
 <p>If <code>rkdeveloptool ld</code> reports <code>MaskROM</code> instead of <code>Loader</code>, the ROM needs a board-matched loader downloaded before it can erase. In that case use the Windows RKDevTool method, or enter Loader mode with the BOOT button method above.</p>
@@ -3755,13 +3751,13 @@
 <li><code>upgrade_tool_v2.44_for_mac.zip</code> (macOS)</li>
 </ul>
 <p>Extract and run <code>./upgrade_tool ld</code> to list devices. The upgrade_tool manual's erase command takes a board-matched loader or firmware file while in MaskROM mode:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>./upgrade_tool<span class="w"> </span>ef<span class="w"> </span>&lt;loader-or-firmware-file&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>./upgrade_tool<span class="w"> </span>ef<span class="w"> </span>&lt;loader-or-firmware-file&gt;
 </code></pre></div>
 <p>The standalone archive does not include a loader, so in Loader mode <code>rkdeveloptool ef</code> above is the simpler no-loader option.</p>
 <h3 id="method-4-u-boot-mtd-command">Method 4: U-Boot <code>mtd</code> Command<a class="headerlink" href="#method-4-u-boot-mtd-command" title="Permanent link">&para;</a></h3>
 <p>If you can reach a U-Boot prompt and that U-Boot build includes the <code>mtd</code> command, erase the NAND from U-Boot:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>=&gt; mtd list
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>=&gt; mtd erase spi-nand0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>=&gt; mtd list
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>=&gt; mtd erase spi-nand0
 </code></pre></div>
 <p>The Lyra's SPI NAND is an MTD device, not SPI NOR. Do not use <code>sf probe</code> or <code>sf erase</code> commands on it.</p>
 <h3 id="maskrom-mode-recovery">MaskROM Mode (Recovery)<a class="headerlink" href="#maskrom-mode-recovery" title="Permanent link">&para;</a></h3>
@@ -3786,7 +3782,7 @@
 <li>Confirm Calculinux boots with the Calculinux kernel, not the old vendor kernel</li>
 <li>For PicoCalc, confirm the keyboard driver loaded:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'picocalc_mfd|picocalc-mfd-kbd|Keyboard input driver'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'picocalc_mfd|picocalc-mfd-kbd|Keyboard input driver'</span>
 </code></pre></div>
 <p>You should see the <code>picocalc_mfd</code> probe and <code>Keyboard input driver registered successfully</code>. You only need to erase the NAND once. After erasing, the board boots from the SD card unless the NAND is reprogrammed.</p>
 <h2 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h2>
@@ -3871,7 +3867,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 21:22:57 UTC">December 17, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 17, 2026 21:30:29 UTC">December 17, 2026</span>
   </span>
 
     
